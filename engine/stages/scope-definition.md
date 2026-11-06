@@ -40,7 +40,8 @@ intent-statement; vùng KB chưa phủ theo `domain.md` mục 3; `decisions.md`.
 Mỗi mục trên là một chủ đề của bảng Độ phủ trong questions file, theo `engine/protocol/question-format.md`.
 
 ## Generate
-`scope-document.md` theo template: In, Out, Potential mỗi dòng một câu kèm lý do và nguồn; constraints; intent backlog là bảng Unit `U1`... với tên, mục đích, portal, MoSCoW, phụ thuộc, trùng tính năng có sẵn hay không; thứ tự gợi ý kèm lý do; mốc cứng; Assumptions & Open Questions.
+`scope-document.md` theo template: In, Out, Potential mỗi dòng một câu kèm lý do và nguồn; mỗi hạng mục In scope có mã `S1`... và cột Unit; constraints; intent backlog là bảng Unit `U1`... với tên, cột Phục vụ ghi mục tiêu `O<n>` kèm một câu mục đích, portal, MoSCoW, phụ thuộc, trùng tính năng có sẵn hay không; thứ tự gợi ý kèm lý do; mốc cứng; Assumptions & Open Questions.
+Chạy `python3 engine/scripts/po-tools.py check intents/<intent> scope-definition`: script báo hạng mục In scope chưa có mã hoặc chưa thuộc Unit, Unit chưa ghi mục tiêu, mục tiêu chưa có Unit phục vụ. Đây là nửa trên của chuỗi truy vết mà `trace` dùng ở 2.4 và 2.42.
 Từ hai Unit trở lên, tuỳ chọn vẽ sơ đồ luồng giá trị, tức value stream map của AWS: các bước từ nhu cầu tới kết quả và Unit phục vụ từng bước, theo `engine/standards/diagrams.md`. Chia Unit theo bốn quy tắc: theo cơ chế, không theo màn hình; tìm hạng mục nền; tách hạng mục chạm mọi thứ như phân quyền, bật tắt, lịch sử; phụ thuộc một chiều. Định nghĩa hết, kể cả Won't, để Impact Analysis quét đúng.
 
 ## Gate

@@ -7,7 +7,8 @@
 - [ ] Vùng KB chưa phủ ghi `❓PO`, không kết luận
 
 ## Units
-- [ ] **[BLOCK]** Mọi hạng mục In scope thuộc một Unit. Định nghĩa cả Won't
+- [ ] **[BLOCK]** Mọi hạng mục In scope có mã `S<n>` và thuộc một Unit ở cột Unit. Định nghĩa cả Won't
+- [ ] **[BLOCK]** Mỗi Unit ghi mục tiêu `O<n>` ở cột Phục vụ; mọi mục tiêu có ít nhất một Unit phục vụ; `po-tools.py check` không còn cảnh báo nhóm Phạm vi và Unit
 - [ ] Chia theo cơ chế, không theo màn hình. Có hạng mục nền. Hạng mục chạm mọi thứ tách riêng
 - [ ] Phụ thuộc một chiều, không có vòng
 - [ ] Mỗi Unit có MoSCoW, portal, nguồn

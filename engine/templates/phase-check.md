@@ -12,13 +12,13 @@ Kiểm ranh giới phase trước khi mở gate cuối của phase. Giữ bảng
 | # | Điều kiện | Kết quả | Chi tiết |
 |---|---|---|---|
 | 1 | Mọi objective trong intent-statement có ít nhất một hạng mục In scope phục vụ | Đạt / Không đạt | |
-| 2 | Mọi Unit truy về một objective | | |
+| 2 | Mọi Unit truy về một objective qua cột Phục vụ; mọi hạng mục In scope có mã S<n> và thuộc một Unit. `po-tools.py check` của 1.4 báo phần thiếu | | |
 | 3 | Out of scope không mâu thuẫn In scope | | |
 | 4 | Câu hỏi mở có cờ Chặn đã đóng, hoặc chuyển thành assumption có lý do | | |
 | 5 | Mọi khối khẳng định có thẻ nguồn | | |
 
 ## Inception, kiểm ở gate cuối của phase: 2.43 với profile M, L; 2.42 với profile S
-Ở 2.42, mọi profile: chạy `python3 engine/scripts/po-tools.py trace <intent-dir> --write`, script điền năm dòng đầu; AI kiểm dòng 7 đến 9. Profile M, L: dòng 6 ghi "Chờ 2.43" ở 2.42; trước gate 2.43, AI điền dòng 6 và cập nhật Kết luận.
+Ở 2.42, mọi profile: chạy `python3 engine/scripts/po-tools.py trace <intent-dir> --write`, script điền dòng 1 đến 5, 10 và 11; AI kiểm dòng 7 đến 9. Profile M, L: dòng 6 ghi "Chờ 2.43" ở 2.42; trước gate 2.43, AI điền dòng 6 và cập nhật Kết luận.
 | # | Điều kiện | Kết quả | Chi tiết |
 |---|---|---|---|
 | 1 | Mọi FR có US, hoặc Deferred, N/A có lý do | | |
@@ -30,6 +30,8 @@ Kiểm ranh giới phase trước khi mở gate cuối của phase. Giữ bảng
 | 7 | Conflict trong Impact Matrix đều có DEC | | |
 | 8 | Field Intake không còn `❓PO` chưa chuyển thành OQ | | |
 | 9 | Câu hỏi mở có cờ Chặn đã đóng | | |
+| 10 | Mọi hạng mục In scope thuộc một Unit; mọi Unit có FR phục vụ, trừ Won't; mọi FR thuộc một Unit | | |
+| 11 | Mọi mục tiêu có Unit phục vụ và tiêu chí thành công ở PRD mục 2 | | |
 
 ## Kết luận
 <Đạt: mở gate. Không đạt: liệt kê stage phải sửa và vì sao.>

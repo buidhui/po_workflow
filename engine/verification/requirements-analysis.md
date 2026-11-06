@@ -7,9 +7,9 @@
 - [ ] Vùng KB chưa phủ ghi `❓PO`, không kết luận "chưa có" hay "không ảnh hưởng"
 
 ## FR, NFR
-- [ ] **[BLOCK]** Mỗi FR kiểm chứng được, có mã ổn định, ưu tiên, cột Phục vụ, cờ Existing, New, Changed, nguồn
+- [ ] **[BLOCK]** Mỗi FR kiểm chứng được, có mã ổn định, ưu tiên, cột Phục vụ ghi Unit, cờ Existing, New, Changed, nguồn
 - [ ] Mỗi FR viết theo một mẫu EARS; FR Changed dẫn mã rule KB mà nó đổi
-- [ ] Mọi mục tiêu `O<n>` có ít nhất một FR phục vụ, theo BABOK 7.3
+- [ ] Mọi Unit, trừ Won't, có ít nhất một FR phục vụ, nên mọi mục tiêu có FR phục vụ qua Unit, theo BABOK 7.3
 - [ ] **[BLOCK]** Không có FR mô tả bảng, endpoint, thuật toán. FR mô tả điều phải đúng
 - [ ] NFR có chỉ số đo được. NFR chưa có chỉ số không bị bỏ: ghi OQ để PO xác định chỉ số
 - [ ] Constraints ghi hằng số cứng hay cấu hình

@@ -412,7 +412,7 @@ Lệnh của script, chạy từ thư mục gốc. Phần lớn lệnh do AI ch�
 | `po-tools.py status` | Trạng thái mọi intent, artifact bị sửa ngoài change request, mã tính năng trùng, nguồn quá hạn |
 | `po-tools.py next <intent>` | Stage cần làm tiếp và số câu hỏi còn trống |
 | `po-tools.py check <intent> <stage>` | Kiểm bằng máy trước gate |
-| `po-tools.py trace <intent>` | Truy vết FR, US, BR, AC |
+| `po-tools.py trace <intent> [--write]` | Truy vết từ mục tiêu, hạng mục In scope, Unit tới FR, US, BR, AC và kế hoạch kiểm thử; `--write` ghi `traceability.md` |
 | `po-tools.py review-start <intent> <stage>` | Ghi dấu artifact trước khi gọi AI Reviewer |
 | `po-tools.py approve <intent> <stage> --words "<lời PO>"` | Ghi kết quả duyệt. Câu chặn, GAP, ORPHAN, mã biến mất phải được sửa, hoặc PO quyết định từng mục qua `--accept-items` và `--item-words` |
 | `po-tools.py skip`, `profile`, `switch`, `cr`, `reopen` | Ghi quyết định của PO ngoài gate, theo mục 5.4 |

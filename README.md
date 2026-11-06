@@ -257,7 +257,7 @@ Stage có điều kiện, thực hiện khi PO cần so sánh với sản phẩm
 
 ### 1.4 Scope Definition
 
-AI phân loại In, Out, Potential và chia nhu cầu thành Unit mã `U1`, `U2`, sắp xếp theo MoSCoW. Bốn quy tắc chia: theo cơ chế thay vì theo màn hình; xác định hạng mục nền; tách riêng hạng mục tác động toàn hệ thống như phân quyền, bật tắt, lịch sử; phụ thuộc chỉ đi một chiều. Hạng mục Won't vẫn được định nghĩa để bước phân tích ảnh hưởng rà soát đúng phạm vi. Unit ở stage này là bản nháp, được điều chỉnh ở 2.4 và được xác nhận cỡ ở 2.43. Profile M duyệt 1.1 và 1.4 chung một gate.
+AI phân loại In, Out, Potential và chia nhu cầu thành Unit mã `U1`, `U2`, sắp xếp theo MoSCoW. Mỗi hạng mục In scope có mã `S1`, `S2` và thuộc một Unit; mỗi Unit ghi mục tiêu `O<n>` mà nó phục vụ. Bốn quy tắc chia: theo cơ chế thay vì theo màn hình; xác định hạng mục nền; tách riêng hạng mục tác động toàn hệ thống như phân quyền, bật tắt, lịch sử; phụ thuộc chỉ đi một chiều. Hạng mục Won't vẫn được định nghĩa để bước phân tích ảnh hưởng rà soát đúng phạm vi. Unit ở stage này là bản nháp, được điều chỉnh ở 2.4 và được xác nhận cỡ ở 2.43. Profile M duyệt 1.1 và 1.4 chung một gate.
 
 ### 1.7 Approval & Handoff
 
@@ -265,7 +265,7 @@ AI tóm tắt phase Ideation thành Initiative Brief một trang gửi người 
 
 ### 2.3 Requirements Analysis
 
-Với từng hạng mục, AI tra cứu knowledge base trước khi hỏi để xác định: tính năng đã tồn tại, rule chi phối, tính năng ẩn và thông báo liên quan, vùng knowledge base chưa bao phủ. Yêu cầu trùng lặp với tính năng đã có được nêu ngay, kèm mã trong knowledge base. Sau đó AI rà soát sáu chiều để tìm phần còn thiếu: hành vi chức năng, yêu cầu phi chức năng đo được, kịch bản người dùng và trường hợp biên, bối cảnh nghiệp vụ, tích hợp và dữ liệu, chất lượng; kèm corner checklist của sản phẩm. Artifact `requirements.md` có yêu cầu chức năng mã `FR1`, `FR1.1` viết theo mẫu câu EARS, kèm mức ưu tiên và cờ Existing, New, Changed; yêu cầu phi chức năng có chỉ số đo; ràng buộc; câu hỏi mở `OQ1`; phạm vi loại trừ; nguồn đã đọc. Yêu cầu mô tả điều phải đúng, không đề cập tới bảng, endpoint hoặc thuật toán.
+Với từng hạng mục, AI tra cứu knowledge base trước khi hỏi để xác định: tính năng đã tồn tại, rule chi phối, tính năng ẩn và thông báo liên quan, vùng knowledge base chưa bao phủ. Yêu cầu trùng lặp với tính năng đã có được nêu ngay, kèm mã trong knowledge base. Sau đó AI rà soát sáu chiều để tìm phần còn thiếu: hành vi chức năng, yêu cầu phi chức năng đo được, kịch bản người dùng và trường hợp biên, bối cảnh nghiệp vụ, tích hợp và dữ liệu, chất lượng; kèm corner checklist của sản phẩm. Artifact `requirements.md` có yêu cầu chức năng mã `FR1`, `FR1.1` viết theo mẫu câu EARS, kèm Unit mà yêu cầu phục vụ, mức ưu tiên và cờ Existing, New, Changed; yêu cầu phi chức năng có chỉ số đo; ràng buộc; câu hỏi mở `OQ1`; phạm vi loại trừ; nguồn đã đọc. Yêu cầu mô tả điều phải đúng, không đề cập tới bảng, endpoint hoặc thuật toán.
 
 ### 2.31 Impact Analysis
 
@@ -326,7 +326,7 @@ Mỗi gate có hai lớp kiểm tra: lớp do máy thực hiện và lớp cần
 | Lớp | Công cụ | Nội dung kiểm tra |
 |---|---|---|
 | Máy | `po-tools.py check` | Heading bắt buộc theo template; thẻ nguồn; `[Qn]` và `[DECn]` tồn tại; thẻ US đủ chín mục; nội dung mẫu chưa được thay thế; mục không được có trong PRD; mã AC không trùng; tiêu chí chấp nhận theo Given/When/Then; vòng đời trạng thái khớp sơ đồ; cú pháp mọi sơ đồ Mermaid; US thiếu dòng Ưu tiên hoặc thiếu AC cho trường hợp lỗi; bảng Units không khớp các khối US; mã có trong bản duyệt trước nhưng không còn trong bản hiện tại; US giữ mã nhưng đổi tên hoàn toàn. Tại 2.43, kiểm tra thêm độ phủ của ba file thiết kế, giới hạn số từ và lượt duyệt của Decision Brief |
-| Máy | `po-tools.py trace` | Yêu cầu sang US, US sang yêu cầu, BR sang AC, US trong PRD; báo GAP và ORPHAN; dừng với lỗi khi không đọc được mã nào |
+| Máy | `po-tools.py trace` | Chuỗi mục tiêu, hạng mục In scope, Unit, yêu cầu, US, BR, AC, kế hoạch kiểm thử; báo GAP và ORPHAN; ghi toàn bộ vào `traceability.md`; dừng với lỗi khi không đọc được mã nào |
 | Đánh giá chuyên môn | Checklist trong `engine/verification/` | Các nội dung cần đọc hiểu; gate chỉ mở khi mọi mục có nhãn BLOCK đã đạt |
 | Đánh giá chuyên môn | AI Reviewer, định nghĩa trong `engine/agents/ai-reviewer.md` | Mức độ rõ ràng để Dev thực hiện, khả năng QA viết test từ tiêu chí chấp nhận, giả định ngầm chưa được PO xác nhận, nội dung vượt phạm vi, ranh giới trong và ngoài phạm vi; kết luận READY hoặc NOT-READY |
 | Ngăn chặn | Hook `engine/scripts/po-hook.py` | AI không tự ghi duyệt, không sửa artifact đã duyệt, không sửa dòng quyết định cũ, không tự bỏ qua stage, đổi profile, tắt bước tuỳ chọn, đổi trạng thái change request hoặc mở lại stage; AI Reviewer chỉ ghi file review của mình |

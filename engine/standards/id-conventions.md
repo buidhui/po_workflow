@@ -57,6 +57,7 @@ Mã nội bộ của PO như `FR1`, `OQ3`, `DEC5` không đi ra ngoài. Mã Unit
 | Loại | Mã ngắn | Ở đâu | Đi ra ngoài PO? |
 |---|---|---|---|
 | Nghiệp vụ | `O<n>` mục tiêu, `SC<n>` tiêu chí thành công | intent-statement, PRD mục 1, 2 | Có, trong PRD |
+| Phạm vi | `S<n>` hạng mục In scope, `U<n>` Unit | scope-document; Unit ở PRD mục 5 | `S` không; `U` là mã story trên Jira |
 | Của các bên | `US<n>` | stories, PRD mục 6 | Có, mã đầy đủ trên Jira |
 | Giải pháp, chức năng | `FR<n>`, `BR<n>.<m>`, `BR0.<n>`, `AC<n>.<m>` | requirements, PRD | BR và AC có, FR nằm trong PRD mục 11 |
 | Giải pháp, phi chức năng | `NFR<n>` | requirements, PRD mục 7 | Có, trong PRD |

@@ -112,6 +112,7 @@ Tiện ích:
 | Business rule | `BR1.1` | intent, số đầu là số US | BR12.3 | BR-12.3 |
 | Unit | `U1` | intent | U2 | PU1, trước 19/10/2026 |
 | Objective | `O1` | intent | O3 | giữ |
+| Hạng mục In scope | `S1` | intent, bảng In scope của scope-document | S2 | mới |
 | Câu hỏi | `Q1` | một questions file. Stage khác trích `[2.3 Q4]` | Q4 | OQ, F, BA |
 | Câu hỏi mở còn treo | `OQ1` | intent, nằm trong Assumptions & Open Questions | OQ2 | OQ-B, OQ-C |
 | Quyết định | `DEC1` | intent | DEC7 | mới |

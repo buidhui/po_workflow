@@ -282,4 +282,4 @@ stateDiagram-v2
 | FR | US | BR |
 | --- | --- | --- |
 
-*Mọi FR có US, hoặc ghi Deferred, N/A kèm lý do. Mọi BR thuộc một US hoặc là `BR0.<n>` dùng chung. Mọi mục tiêu có ít nhất một SC và một US làm đợt này. Chi tiết ở `traceability.md`.*
+*Mọi FR có US, hoặc ghi Deferred, N/A kèm lý do. Mọi BR thuộc một US hoặc là `BR0.<n>` dùng chung. Mọi mục tiêu có ít nhất một SC và một Unit phục vụ. Toàn bộ chuỗi từ mục tiêu, hạng mục In scope, Unit tới AC và kế hoạch kiểm thử nằm ở `traceability.md`, do `po-tools.py trace --write` sinh.*

@@ -43,7 +43,7 @@ Mỗi mục trên là một chủ đề của bảng Độ phủ trong questions
 Từ ba Unit trở lên thì vẽ sơ đồ phụ thuộc Unit ở mục Units, theo `engine/standards/diagrams.md` mục 4. Chia theo `engine/standards/story-splitting.md`: tiêu chí INVEST ở mục 2, dấu hiệu quá lớn ở mục 4, 8 cách tách ở mục 5, các cách không được chia ở mục 7. Story giữ một dấu hiệu quá lớn mà không tách thì ghi lý do trong thẻ. Story là đơn vị nghiệm thu: cách chia ở đây được giữ nguyên tới PRD. Mỗi Unit là một story trên Jira, gồm các US của Unit; Tech PIC xác nhận cỡ từng Unit ở checkpoint 2.43, theo `engine/standards/story-splitting.md` mục 8.
 
 ## Verify
-Checklist. Chạy `python3 engine/scripts/po-tools.py trace intents/<slug>` (chưa có PRD nên script chỉ kiểm FR sang US và US mồ côi); GAP hoặc ORPHAN thì sửa trước. Reviewer ai-reviewer.
+Checklist. Chạy `python3 engine/scripts/po-tools.py trace intents/<slug>` (chưa có PRD nên script kiểm chuỗi mục tiêu, hạng mục In scope, Unit, FR sang US và US mồ côi); GAP hoặc ORPHAN thì sửa trước. Reviewer ai-reviewer.
 
 ## Gate
 Trình: danh sách US theo Unit, số US đợt này và chưa làm, FR chưa có US, Unit đổi so với 1.4, US có nhánh đáng kể hoặc mục chưa rõ, finding review. Approve là xác nhận cả danh sách lẫn nội dung thẻ, vì PRD viết chi tiết từ thẻ này. Stage kế: 2.42.

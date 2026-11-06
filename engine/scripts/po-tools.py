@@ -879,6 +879,82 @@ def stale_sources(days=STALE_DAYS):
 
 
 # ================================================================ trace
+ID_O, ID_S, ID_U, ID_SC = re.compile(r"O\d+"), re.compile(r"S\d+"), re.compile(r"U\d+"), re.compile(r"SC\d+")
+
+
+def code_key(c):
+    return int(re.sub(r"\D", "", c) or 0)
+
+
+def objectives(text):
+    """[O<n>] từ bảng mục tiêu của intent-statement: dòng có ô đầu bắt đầu bằng mã O<n>."""
+    out = []
+    for t in parse_tables((text or "").splitlines()):
+        for cells, _ in t["rows"]:
+            o = first_id(cell(cells, 0), ID_O)
+            if o and o not in out:
+                out.append(o)
+    return out
+
+
+def scope_links(text):
+    """(hạng mục In scope {S<n>: [U<n>]}, Unit {U<n>: {serves: [O<n>], wont}}) từ scope-document.
+    Hạng mục In scope chỉ được đọc khi ô đầu là mã S<n>; Unit đọc từ bảng có ô tiêu đề đầu là Unit."""
+    lines = (text or "").splitlines()
+    items, units = {}, {}
+    rng = section_lines(lines, lambda t: t.lower().startswith("in scope"))
+    if rng:
+        for t in parse_tables(lines, rng[0], rng[1]):
+            uc = col(t["header"], "Unit")
+            for cells, _ in t["rows"]:
+                sid = first_id(cell(cells, 0), ID_S)
+                if sid:
+                    items[sid] = sorted(set(re.findall(r"\bU\d+\b", cell(cells, uc) if uc is not None else "")), key=code_key)
+    for t in parse_tables(lines):
+        h = t["header"]
+        if not h or not clean(cell(h, 0)).lower().startswith("unit"):
+            continue
+        pc, mc = col(h, "Phục vụ", "Mục đích"), col(h, "MoSCoW")
+        for cells, _ in t["rows"]:
+            u = first_id(cell(cells, 0), ID_U)
+            if u and u not in units:
+                units[u] = {"serves": sorted(set(re.findall(r"\bO\d+\b", cell(cells, pc) if pc is not None else "")), key=code_key),
+                            "wont": mc is not None and clean(cell(cells, mc)).lower().startswith("won")}
+    return items, units
+
+
+def fr_units(req_lines):
+    """{FR: [U<n>]} từ cột Phục vụ của bảng FR; FR con không ghi Unit thì theo FR cha."""
+    out = {}
+    for t in parse_tables(req_lines):
+        pc = col(t["header"], "Phục vụ")
+        for cells, _ in t["rows"]:
+            fid = first_id(cell(cells, 0), ID_FR)
+            if fid and fid.startswith("FR"):
+                out[fid] = sorted(set(re.findall(r"\bU\d+\b", cell(cells, pc) if pc is not None else "")), key=code_key)
+    for fid in sorted(out, key=lambda f: f.count(".")):
+        if not out[fid] and "." in fid:
+            out[fid] = out.get(fid.rsplit(".", 1)[0], [])
+    return out
+
+
+def sc_serves(prd_lines):
+    """{SC<n>: [O<n>]} từ bảng Tiêu chí thành công của PRD mục 2."""
+    out = {}
+    for t in parse_tables(prd_lines):
+        pc = col(t["header"], "Phục vụ")
+        for cells, _ in t["rows"]:
+            sc = first_id(cell(cells, 0), ID_SC)
+            if sc:
+                out[sc] = sorted(set(re.findall(r"\bO\d+\b", cell(cells, pc) if pc is not None else " ".join(cells[1:]))), key=code_key)
+    return out
+
+
+def test_plan_acs(text):
+    """Tập mã AC ngắn có trong test-design.md, nhận cả mã đầy đủ."""
+    return set("AC%d.%s" % (int(a), c) for a, c in re.findall(r"AC-?(?:[A-Z][A-Z0-9]*-F\d{3,}-)?(\d+)\.(\d+)", text or ""))
+
+
 def stage_file(intent, slug, which="main"):
     S = stages()
     st = S.by_slug.get(slug)
@@ -942,13 +1018,15 @@ def trace(intent, write_out=False):
 
     sto_lines = sto.splitlines()
     rng = section_lines(sto_lines, lambda t: t.lower().startswith("danh sách"))
-    us_fr, us_round = {}, {}
+    us_fr, us_round, us_unit = {}, {}, {}
     for t in (parse_tables(sto_lines, rng[0], rng[1]) if rng else parse_tables(sto_lines)):
-        fc, rc = col(t["header"], "FR"), col(t["header"], "Đợt")
+        fc, rc, uc = col(t["header"], "FR"), col(t["header"], "Đợt"), exact_col(t["header"], "Unit")
         for cells, _ in t["rows"]:
             us = first_id(cell(cells, 0), ID_US)
             if not us:
                 continue
+            if uc is not None and re.match(r"U\d+\b", clean(cell(cells, uc))):
+                us_unit[us] = re.match(r"U\d+", clean(cell(cells, uc))).group(0)
             src = cell(cells, fc) if fc not in (None, 0) else " ".join(cells[1:])
             us_fr[us] = set(FR_RE.findall(clean(src)))
             last = (cell(cells, rc) if rc is not None else cells[-1]).lower()
@@ -1041,6 +1119,115 @@ def trace(intent, write_out=False):
         orphans += ac_orph
         ac_note = "prd.md chưa có dòng AC nào"
 
+    # chuỗi phía trên: mục tiêu, hạng mục In scope, Unit; chỉ kiểm khi scope-document đã có mã S<n>
+    ist, scope = read(stage_file(intent, "intent-capture")), read(stage_file(intent, "scope-definition"))
+    objs = objectives(ist)
+    items, sunits = scope_links(scope)
+    linked = bool(items)
+    prd_lines = (prd or "").splitlines()
+    punits = {"U%d" % n: u for n, u in prd_units(prd_lines).items() if u["us"]} if prd is not None else {}
+    for n, u in punits.items():
+        for k in u["us"]:
+            us_unit["US%d" % k] = n
+    fru = fr_units(req.splitlines())
+    scs = sc_serves(prd_lines) if prd is not None else {}
+    upper_gaps, upper_orph, notes = [], [], []
+    obj_rows, item_rows, unit_rows = [], [], []
+    if scope is None:
+        upper_note = "chưa có scope-document.md; profile S bỏ 1.1 và 1.4, chuỗi bắt đầu từ FR"
+    elif not linked:
+        upper_note = ("bảng In scope của scope-document.md chưa có mã S<n> và cột Unit, cột Phục vụ của Unit chưa ghi O<n>: "
+                      "intent lập trước khi có quy ước này, chưa truy vết được phần mục tiêu và phạm vi")
+    else:
+        upper_note = ""
+        for o in objs:
+            us_ = [u for u, v in sorted(sunits.items(), key=lambda x: code_key(x[0])) if o in v["serves"]]
+            sc_ = [c for c, v in sorted(scs.items(), key=lambda x: code_key(x[0])) if o in v]
+            st_ = "OK"
+            if not us_:
+                st_ = "GAP"
+                upper_gaps.append("%s chưa có Unit nào phục vụ (cột Phục vụ của bảng Units, scope-document.md)" % o)
+            if prd is not None and scs and not sc_:
+                st_ = "GAP"
+                upper_gaps.append("%s chưa có tiêu chí thành công ở prd.md mục 2" % o)
+            obj_rows.append((o, ", ".join(us_) or "-", ", ".join(sc_) or ("-" if prd is not None else "chưa có PRD"), st_))
+        for c, v in sorted(scs.items(), key=lambda x: code_key(x[0])):
+            bad = [o for o in v if o not in objs]
+            if objs and (not v or bad):
+                upper_orph.append("%s %s (prd.md mục 2)" % (c, "không ghi mục tiêu ở cột Phục vụ" if not v else "phục vụ %s không có trong intent-statement.md" % ", ".join(bad)))
+        for u, v in sorted(sunits.items(), key=lambda x: code_key(x[0])):
+            bad = [o for o in v["serves"] if objs and o not in objs]
+            if not v["serves"]:
+                upper_orph.append("%s không phục vụ mục tiêu nào (cột Phục vụ của bảng Units, scope-document.md)" % u)
+            elif bad:
+                upper_orph.append("%s phục vụ %s không có trong intent-statement.md" % (u, ", ".join(bad)))
+        for sid, us_ in sorted(items.items(), key=lambda x: code_key(x[0])):
+            bad = [u for u in us_ if u not in sunits]
+            if not us_:
+                item_rows.append((sid, "-", "GAP"))
+                upper_gaps.append("%s chưa thuộc Unit nào (bảng In scope, scope-document.md)" % sid)
+            else:
+                item_rows.append((sid, ", ".join(us_), "ORPHAN" if bad else "OK"))
+                if bad:
+                    upper_orph.append("%s ghi %s không có trong bảng Units của scope-document.md" % (sid, ", ".join(bad)))
+        known = set(sunits) | set(punits)
+        for u, v in sorted(sunits.items(), key=lambda x: code_key(x[0])):
+            frs_u = [f for f in frs if u in fru.get(f, [])]
+            if frs_u:
+                unit_rows.append((u, ", ".join(frs_u), "OK"))
+            elif v["wont"]:
+                unit_rows.append((u, "-", "N/A, Won't"))
+            else:
+                unit_rows.append((u, "-", "GAP"))
+                upper_gaps.append("%s chưa có FR nào phục vụ (cột Phục vụ của requirements.md)" % u)
+        for f in frs:
+            if not f.startswith("FR"):
+                continue
+            if not fru.get(f):
+                upper_orph.append("%s chưa ghi Unit ở cột Phục vụ của requirements.md" % f)
+            else:
+                bad = [u for u in fru[f] if u not in known]
+                if bad:
+                    upper_orph.append("%s phục vụ %s không có trong bảng Units" % (f, ", ".join(bad)))
+        for us in sorted(us_fr, key=us_key):
+            uu = us_unit.get(us)
+            for f in sorted(us_fr[us]):
+                if uu and fru.get(f) and uu not in fru[f]:
+                    notes.append("%s thuộc %s, %s phục vụ %s: kiểm lại khi Unit đã được tách hoặc gộp sau 2.3" % (us, uu, f, ", ".join(fru[f])))
+    gaps += upper_gaps
+    orphans += upper_orph
+
+    # AC sang kế hoạch kiểm thử, khi QA PIC đã viết test-design.md ở 2.43
+    tdp = Path(intent) / TEAM_DESIGNS[2][1]
+    td = read(tdp)
+    tp_rows, tp_note, planned = [], "chưa có test-design.md; QA PIC viết ở 2.43 với profile M, L", None
+    if td is not None and prd is not None:
+        planned = test_plan_acs(td)
+        for a in prd_acs(prd_lines):
+            ok = a["id"] in planned
+            tp_rows.append((a["id"], "có" if ok else "-", "OK" if ok else "GAP"))
+            if not ok:
+                gaps.append("%s chưa có trong kế hoạch kiểm thử (test-design.md)" % a["id"])
+        tp_note = "prd.md chưa có dòng AC nào"
+
+    # bảng tổng hợp theo user story
+    chain_rows = []
+    acs_by_us = {}
+    if prd is not None:
+        for a in prd_acs(prd_lines):
+            acs_by_us.setdefault("US%d" % a["us"], []).append(a["id"])
+    brs_by_us = {}
+    for b, us, _ in br_rows:
+        brs_by_us.setdefault(us, []).append(b)
+    for us in sorted(us_fr, key=us_key):
+        uu = us_unit.get(us, "")
+        os_ = sunits.get(uu, {}).get("serves", []) if uu else []
+        ss_ = [sid for sid, v in sorted(items.items(), key=lambda x: code_key(x[0])) if uu in v] if uu else []
+        al = acs_by_us.get(us, [])
+        tp = "-" if planned is None else "%d/%d" % (sum(1 for a in al if a in planned), len(al))
+        chain_rows.append((", ".join(os_) or "-", ", ".join(ss_) or "-", uu or "-", ", ".join(sorted(us_fr[us])) or "-", us,
+                           ", ".join(brs_by_us.get(us, [])) or "-", ", ".join(al) or "-", tp))
+
     TRACE_LAST.update(gaps=list(gaps), orphans=list(orphans))
     day0 = today().isoformat()
     result = "Đạt" if not gaps and not orphans else "Không đạt"
@@ -1048,6 +1235,20 @@ def trace(intent, write_out=False):
         "# Traceability: %s" % intent.name,
         "",
         "Kiểm ngày %s bằng po-tools.py. Trạng thái: OK có đích · OK qua FR con khi mọi FR con đã phủ · GAP chưa có · ORPHAN không truy về đâu · TRÙNG mã AC lặp · Deferred, N/A ghi ở stories.md kèm lý do." % day0,
+        "",
+        "Chuỗi đầy đủ trong phạm vi PO: mục tiêu O → hạng mục In scope S → Unit U → FR → US → BR → AC → kế hoạch kiểm thử. Sau bàn giao, test case và code tra theo mã đầy đủ ở repo và Jira của các team.",
+        "",
+        "## Chuỗi theo user story",
+        md_table(["Mục tiêu", "In scope", "Unit", "FR", "US", "BR", "AC", "AC có kế hoạch kiểm thử"], chain_rows),
+        "",
+        "## Mục tiêu sang Unit và tiêu chí thành công",
+        md_table(["Mục tiêu", "Unit", "Tiêu chí thành công", "Trạng thái"], obj_rows) if obj_rows else "_%s_" % (upper_note or "intent-statement.md chưa có mục tiêu O<n>"),
+        "",
+        "## Hạng mục In scope sang Unit",
+        md_table(["In scope", "Unit", "Trạng thái"], item_rows) if item_rows else "_%s_" % (upper_note or "scope-document.md chưa có hạng mục In scope"),
+        "",
+        "## Unit sang FR",
+        md_table(["Unit", "FR", "Trạng thái"], unit_rows) if unit_rows else "_%s_" % (upper_note or "scope-document.md chưa có bảng Units"),
         "",
         "## FR sang US",
         md_table(["FR", "US", "Trạng thái"], fr_rows),
@@ -1061,10 +1262,13 @@ def trace(intent, write_out=False):
         "## AC sang BR",
         md_table(["AC", "US", "BR", "Trạng thái"], ac_rows) if ac_rows else "_%s_" % ac_note,
         "",
+        "## AC sang kế hoạch kiểm thử",
+        md_table(["AC", "Có trong test-design.md", "Trạng thái"], tp_rows) if tp_rows else "_%s_" % tp_note,
+        "",
         "## Kết luận",
         "%s. GAP: %d. ORPHAN: %d." % (result, len(gaps), len(orphans)),
     ]
-    body += ["- GAP: " + p for p in gaps] + ["- ORPHAN: " + p for p in orphans]
+    body += ["- GAP: " + p for p in gaps] + ["- ORPHAN: " + p for p in orphans] + ["- Lưu ý: " + p for p in notes]
     text = "\n".join(body) + "\n"
     print(text)
 
@@ -1079,6 +1283,10 @@ def trace(intent, write_out=False):
             ("3", "Mọi US làm đợt này có trong PRD", "Chưa kiểm" if prd is None else ("Không đạt" if [g for g in gaps if "prd.md" in g] else "Đạt")),
             ("4", "Mọi BR thuộc một US có trong PRD", "Chưa kiểm" if prd is None else ("Không đạt" if [o for o in orphans if o.startswith("BR")] else "Đạt")),
             ("5", "Mọi BR có AC trỏ tới", "Chưa kiểm" if prd is None else ("Không đạt" if [g for g in gaps if g.endswith("chưa có AC")] else "Đạt")),
+            ("10", "Mọi hạng mục In scope thuộc một Unit; mọi Unit có FR phục vụ, trừ Won't; mọi FR thuộc một Unit",
+             "Chưa kiểm" if not linked else ("Không đạt" if [x for x in upper_gaps + upper_orph if x.startswith(("S", "U", "FR"))] else "Đạt")),
+            ("11", "Mọi mục tiêu có Unit phục vụ và tiêu chí thành công ở PRD mục 2",
+             "Chưa kiểm" if not linked or prd is None else ("Không đạt" if [x for x in upper_gaps + upper_orph if x.startswith(("O", "SC"))] else "Đạt")),
         ]
         write(pc, "---\nintent: %s\nphase: inception\ndate: %s\nresult: %s\n---\n# Phase check: INCEPTION · %s\n\nSinh bởi po-tools.py trace. Điều kiện ngữ nghĩa (OQ chặn đã đóng; với profile M, L thì Decision Brief đủ lượt duyệt của ba PIC ở 2.43) AI kiểm thêm theo template phase-check.md.\n\n%s\n\n## Kết luận\n%s. GAP: %d. ORPHAN: %d. Chi tiết trong %s.\n"
               % (intent.name, day0, result, intent.name, md_table(["#", "Điều kiện", "Kết quả"], pc_rows), result, len(gaps), len(orphans), rel(out, intent)))
@@ -1091,7 +1299,7 @@ class Warns(object):
     KINDS = [("heading", "Mục bắt buộc"), ("tag", "Thẻ nguồn"), ("ref", "Thẻ trỏ sai"),
              ("handoff", "Artifact bàn giao"), ("card", "Thẻ US"), ("split", "Cỡ story"), ("words", "Giới hạn từ"),
              ("prd", "PRD"), ("fr", "Cột của FR"), ("design", "Thiết kế của các team"), ("sign", "Lượt duyệt của PIC"), ("diagram", "Sơ đồ"),
-             ("idgone", "Mã có ở bản đã duyệt, bản này không còn"), ("id", "Mã đổi nghĩa"),
+             ("scope", "Phạm vi và Unit"), ("idgone", "Mã có ở bản đã duyệt, bản này không còn"), ("id", "Mã đổi nghĩa"),
              ("question", "Câu hỏi và độ phủ"), ("qblock", "Câu chặn chưa trả lời")]
     # loại approve xét riêng từng mục, không tính vào số cảnh báo chấp nhận chung
     GATE_ONLY = ("idgone", "qblock")
@@ -1826,7 +2034,39 @@ def check_artifact(ctx, W, st, path):
             W.add("prd", f, None, "feature '%s' ở frontmatter sai dạng <mã sản phẩm>-F<NNN>" % pf)
         elif intent_feature(intent) and intent_feature(intent) != pf:
             W.add("prd", f, None, "feature ở frontmatter là %s, intent.md ghi %s" % (pf, intent_feature(intent)))
+    if stem == "scope-document":
+        items, units = scope_links(text)
+        insc = section_lines(lines, lambda t: t.lower().startswith("in scope"))
+        has_rows = insc and any(t["rows"] for t in parse_tables(lines, insc[0], insc[1]))
+        if has_rows and not items:
+            W.add("scope", f, None, "Bảng In scope chưa có mã S<n> ở ô đầu và cột Unit: trace không nối được phạm vi với Unit và FR")
+        for sid, us_ in sorted(items.items(), key=lambda x: code_key(x[0])):
+            if not us_:
+                W.add("scope", f, None, "%s chưa ghi Unit" % sid)
+            for u in us_:
+                if u not in units:
+                    W.add("scope", f, None, "%s ghi %s không có trong bảng Units" % (sid, u))
+        objs = objectives(read(stage_file(intent, "intent-capture")))
+        for u, v in sorted(units.items(), key=lambda x: code_key(x[0])):
+            if items and not v["serves"]:
+                W.add("scope", f, None, "%s chưa ghi mục tiêu O<n> ở cột Phục vụ" % u)
+            for o in v["serves"]:
+                if objs and o not in objs:
+                    W.add("scope", f, None, "%s phục vụ %s không có trong intent-statement.md" % (u, o))
+        if items:
+            for o in objs:
+                if not any(o in v["serves"] for v in units.values()):
+                    W.add("scope", f, None, "%s chưa có Unit nào phục vụ" % o)
     if stem == "requirements":
+        sitems, sunits = scope_links(read(stage_file(intent, "scope-definition")))
+        if sitems:
+            fru = fr_units(lines)
+            for fid, us_ in fru.items():
+                if not us_:
+                    W.add("fr", f, None, "%s chưa ghi Unit ở cột Phục vụ" % fid)
+            for u, v in sorted(sunits.items(), key=lambda x: code_key(x[0])):
+                if not v["wont"] and not any(u in x for x in fru.values()):
+                    W.add("fr", f, None, "%s chưa có FR nào phục vụ" % u)
         had_fr, found = False, False
         for t in parse_tables(lines, b0):
             rows = [(c, k) for c, k in t["rows"] if first_id(cell(c, 0), ID_FR)]
@@ -2318,7 +2558,8 @@ def review_start(intent, slug):
 
 def gate_items(intent, st, path):
     """Mục approve không cho qua bằng một lời chấp nhận chung: (mã, loại, nội dung).
-    Câu chặn chưa trả lời, theo bước 4 của stage protocol AWS; GAP và ORPHAN của trace ở 2.4 và 2.42; mã có ở bản đã
+    Câu chặn chưa trả lời, theo bước 4 của stage protocol AWS; GAP và ORPHAN của trace ở 2.4 và 2.42, gồm cả chuỗi mục tiêu,
+    phạm vi, Unit; mã có ở bản đã
     duyệt mà bản này không còn."""
     out = []
     qs, v2 = parse_questions(read(Path(intent) / st.dir / st.questions))
@@ -2332,7 +2573,7 @@ def gate_items(intent, st, path):
                 for x in tr[kind]:
                     if st.slug == "user-stories" and ("prd.md" in x or x.startswith(("AC", "BR"))):
                         continue
-                    m = re.match(r"(N?FR\d+(?:\.\d+)*|US\d+|AC\d+\.\d+|BR\d+\.\d+[a-z]?)", x)
+                    m = re.match(r"(N?FR\d+(?:\.\d+)*|US\d+|AC\d+\.\d+|BR\d+\.\d+[a-z]?|SC\d+|O\d+|S\d+|U\d+)\b", x)
                     if m:
                         out.append((m.group(1), "GAP" if kind == "gaps" else "ORPHAN", x))
     chg = id_changes(intent, st.slug, path)

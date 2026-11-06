@@ -57,13 +57,13 @@ PO duyệt bảng là xác nhận tóm tắt. `❓PO` chưa quyết thành OQ, k
 - Vòng đời trạng thái trong mục 4, bắt buộc khi tính năng có đối tượng đổi trạng thái mà người dùng thấy, như đơn, lớp, chứng chỉ, yêu cầu duyệt: mỗi đối tượng một bảng chuyển trạng thái với cột Trạng thái hiện tại, Sự kiện, Ai kích hoạt, Điều kiện, Trạng thái sau, Hệ quả, và một sơ đồ trạng thái vẽ từ bảng theo `engine/standards/diagrams.md` mục 3. Mỗi chuyển trạng thái có ít nhất một tiêu chí chấp nhận ở US liên quan; chuyển trạng thái bị cấm là tiêu chí cho nhánh lỗi. Chỉ mức nghiệp vụ, không thiết kế bảng dữ liệu; lấy phần nghiệp vụ của `functional-design-guide.md` bên AWS.
 - Sơ đồ theo `engine/standards/diagrams.md`: sơ đồ trạng thái bắt buộc ở Vòng đời trạng thái; sơ đồ phụ thuộc ở mục 5 khi có từ ba Unit; sơ đồ luồng ở Luồng chính khi có từ hai điểm rẽ nhánh. Bảng là nguồn chính, sơ đồ vẽ từ bảng; sơ đồ trạng thái dùng `stateDiagram-v2`, sơ đồ luồng và phụ thuộc dùng `flowchart`.
 - Frontmatter: `inputs:` ghi version của stories, requirements, impact-matrix và artifact khác đã dùng; `services:` liệt kê service hoặc repo code bị chạm theo Impact Matrix; Tech PIC ghi danh sách đúng ở `tech-design.md` mục 1, lệch thì Decision Brief nêu và PO sửa dòng này qua change request. Agent của Dev lọc PRD theo dòng này, xem `po-tools.py index`.
-- Mục 11 Truy vết: bảng FR, US, BR trong PRD; `traceability.md` với trạng thái OK, GAP, ORPHAN, Deferred, N/A.
+- Mục 11 Truy vết: bảng tóm tắt FR, US, BR trong PRD, dẫn chiếu tới `traceability.md`; toàn bộ chuỗi và trạng thái OK, GAP, ORPHAN, Deferred, N/A nằm ở `traceability.md`.
 Quy tắc cố định: không có mục Database và API; không sequence diagram, cấu trúc bảng, thuật toán, thư viện; hằng số ghi rõ cứng hay cấu hình; field hiện có không được mô tả như mới; không tự thêm field; mục tuỳ chọn không áp dụng xoá hẳn; không giữ dòng mẫu của template; dọn dấu vết quy trình; không viết tắt; dấu `·` giữa các mã.
 Profile S: PRD rút gọn gồm frontmatter, bảng thông tin, Lịch sử phiên bản, mục 1 với Vấn đề và Mục tiêu, mục 3, mục 6 với một US, mục 8 nếu có dữ liệu cũ hoặc cần bật theo đợt, mục 10. Bỏ mục 2, 4, 5, 7, 9, 11.
 
 ## Verify
 1. Checklist.
-2. Truy vết: chạy `python3 engine/scripts/po-tools.py trace intents/<slug> --write`. Script dựng `traceability.md`, gồm cả lớp BR sang AC, và năm dòng đầu của `verification/phase-check-inception.md`; AI kiểm dòng 7 đến 9 theo `engine/templates/phase-check.md`. Dòng 6 về lượt duyệt Decision Brief chỉ áp với profile M, L và điền ở 2.43. Có GAP hoặc ORPHAN thì sửa trước gate. Không chạy được python thì làm tay theo template.
+2. Truy vết: chạy `python3 engine/scripts/po-tools.py trace intents/<slug> --write`. Script tạo `traceability.md` với chuỗi đầy đủ trong phạm vi PO: mục tiêu, hạng mục In scope, Unit, FR, US, BR, AC; và dòng 1 đến 5, 10, 11 của `verification/phase-check-inception.md`; AI kiểm dòng 7 đến 9 theo `engine/templates/phase-check.md`. Dòng 6 về lượt duyệt Decision Brief chỉ áp với profile M, L và điền ở 2.43. Có GAP hoặc ORPHAN thì sửa trước gate. Không chạy được python thì làm tay theo template.
 3. Reviewer ai-reviewer.
 
 ## Gate
