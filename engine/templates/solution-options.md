@@ -3,13 +3,13 @@ intent: <slug>
 artifact: solution-options
 version: 0.1
 status: draft
-inputs: <artifact đầu vào@version, ví dụ requirements@1.0; stage đầu tiên ghi none>
+inputs: <artifact đầu vào@version, ví dụ impact-matrix@1.0>
 ---
 # Solution Options: <Tên tính năng>
 
 | | |
 |---|---|
-| Nguồn input | `requirements.md` v<N> · `impact-matrix.md` v<N> |
+| Nguồn input | `scope-document.md` v<N> · `impact-matrix.md` v<N> |
 | Ngày | |
 
 ## 1. Tình huống

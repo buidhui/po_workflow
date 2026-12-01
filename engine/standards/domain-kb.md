@@ -18,16 +18,16 @@ Tài liệu này định nghĩa KB cần những gì, để người phụ trác
 |---|---|---|---|---|
 | `domain.md` | Sản phẩm là gì, vai người dùng, tenant, thiết bị, mã sản phẩm, dự án Jira, nguồn và ngày đối chiếu, bản đồ KB, dữ kiện cho từng stage | 3.4 | Có | Mọi stage |
 | `00-index.md` | Sản phẩm có những module và tính năng nào, trạng thái từng tính năng, vùng chưa phủ, câu hỏi để sau | 10.22 Functional Decomposition | Có | Mọi stage |
-| `glossary.md` | Mỗi thuật ngữ nghĩa là gì, tên trên giao diện, tên trong dữ liệu, từ dễ nhầm | 10.23 Glossary | Có | 1.1, 2.3, 2.42 |
-| `concept-model.md` | Thực thể nghiệp vụ nào chứa thực thể nào, ranh giới giữa chúng, điều không được làm khi mô hình hoá | 10.11 Concept Modelling | Có | 1.1, 2.3, 2.31 |
-| `NN-<module>.md` | Mỗi module: làm gì, thực thể và vòng đời, chức năng và màn, business rule, field chính, sự kiện, quan hệ với module khác | 10.22, 10.9 Business Rules Analysis, 10.44 State Modelling | Có, ít nhất các module mà intent đầu tiên chạm | 2.3, 2.31, 2.42 |
-| `data-model.md` | Thực thể dữ liệu, quan hệ, khoá, field quan trọng, thực thể dùng chung dễ vỡ | 10.15 Data Modelling, 10.12 Data Dictionary | Có | 2.31, 2.42 |
-| `permissions.md` | Vai nào được làm gì trên đối tượng nào, phạm vi dữ liệu theo vai | 10.39 Roles and Permissions Matrix | Có | 2.3, 2.31, 2.42 |
-| `integrations.md` | Hệ ngoài nào nối với sản phẩm, chiều dữ liệu, tần suất; nhóm API và vùng API chưa có trong KB | 10.24 Interface Analysis | Có khi sản phẩm có API hoặc tích hợp | 1.4, 2.31, 2.42 |
-| `events.md` | Sự kiện, thông báo, email, job định kỳ; cái nào đang bật | 10.24 Interface Analysis | Có khi sản phẩm có | 2.3, 2.31 |
-| `nfr-baseline.md` | Số liệu hiện có: số người dùng, khối lượng dữ liệu, thời gian phản hồi, khả dụng, bảo mật, accessibility | 10.30 Non-Functional Requirements Analysis | Khuyến nghị; bắt buộc trước intent đầu tiên có NFR | 2.3, 2.42 |
+| `glossary.md` | Mỗi thuật ngữ nghĩa là gì, tên trên giao diện, tên trong dữ liệu, từ dễ nhầm | 10.23 Glossary | Có | 1.1, 2.4 |
+| `concept-model.md` | Thực thể nghiệp vụ nào chứa thực thể nào, ranh giới giữa chúng, điều không được làm khi mô hình hoá | 10.11 Concept Modelling | Có | 1.1, 2.31, 2.4 |
+| `NN-<module>.md` | Mỗi module: làm gì, thực thể và vòng đời, chức năng và màn, business rule, field chính, sự kiện, quan hệ với module khác | 10.22, 10.9 Business Rules Analysis, 10.44 State Modelling | Có, ít nhất các module mà intent đầu tiên chạm | 2.31, 2.4 |
+| `data-model.md` | Thực thể dữ liệu, quan hệ, khoá, field quan trọng, thực thể dùng chung dễ vỡ | 10.15 Data Modelling, 10.12 Data Dictionary | Có | 2.31 |
+| `permissions.md` | Vai nào được làm gì trên đối tượng nào, phạm vi dữ liệu theo vai | 10.39 Roles and Permissions Matrix | Có | 2.31, 2.4 |
+| `integrations.md` | Hệ ngoài nào nối với sản phẩm, chiều dữ liệu, tần suất; nhóm API và vùng API chưa có trong KB | 10.24 Interface Analysis | Có khi sản phẩm có API hoặc tích hợp | 1.4, 2.31 |
+| `events.md` | Sự kiện, thông báo, email, job định kỳ; cái nào đang bật | 10.24 Interface Analysis | Có khi sản phẩm có | 2.31, 2.4 |
+| `nfr-baseline.md` | Số liệu hiện có: số người dùng, khối lượng dữ liệu, thời gian phản hồi, khả dụng, bảo mật, accessibility | 10.30 Non-Functional Requirements Analysis | Khuyến nghị; AWS đọc trong intent của story có yêu cầu phi chức năng | 2.4 |
 | `product-direction.md` | Sản phẩm đang đi về đâu, mô hình tenant, phần đang gắn cứng cho một khách hàng, sản phẩm so sánh | 6.2 Define Future State, 10.4 Benchmarking and Market Analysis | Có | 1.1, 1.2, 1.4, 2.31 |
-| `corner-checklist.md` | Góc hay bị bỏ sót của sản phẩm này | 10.27 Lessons Learned | Có | 2.3, 2.31, 2.42 |
+| `corner-checklist.md` | Góc hay bị bỏ sót của sản phẩm này | 10.27 Lessons Learned | Có | 2.31, 2.4 |
 
 Tên file giữ như bảng để lệnh tra được. Module đặt số `01`, `02` theo thứ tự tuỳ ý, vì stage tra theo bản đồ KB ở `domain.md` mục 3.
 
@@ -51,7 +51,7 @@ Template ở `engine/templates/domain/` có đủ các mục dưới đây.
 
 - Mã business rule: `BR-<MODULE>-NN` khi rule có trong tài liệu chính thức hoặc đã được PO duyệt; `KB-<MODULE>-NN` khi AI trích từ văn bản và chưa ai duyệt. `<MODULE>` là mã module trong `00-index.md`, không đặt mã theo chủ đề. `NN` hai chữ số, không dùng lại số đã cấp.
 - Mỗi rule ghi loại theo BABOK 10.9: định nghĩa, tức ràng buộc dữ liệu hay cách tính; hoặc hành vi, tức điều được phép, bắt buộc, bị cấm. Rule ghi kèm nguồn và trạng thái duyệt.
-- Trạng thái tính năng: Active đang dùng; Hidden có code nhưng đang ẩn; Planned PRD đã duyệt, chưa phát hành; Deprecated đã bỏ, dữ liệu còn.
+- Trạng thái tính năng: Active đang dùng; Hidden có code nhưng đang ẩn; Planned danh sách story đã duyệt, chưa story nào merge; Deprecated đã bỏ, dữ liệu còn.
 - Điểm nguồn không nói tới ghi `❓PO`, không để AI tự điền.
 - Ngày đối chiếu nguồn chỉ ghi ở `domain.md` mục 2, một nơi duy nhất.
 - Sơ đồ theo `engine/standards/diagrams.md`.
@@ -59,10 +59,13 @@ Template ở `engine/templates/domain/` có đủ các mục dưới đây.
 
 ## 5. Vòng cập nhật
 
-1. Khi PRD được duyệt: AI ghi phần thay đổi của tính năng vào file module, `glossary.md`, `data-model.md`, `permissions.md`, `events.md` với trạng thái Planned, dẫn mã tính năng và phiên bản PRD.
-2. Khi tính năng phát hành, cùng lúc viết User Guide: đổi Planned thành Active, đối chiếu lại với sản phẩm thật, sửa chỗ Dev làm khác PRD.
-3. Khi một intent phát hiện KB sai hoặc thiếu: sửa ngay, ghi ngày ở `domain.md` mục 2 nếu đã đọc lại nguồn.
-4. Mỗi quý, hoặc khi `po-tools.py doctor` báo nguồn quá 30 ngày: đọc lại nguồn sống và cập nhật.
+KB mô tả hệ thống như nó đang có, theo ADR 0005. AWS AI-DLC đọc knowledge của cả space, nên rule chưa được xây không vào KB.
+
+1. Khi danh sách story được duyệt ở 2.4: chỉ ghi tính năng vào bảng tính năng của `00-index.md` với trạng thái Planned, dẫn mã tính năng. Không ghi rule, dữ liệu, quyền của story chưa làm.
+2. Khi một story merge, qua `/story-done`: ghi phần story đó thay đổi vào file module, `glossary.md`, `data-model.md`, `permissions.md`, `events.md`, gồm rule mới `BR<n>` của story đổi sang mã `BR-<MODULE>-NN`; đối chiếu với artifact AWS của intent và sản phẩm thật, sửa chỗ làm khác brief. Người dùng chưa thấy thì trạng thái Hidden.
+3. Khi story phát hành tới người dùng, qua `/story-done`: đổi Hidden thành Active. Mọi story của tính năng đã phát hành thì tính năng thành Active. User Guide viết theo việc của người dùng, không gắn với bước này.
+4. Khi một intent phát hiện KB sai hoặc thiếu: sửa ngay, ghi ngày ở `domain.md` mục 2 nếu đã đọc lại nguồn.
+5. Mỗi quý, hoặc khi `po-tools.py doctor` báo nguồn quá 30 ngày: đọc lại nguồn sống và cập nhật.
 
 ## 6. Người phụ trách domain cần cung cấp
 

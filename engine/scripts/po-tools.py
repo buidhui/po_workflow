@@ -4,7 +4,7 @@
 <intent> là đường dẫn thư mục intent, hoặc chỉ tên thư mục trong intents/.
 Danh sách stage, thư mục, template và checklist đọc từ bảng metadata của engine/stages/*.md;
 thứ tự và mã stage đọc từ engine/protocol/profiles.md. Quy ước mã ở engine/standards/id-conventions.md,
-quy tắc bàn giao liên team ở engine/standards/handoff-rules.md.
+quy tắc bàn giao ở engine/standards/handoff-rules.md, quyết định ở engine/standards/adr/0005-story-la-dau-vao-cua-aws.md.
 
 Theo dõi và kiểm:
   po-tools.py status  [intents-root]
@@ -15,23 +15,19 @@ Theo dõi và kiểm:
       Stage cần làm tiếp, dòng tiến độ, số câu hỏi còn trống và số câu chặn còn trống.
   po-tools.py check   <intent> <stage-slug> [--strict]
       Kiểm máy artifact của stage: heading bắt buộc, thẻ nguồn, [Qn] và [DECn] có thật; questions file có bảng
-      Độ phủ đủ chủ đề và mọi câu đã có câu trả lời;
-      chữ mẫu còn sót, thẻ US đủ chín mục, mục cấm trong PRD; ở 2.43 thêm giới hạn từ và lượt duyệt của
-      Decision Brief, độ phủ của ba file thiết kế so với PRD; mã có ở bản đã duyệt mà bản này không còn,
-      US đổi tên hẳn so với bản đã duyệt,
-      cột ưu tiên của FR. Với PRD còn kiểm: mã AC trùng, BR chưa có AC trỏ tới, frontmatter
-      thiếu feature, AC thiếu Given, When, Then, sơ đồ trạng thái lệch bảng chuyển trạng thái;
-      từ khó kiểm chứng chỉ là gợi ý. Mã thoát 0; --strict trả 1 khi có cảnh báo.
+      Độ phủ đủ chủ đề và mọi câu đã có câu trả lời; chữ mẫu còn sót; mã có ở bản đã duyệt mà bản này không còn,
+      story đổi tên hẳn so với bản đã duyệt. Với stories.md còn kiểm: bảng Danh sách story khớp các mục ## ST<n>,
+      brief đủ mười mục, rule mới trích đúng nguyên văn, mã O, S lọt vào brief, phụ thuộc hai chiều, dấu hiệu
+      story quá lớn T2, T3, T9. Mã thoát 0; --strict trả 1 khi có cảnh báo.
   po-tools.py trace   <intent> [--write]
-      Truy vết FR, US, BR, AC từ requirements.md, stories.md và prd.md: mỗi BR có AC cùng US trỏ tới,
-      mã AC không trùng, AC thuộc US có trong PRD. Mã thoát 0 là đạt, 1 là có GAP hoặc ORPHAN,
-      2 là không đọc được. --write ghi inception/prd/traceability.md và
+      Truy vết mục tiêu O, hạng mục In scope S, story ST từ intent-statement.md, scope-document.md và stories.md;
+      rule mới BR có story gốc đứng trước mọi story dùng nó. Mã thoát 0 là đạt, 1 là có GAP hoặc ORPHAN,
+      2 là không đọc được. --write ghi inception/story-breakdown/traceability.md và
       verification/phase-check-inception.md.
-  po-tools.py dor     <intent> [--story US3 | U2]
-      Điều kiện sẵn sàng của từng story trên Jira, mỗi story là một Unit ở PRD mục 5: PRD đã duyệt, mỗi US
-      của Unit có AC, mọi BR có AC trỏ tới, không còn ❓PO, không còn câu chặn ở mục Câu hỏi mở, Unit phụ
-      thuộc đã đạt. Mã thoát 0 khi mọi story đạt, 1 khi có story chưa đạt, 2 khi chưa có PRD, mã tính năng,
-      hoặc bảng Units không khớp các khối US.
+  po-tools.py dor     <intent> [--story ST2]
+      Điều kiện sẵn sàng của từng story: stories.md đã duyệt, brief đủ mười mục, không còn ❓PO, không còn
+      câu hỏi chặn, rule mới trích đúng, story phụ thuộc đã đạt. Mã thoát 0 khi mọi story đạt, 1 khi có story
+      chưa đạt, 2 khi chưa có stories.md, mã tính năng, hoặc bảng không khớp các brief.
   po-tools.py replay  <intent>
       In bản bàn giao intent cho PO khác: tóm tắt, dòng thời gian, quyết định, CR, review,
       số story theo trạng thái, câu chặn còn mở, nơi đăng bản đọc nếu có. Không ghi gì.
@@ -42,19 +38,15 @@ Ghi chép:
       kế tiếp: số lớn nhất trong feature của intents/*/intent.md cùng code, cộng một. --assign ghi
       feature vào frontmatter intent.md, ngay sau khoá intent, rồi in mã; intent đã có mã thì từ chối.
       --dry-run chỉ in.
-  po-tools.py stories <intent> [--write] [--us US3 | U2]
-      Lập Story List cho Jira từ bảng Units ở mục 5 và các khối ## US<n> của prd.md: mỗi Unit một story,
-      mã <tính năng>-U<n>, Description gồm khối của từng US trong Unit. PRD không có mục Units thì cả PRD
-      là một story U1. 12 cột theo mẫu import CSV của Jira (Project key, Project name, Project type,
-      Issue Type, Summary, Priority, Description, Epic Link, 3 cột Labels, Comment), thêm cột Labels khi
-      Unit có từ hai US. Project lấy từ jira_project_key, jira_project_name ở frontmatter domain.md; Epic từ
-      dòng Jira Epic của intent.md, ghi "U2: KEY" để gán Epic theo Unit. Description theo cú pháp Jira, mã
-      đầy đủ. Labels: mã tính năng, mã story, mã các US. So với bản CSV trước thì in story đổi và mới.
-      --write ghi intents/<intent>/stories/story-list-prd-v<version>.csv, chỉ khi PRD đã duyệt.
+  po-tools.py stories <intent> [--write] [--story ST2]
+      Bảng story từ stories.md: mã <tính năng>-ST<n>, tên, ưu tiên, phụ thuộc, điều kiện sẵn sàng, mã issue Jira.
+      --write, chỉ khi stories.md đã duyệt: ghi stories/<tính năng>-ST<n>.md cho mỗi story, là Story Brief làm
+      đầu vào cho một intent AWS AI-DLC, mã đầy đủ; và stories/story-list-v<version>.csv theo mẫu import CSV của
+      Jira (Project key, Project name, Project type, Issue Type, Summary, Priority, Description, Epic Link,
+      2 cột Labels, Comment). So với bản CSV trước thì in story đổi, mới, bỏ.
   po-tools.py jira-sync <intent> [--remote <file>] [--overwrite <mã story>] | --record <file> --words "<lời PO>"
-      Kế hoạch đẩy story lên Jira qua MCP, mỗi Unit một story: so với stories/jira-map.json để biết story
-      nào tạo, cập nhật, giữ nguyên, gắn nhãn removed-from-prd hoặc merged-into-story; story chưa đạt điều
-      kiện sẵn sàng mang nhãn not-ready. Issue đã đẩy theo từng US được chuyển thành story của Unit. Ghi
+      Kế hoạch đẩy story lên Jira qua MCP: so với stories/jira-map.json để biết story nào tạo, cập nhật, giữ
+      nguyên, gắn nhãn removed-from-stories; story chưa đạt điều kiện sẵn sàng mang nhãn not-ready. Ghi
       stories/jira-plan.json. --remote đối chiếu bản trên Jira, báo issue đã sửa tay. --record ghi kết quả
       đẩy vào jira-map.json và một DEC, cần lời PO trong 3 lượt gần nhất. Script không gọi Jira.
   po-tools.py review-start <intent> <stage-slug>
@@ -67,7 +59,7 @@ Ghi chép:
       cập nhật state.md; in dòng tiến độ. Chỉ chạy khi stage đang [?], và khi:
       - lời PO có nguyên văn trong sổ lượt người .po/turns.jsonl, ghi sau lần sửa artifact cuối;
         PO tự gõ lệnh trong terminal thì không cần sổ;
-      - không còn câu chặn chưa trả lời; ở 2.4 và 2.42 trace không còn GAP, ORPHAN; mã có ở bản đã duyệt
+      - không còn câu chặn chưa trả lời; ở 2.4 trace không còn GAP, ORPHAN; mã có ở bản đã duyệt
         trước không biến mất. Từng mục còn lại chỉ qua khi PO quyết riêng: --accept-items liệt kê mã,
         --item-words là lời PO có nêu từng mã;
       - kiểm máy không còn cảnh báo, hoặc PO chấp nhận bằng --accept-warnings;
@@ -77,7 +69,7 @@ Ghi chép:
   po-tools.py skip <intent> <stage-slug> --words "<lời PO>" --reason "<lý do>"
       Bỏ qua stage chưa làm hoặc đang làm: [S] kèm lý do, thêm DEC. Lời PO phải nằm trong 3 lượt gần nhất.
       Stage có Execution conditional mà điều kiện không xảy ra: bỏ --words, AI ghi kèm lý do.
-  po-tools.py profile <intent> <S|M|L> --words "<lời PO>" --reason "<lý do>"
+  po-tools.py profile <intent> <M|L> --words "<lời PO>" --reason "<lý do>"
       Đổi profile: stage của profile mới chưa có thì thêm [ ], stage ngoài profile chưa làm thì thành [S].
   po-tools.py switch <intent> <reviewer|summary|learnings> <on|off> --words "<lời PO>"
       Bật, tắt nghi thức cho intent này, ghi ở dòng Switches của state.md.
@@ -86,20 +78,17 @@ Ghi chép:
       các stage mở lại đã duyệt lại. Hook không cho AI tự đổi trạng thái CR, Open CR hay mở lại stage.
   po-tools.py reopen <intent> <stage-slug> --words "<lời PO>" --reason "<lý do>"
       Ghi nhầm Approve: đưa stage [x] về [?], thêm DEC; bản chụp archive giữ nguyên.
-  po-tools.py sign-start <intent>
-      Ghi dấu bản Decision Brief gửi PIC duyệt: reviews/sign-decision-brief-v<version>.digest. Lượt duyệt chỉ tính khi
-      đúng tên PIC ở intent.md, đúng bản đã gửi, và Decision Brief không đổi sau đó.
   po-tools.py archive <intent> <stage-slug> <artifact> [--label <nhãn>]
       Chép artifact vào archive/<slug>/<tên>-v<version>-<YYYYMMDD>.md, hoặc
       <tên>-<nhãn>-<YYYYMMDD>.md khi có --label. Từ chối ghi đè.
   po-tools.py index   [--write]
-      Bảng spec cho Dev, mỗi intent có PRD một dòng, có mã tính năng, số story và số story
-      đạt điều kiện sẵn sàng. --write ghi intents/INDEX.md.
+      Bảng story cho phía phát triển, mỗi story một dòng: tên, bản danh sách story, story phải merge trước,
+      điều kiện sẵn sàng, mã issue Jira, file brief, tag git. --write ghi intents/INDEX.md.
 
 Engine:
   po-tools.py doctor
-      Kiểm môi trường và repo, gồm mã tính năng trùng và intent có PRD chưa có mã.
-      Mã thoát 1 khi có Lỗi.
+      Kiểm môi trường và repo, gồm mã tính năng trùng, độ dài sprint trong domain.md và intent có danh sách
+      story chưa có mã. Mã thoát 1 khi có Lỗi.
   po-tools.py manifest [--write]
       sha256 của mọi file engine. --write ghi engine/MANIFEST.txt.
   po-tools.py engine-check [--strict]
@@ -109,9 +98,6 @@ Engine:
       Chạy các ca trong engine/tests/fixtures/*/expected.txt, mỗi fixture trên một gốc dữ liệu tạm gồm
       domain mẫu ở engine/tests/root và ngày cố định. Kiểm thêm: cấu trúc file stage, mọi lệnh đều có ca
       (trừ UNTESTED), tài liệu chỉ nhắc lệnh và đường dẫn có thật, VERSION khớp CHANGELOG và MANIFEST.
-  po-tools.py migrate <intent-dir> [--feature <mã>] [--words "<lời PO>"] [--write]
-      Chuyển dữ liệu intent cũ lên engine hiện tại: đường dẫn, Unit, PIC, AI Reviewer, mã tính năng,
-      file câu hỏi luồng v1 sang dạng ## Q<n>, chụp lại bản duyệt kèm DEC. Không đụng archive, reviews.
 """
 import datetime
 import difflib
@@ -182,37 +168,19 @@ FALLBACK_STAGES = [
     ("1.2", "market-research", "Market Research", "ideation", "ideation/market-research", "competitive-analysis.md", "market-research-questions.md"),
     ("1.4", "scope-definition", "Scope Definition", "ideation", "ideation/scope-definition", "scope-document.md", "scope-definition-questions.md"),
     ("1.7", "approval-handoff", "Approval & Handoff", "ideation", "ideation/approval-handoff", "initiative-brief.md", "approval-handoff-questions.md"),
-    ("2.3", "requirements-analysis", "Requirements Analysis", "inception", "inception/requirements-analysis", "requirements.md", "requirements-analysis-questions.md"),
     ("2.31", "impact-analysis", "Impact Analysis", "inception", "inception/impact-analysis", "impact-matrix.md", "impact-analysis-questions.md"),
     ("2.32", "solution-options", "Solution Options", "inception", "inception/solution-options", "solution-options.md", "solution-options-questions.md"),
-    ("2.4", "user-stories", "User Stories", "inception", "inception/user-stories", "stories.md", "user-stories-questions.md"),
-    ("2.42", "prd-generation", "PRD Generation", "inception", "inception/prd", "prd.md", "field-intake-questions.md"),
-    ("2.43", "design-alignment", "Design Alignment", "inception", "inception/decision-brief", "decision-brief.md", "design-alignment-questions.md"),
+    ("2.4", "story-breakdown", "Story Breakdown", "inception", "inception/story-breakdown", "stories.md", "story-breakdown-questions.md"),
 ]
 
-INTERNAL = ("intent-statement", "scope-document", "requirements", "impact-matrix", "solution-options",
-            "stories", "competitive-analysis", "related-features-map")
-HANDOFF = ("initiative-brief", "decision-brief", "prd")
-US_CARD_LABELS = ("Vai và mục tiêu", "Bối cảnh", "Luồng chính", "Nhánh đáng kể", "Rule đã biết",
-                  "Dữ liệu và vùng chạm", "Ngoài phạm vi", "Phụ thuộc", "Chưa rõ")
-BRIEF_AI_SECTIONS = (1, 2, 3, 4, 5, 6, 7, 8, 9)
-BRIEF_WORD_LIMIT = 1500
-# Ba file thiết kế các team viết ở 2.43, từ PRD đã duyệt: (tên, đường dẫn trong intent, người viết)
-TEAM_DESIGNS = (("ux-design", "inception/ux-design/ux-design.md", "Design PIC"),
-                ("tech-design", "inception/tech-design/tech-design.md", "Tech PIC"),
-                ("test-design", "inception/test-design/test-design.md", "QA PIC"))
-SIGNERS = ("Design PIC", "Tech PIC", "QA PIC")
-SIGNED = ("đồng ý", "có ý kiến")
+INTERNAL = ("intent-statement", "scope-document", "impact-matrix", "solution-options", "competitive-analysis", "related-features-map")
+HANDOFF = ("initiative-brief", "stories")
 STALE_DAYS = 30
 
-FR_RE = re.compile(r"\bN?FR\d+(?:\.\d+)?\b")
-ID_FR = re.compile(r"N?FR\d+(?:\.\d+)?")
-ID_US = re.compile(r"US\d+")
-BR_RE = re.compile(r"\bBR-?(\d+)\.(\d+)([a-z]?)\b")
 STAGE_LINE = re.compile(r"^- \[(.)\] (\S+) (\S+)(.*)$")
 HEAD_RE = re.compile(r"^(#{1,6})\s+(.*?)\s*#*\s*$")
 SEP_CELL = re.compile(r"^\s*:?-{2,}:?\s*$")
-TAG_RE = re.compile(r"\[(desc|Q\d+|\d+\.\d+\s+Q\d+|\d+\.\d+|KB-[^\]\n]+|DEC\d+|assumption|suy ra|scope|N?FR\d+(?:\.\d+)?)\]", re.I)
+TAG_RE = re.compile(r"\[(desc|Q\d+|\d+\.\d+\s+Q\d+|\d+\.\d+|KB-[^\]\n]+|DEC\d+|assumption|suy ra|scope)\]", re.I)
 PLACEHOLDER_RE = re.compile(r"<([^\s<>][^<>\n]{1,79})>")
 HTML_TAGS = {"a", "abbr", "b", "blockquote", "br", "center", "code", "del", "details", "div", "em", "figcaption",
              "figure", "font", "h1", "h2", "h3", "h4", "h5", "h6", "hr", "i", "iframe", "img", "ins", "kbd", "li",
@@ -879,7 +847,7 @@ def stale_sources(days=STALE_DAYS):
 
 
 # ================================================================ trace
-ID_O, ID_S, ID_U, ID_SC = re.compile(r"O\d+"), re.compile(r"S\d+"), re.compile(r"U\d+"), re.compile(r"SC\d+")
+ID_O, ID_S, ID_ST = re.compile(r"O\d+"), re.compile(r"S\d+"), re.compile(r"ST\d+")
 
 
 def code_key(c):
@@ -898,61 +866,29 @@ def objectives(text):
 
 
 def scope_links(text):
-    """(hạng mục In scope {S<n>: [U<n>]}, Unit {U<n>: {serves: [O<n>], wont}}) từ scope-document.
-    Hạng mục In scope chỉ được đọc khi ô đầu là mã S<n>; Unit đọc từ bảng có ô tiêu đề đầu là Unit."""
+    """(hạng mục In scope {S<n>: [ST<n>]}, story nháp {ST<n>: {serves: [O<n>], wont}}) từ scope-document.
+    Hạng mục In scope chỉ được đọc khi ô đầu là mã S<n>; story nháp đọc từ bảng có ô tiêu đề đầu là Story."""
     lines = (text or "").splitlines()
-    items, units = {}, {}
+    items, drafts = {}, {}
     rng = section_lines(lines, lambda t: t.lower().startswith("in scope"))
     if rng:
         for t in parse_tables(lines, rng[0], rng[1]):
-            uc = col(t["header"], "Unit")
+            sc = col(t["header"], "Story")
             for cells, _ in t["rows"]:
                 sid = first_id(cell(cells, 0), ID_S)
                 if sid:
-                    items[sid] = sorted(set(re.findall(r"\bU\d+\b", cell(cells, uc) if uc is not None else "")), key=code_key)
+                    items[sid] = sorted(set(re.findall(r"\bST\d+\b", cell(cells, sc) if sc is not None else "")), key=code_key)
     for t in parse_tables(lines):
         h = t["header"]
-        if not h or not clean(cell(h, 0)).lower().startswith("unit"):
+        if not h or not clean(cell(h, 0)).lower().startswith("story"):
             continue
         pc, mc = col(h, "Phục vụ", "Mục đích"), col(h, "MoSCoW")
         for cells, _ in t["rows"]:
-            u = first_id(cell(cells, 0), ID_U)
-            if u and u not in units:
-                units[u] = {"serves": sorted(set(re.findall(r"\bO\d+\b", cell(cells, pc) if pc is not None else "")), key=code_key),
-                            "wont": mc is not None and clean(cell(cells, mc)).lower().startswith("won")}
-    return items, units
-
-
-def fr_units(req_lines):
-    """{FR: [U<n>]} từ cột Phục vụ của bảng FR; FR con không ghi Unit thì theo FR cha."""
-    out = {}
-    for t in parse_tables(req_lines):
-        pc = col(t["header"], "Phục vụ")
-        for cells, _ in t["rows"]:
-            fid = first_id(cell(cells, 0), ID_FR)
-            if fid and fid.startswith("FR"):
-                out[fid] = sorted(set(re.findall(r"\bU\d+\b", cell(cells, pc) if pc is not None else "")), key=code_key)
-    for fid in sorted(out, key=lambda f: f.count(".")):
-        if not out[fid] and "." in fid:
-            out[fid] = out.get(fid.rsplit(".", 1)[0], [])
-    return out
-
-
-def sc_serves(prd_lines):
-    """{SC<n>: [O<n>]} từ bảng Tiêu chí thành công của PRD mục 2."""
-    out = {}
-    for t in parse_tables(prd_lines):
-        pc = col(t["header"], "Phục vụ")
-        for cells, _ in t["rows"]:
-            sc = first_id(cell(cells, 0), ID_SC)
-            if sc:
-                out[sc] = sorted(set(re.findall(r"\bO\d+\b", cell(cells, pc) if pc is not None else " ".join(cells[1:]))), key=code_key)
-    return out
-
-
-def test_plan_acs(text):
-    """Tập mã AC ngắn có trong test-design.md, nhận cả mã đầy đủ."""
-    return set("AC%d.%s" % (int(a), c) for a, c in re.findall(r"AC-?(?:[A-Z][A-Z0-9]*-F\d{3,}-)?(\d+)\.(\d+)", text or ""))
+            s = first_id(cell(cells, 0), ID_ST)
+            if s and s not in drafts:
+                drafts[s] = {"serves": sorted(set(re.findall(r"\bO\d+\b", cell(cells, pc) if pc is not None else "")), key=code_key),
+                             "wont": mc is not None and clean(cell(cells, mc)).lower().startswith("won")}
+    return items, drafts
 
 
 def stage_file(intent, slug, which="main"):
@@ -962,10 +898,6 @@ def stage_file(intent, slug, which="main"):
         row = next(r for r in FALLBACK_STAGES if r[1] == slug)
         st = fallback_stage(row)
     return Path(intent) / st.dir / (st.main if which == "main" else which)
-
-
-def us_key(us):
-    return int(us[2:])
 
 
 TRACE_LAST = {}
@@ -981,314 +913,120 @@ def trace_findings(intent):
     return dict(TRACE_LAST) if code in (0, 1) else None
 
 
+def ancestors(rows, n):
+    """Mọi story mà story n phụ thuộc, trực tiếp hoặc qua story khác."""
+    seen, stack = set(), list(rows.get(n, {}).get("deps", []))
+    while stack:
+        d = stack.pop()
+        if d in seen:
+            continue
+        seen.add(d)
+        stack += rows.get(d, {}).get("deps", [])
+    return seen
+
+
 def trace(intent, write_out=False):
+    """Truy vết trong phạm vi PO, theo ADR 0005: mục tiêu O → hạng mục In scope S → story ST; rule mới BR → các story dùng."""
     intent = resolve_intent(intent)
-    req_p, sto_p, prd_p = stage_file(intent, "requirements-analysis"), stage_file(intent, "user-stories"), stage_file(intent, "prd-generation")
-    req, sto, prd = read(req_p), read(sto_p), read(prd_p)
-    missing = [rel(p, intent) for p, t in ((req_p, req), (sto_p, sto)) if t is None]
-    if missing:
-        print("Không truy vết được %s: thiếu %s." % (intent.name, " và ".join(missing)))
-        if sto is None and prd is not None:
-            print("Intent chưa có stories.md. Nếu đây là intent chuyển từ luồng cũ, danh sách US nằm trong prd.md; truy vết tay hoặc tách stories.md trước.")
-        if prd is not None:
-            rows, g, o = ac_layer(prd, re.findall(r"^##\s+`?(US\d+)\b", prd, re.M))
-            print("\nKiểm riêng lớp AC của %s, chưa kết luận Đạt:\n" % rel(prd_p, intent))
-            print("## AC sang BR")
-            print(md_table(["AC", "US", "BR", "Trạng thái"], rows) if rows else "_prd.md chưa có dòng AC nào_")
-            print("")
-            for x in g:
-                print("- GAP: " + x)
-            for x in o:
-                print("- ORPHAN: " + x)
-            print("Lớp AC: GAP %d, ORPHAN %d." % (len(g), len(o)))
+    sto_p = stage_file(intent, "story-breakdown")
+    sto = read(sto_p)
+    if sto is None:
+        print("Không truy vết được %s: thiếu %s." % (intent.name, rel(sto_p, intent)))
         return 2
-
-    frs = []
-    for t in parse_tables(req.splitlines()):
-        for cells, _ in t["rows"]:
-            fid = first_id(cell(cells, 0), ID_FR)
-            if fid and fid not in frs:
-                frs.append(fid)
-    if not frs:
-        print("Không đọc được mã FR nào trong %s: cột đầu các bảng không có mã dạng FR1, FR1.1, NFR1. Không kết luận Đạt." % rel(req_p, intent))
-        legacy = sorted(set(re.findall(r"\bRC-?\d+\b", req)))
-        if legacy:
-            print("Thấy %d mã họ cũ (%s...). Script chưa truy vết họ mã này; truy vết tay." % (len(legacy), ", ".join(legacy[:3])))
+    P = parse_stories(sto)
+    live = {n: r for n, r in P["rows"].items() if not r["dropped"]}
+    if not live:
+        print("Không đọc được story nào ở bảng Danh sách story của %s: ô đầu mỗi dòng là ST<n>. Không kết luận Đạt." % rel(sto_p, intent))
         return 2
-
-    sto_lines = sto.splitlines()
-    rng = section_lines(sto_lines, lambda t: t.lower().startswith("danh sách"))
-    us_fr, us_round, us_unit = {}, {}, {}
-    for t in (parse_tables(sto_lines, rng[0], rng[1]) if rng else parse_tables(sto_lines)):
-        fc, rc, uc = col(t["header"], "FR"), col(t["header"], "Đợt"), exact_col(t["header"], "Unit")
-        for cells, _ in t["rows"]:
-            us = first_id(cell(cells, 0), ID_US)
-            if not us:
-                continue
-            if uc is not None and re.match(r"U\d+\b", clean(cell(cells, uc))):
-                us_unit[us] = re.match(r"U\d+", clean(cell(cells, uc))).group(0)
-            src = cell(cells, fc) if fc not in (None, 0) else " ".join(cells[1:])
-            us_fr[us] = set(FR_RE.findall(clean(src)))
-            last = (cell(cells, rc) if rc is not None else cells[-1]).lower()
-            us_round[us] = not ("không" in last or "chưa" in last)
-    if not us_fr:
-        print("Không đọc được mã US nào trong mục Danh sách của %s. Không kết luận Đạt." % rel(sto_p, intent))
-        return 2
-
-    explicit = {}
-    rng = section_lines(sto_lines, lambda t: t.lower().startswith("fr sang us"))
-    if rng:
-        for t in parse_tables(sto_lines, rng[0], rng[1]):
-            sc, nc = col(t["header"], "Trạng thái"), col(t["header"], "Ghi chú")
-            sc = 2 if sc is None else sc
-            for cells, _ in t["rows"]:
-                fid = first_id(cell(cells, 0), ID_FR)
-                if not fid:
-                    continue
-                note = cell(cells, nc) if nc is not None else " ".join(cells[sc + 1:])
-                explicit[fid] = {"us": cell(cells, 1), "status": clean(cell(cells, sc)), "note": clean(note)}
-
-    def deferral(fid):
-        e = explicit.get(fid)
-        if not e:
-            return None
-        s, low = e["status"], e["status"].lower()
-        for kw, label in (("deferred", "Deferred"), ("n/a", "N/A")):
-            if low.startswith(kw):
-                reason = s[len(kw):].strip(" \t,:;.-–—()")
-                note = "" if e["note"].lower() in EMPTY else e["note"]
-                return label, " · ".join(x for x in (reason, note) if x)
-        return None
-
-    status, target, gap_of = {}, {}, {}
-    good = ("OK", "OK qua FR con", "Deferred", "N/A")
-    for fid in sorted(frs, key=lambda f: -f.count(".")):
-        uss = sorted([u for u, s in us_fr.items() if fid in s], key=us_key)
-        d = deferral(fid)
-        if uss:
-            status[fid], target[fid] = "OK", ", ".join(uss)
-        elif d and d[1]:
-            status[fid], target[fid] = d[0], d[1]
-        elif d:
-            status[fid], target[fid] = "GAP", "-"
-            gap_of[fid] = "%s %s chưa có lý do (ghi ở cột Ghi chú hoặc sau chữ %s)" % (fid, d[0], d[0])
-        else:
-            kids = [k for k in frs if k.startswith(fid + ".")]
-            if kids and all(status.get(k) in good for k in kids):
-                status[fid], target[fid] = "OK qua FR con", "qua " + ", ".join(kids)
-            else:
-                status[fid], target[fid] = "GAP", "-"
-                bad = [k for k in kids if status.get(k) not in good]
-                gap_of[fid] = ("%s chưa có US, FR con chưa phủ hết: %s" % (fid, ", ".join(bad))) if kids else ("%s chưa có US" % fid)
-    gaps = [gap_of[f] for f in frs if f in gap_of]
-    orphans = []
-    fr_rows = [(f, target[f], status[f]) for f in frs]
-
-    us_rows = []
-    for us in sorted(us_fr, key=us_key):
-        if us_fr[us]:
-            us_rows.append((us, ", ".join(sorted(us_fr[us])), "OK"))
-        else:
-            us_rows.append((us, "-", "ORPHAN"))
-            orphans.append("%s không truy về FR nào" % us)
-        for fr in sorted(us_fr[us]):
-            if fr not in frs:
-                us_rows.append((us, fr, "ORPHAN"))
-                orphans.append("%s trỏ tới %s không có trong requirements.md" % (us, fr))
-
-    br_rows, prd_note = [], "chưa có prd.md, bỏ kiểm US sang PRD và BR"
-    ac_rows, ac_note = [], "chưa có prd.md, bỏ kiểm AC"
-    if prd is not None:
-        prd_us = re.findall(r"^##\s+`?(US\d+)\b", prd, re.M)
-        for us in sorted(us_fr, key=us_key):
-            if us_round.get(us) and us not in prd_us:
-                gaps.append("%s làm đợt này nhưng chưa có trong prd.md" % us)
-        for us in prd_us:
-            if us not in us_fr:
-                orphans.append("%s có trong prd.md nhưng không có trong stories.md" % us)
-        brs = sorted(set(BR_RE.findall(prd)), key=lambda t: (int(t[0]), int(t[1]), t[2]))
-        for a, b, c in brs:
-            us = "US%s" % a
-            ok = us in prd_us or int(a) == 0  # BR0.<n> là rule dùng chung ở PRD mục 4
-            br_rows.append(("BR%s.%s%s" % (a, b, c), "dùng chung" if int(a) == 0 else us, "OK" if ok else "ORPHAN"))
-            if not ok:
-                orphans.append("BR%s.%s%s thuộc %s không có trong prd.md" % (a, b, c, us))
-        prd_note = "%d US trong prd.md, %d BR" % (len(prd_us), len(brs))
-        ac_rows, ac_gaps, ac_orph = ac_layer(prd, prd_us)
-        gaps += ac_gaps
-        orphans += ac_orph
-        ac_note = "prd.md chưa có dòng AC nào"
-
-    # chuỗi phía trên: mục tiêu, hạng mục In scope, Unit; chỉ kiểm khi scope-document đã có mã S<n>
     ist, scope = read(stage_file(intent, "intent-capture")), read(stage_file(intent, "scope-definition"))
     objs = objectives(ist)
-    items, sunits = scope_links(scope)
-    linked = bool(items)
-    prd_lines = (prd or "").splitlines()
-    punits = {"U%d" % n: u for n, u in prd_units(prd_lines).items() if u["us"]} if prd is not None else {}
-    for n, u in punits.items():
-        for k in u["us"]:
-            us_unit["US%d" % k] = n
-    fru = fr_units(req.splitlines())
-    scs = sc_serves(prd_lines) if prd is not None else {}
-    upper_gaps, upper_orph, notes = [], [], []
-    obj_rows, item_rows, unit_rows = [], [], []
-    if scope is None:
-        upper_note = "chưa có scope-document.md; profile S bỏ 1.1 và 1.4, chuỗi bắt đầu từ FR"
-    elif not linked:
-        upper_note = ("bảng In scope của scope-document.md chưa có mã S<n> và cột Unit, cột Phục vụ của Unit chưa ghi O<n>: "
-                      "intent lập trước khi có quy ước này, chưa truy vết được phần mục tiêu và phạm vi")
-    else:
-        upper_note = ""
-        for o in objs:
-            us_ = [u for u, v in sorted(sunits.items(), key=lambda x: code_key(x[0])) if o in v["serves"]]
-            sc_ = [c for c, v in sorted(scs.items(), key=lambda x: code_key(x[0])) if o in v]
-            st_ = "OK"
-            if not us_:
-                st_ = "GAP"
-                upper_gaps.append("%s chưa có Unit nào phục vụ (cột Phục vụ của bảng Units, scope-document.md)" % o)
-            if prd is not None and scs and not sc_:
-                st_ = "GAP"
-                upper_gaps.append("%s chưa có tiêu chí thành công ở prd.md mục 2" % o)
-            obj_rows.append((o, ", ".join(us_) or "-", ", ".join(sc_) or ("-" if prd is not None else "chưa có PRD"), st_))
-        for c, v in sorted(scs.items(), key=lambda x: code_key(x[0])):
-            bad = [o for o in v if o not in objs]
-            if objs and (not v or bad):
-                upper_orph.append("%s %s (prd.md mục 2)" % (c, "không ghi mục tiêu ở cột Phục vụ" if not v else "phục vụ %s không có trong intent-statement.md" % ", ".join(bad)))
-        for u, v in sorted(sunits.items(), key=lambda x: code_key(x[0])):
-            bad = [o for o in v["serves"] if objs and o not in objs]
-            if not v["serves"]:
-                upper_orph.append("%s không phục vụ mục tiêu nào (cột Phục vụ của bảng Units, scope-document.md)" % u)
-            elif bad:
-                upper_orph.append("%s phục vụ %s không có trong intent-statement.md" % (u, ", ".join(bad)))
-        for sid, us_ in sorted(items.items(), key=lambda x: code_key(x[0])):
-            bad = [u for u in us_ if u not in sunits]
-            if not us_:
-                item_rows.append((sid, "-", "GAP"))
-                upper_gaps.append("%s chưa thuộc Unit nào (bảng In scope, scope-document.md)" % sid)
-            else:
-                item_rows.append((sid, ", ".join(us_), "ORPHAN" if bad else "OK"))
-                if bad:
-                    upper_orph.append("%s ghi %s không có trong bảng Units của scope-document.md" % (sid, ", ".join(bad)))
-        known = set(sunits) | set(punits)
-        for u, v in sorted(sunits.items(), key=lambda x: code_key(x[0])):
-            frs_u = [f for f in frs if u in fru.get(f, [])]
-            if frs_u:
-                unit_rows.append((u, ", ".join(frs_u), "OK"))
-            elif v["wont"]:
-                unit_rows.append((u, "-", "N/A, Won't"))
-            else:
-                unit_rows.append((u, "-", "GAP"))
-                upper_gaps.append("%s chưa có FR nào phục vụ (cột Phục vụ của requirements.md)" % u)
-        for f in frs:
-            if not f.startswith("FR"):
-                continue
-            if not fru.get(f):
-                upper_orph.append("%s chưa ghi Unit ở cột Phục vụ của requirements.md" % f)
-            else:
-                bad = [u for u in fru[f] if u not in known]
-                if bad:
-                    upper_orph.append("%s phục vụ %s không có trong bảng Units" % (f, ", ".join(bad)))
-        for us in sorted(us_fr, key=us_key):
-            uu = us_unit.get(us)
-            for f in sorted(us_fr[us]):
-                if uu and fru.get(f) and uu not in fru[f]:
-                    notes.append("%s thuộc %s, %s phục vụ %s: kiểm lại khi Unit đã được tách hoặc gộp sau 2.3" % (us, uu, f, ", ".join(fru[f])))
-    gaps += upper_gaps
-    orphans += upper_orph
-
-    # AC sang kế hoạch kiểm thử, khi QA PIC đã viết test-design.md ở 2.43
-    tdp = Path(intent) / TEAM_DESIGNS[2][1]
-    td = read(tdp)
-    tp_rows, tp_note, planned = [], "chưa có test-design.md; QA PIC viết ở 2.43 với profile M, L", None
-    if td is not None and prd is not None:
-        planned = test_plan_acs(td)
-        for a in prd_acs(prd_lines):
-            ok = a["id"] in planned
-            tp_rows.append((a["id"], "có" if ok else "-", "OK" if ok else "GAP"))
-            if not ok:
-                gaps.append("%s chưa có trong kế hoạch kiểm thử (test-design.md)" % a["id"])
-        tp_note = "prd.md chưa có dòng AC nào"
-
-    # bảng tổng hợp theo user story
-    chain_rows = []
-    acs_by_us = {}
-    if prd is not None:
-        for a in prd_acs(prd_lines):
-            acs_by_us.setdefault("US%d" % a["us"], []).append(a["id"])
-    brs_by_us = {}
-    for b, us, _ in br_rows:
-        brs_by_us.setdefault(us, []).append(b)
-    for us in sorted(us_fr, key=us_key):
-        uu = us_unit.get(us, "")
-        os_ = sunits.get(uu, {}).get("serves", []) if uu else []
-        ss_ = [sid for sid, v in sorted(items.items(), key=lambda x: code_key(x[0])) if uu in v] if uu else []
-        al = acs_by_us.get(us, [])
-        tp = "-" if planned is None else "%d/%d" % (sum(1 for a in al if a in planned), len(al))
-        chain_rows.append((", ".join(os_) or "-", ", ".join(ss_) or "-", uu or "-", ", ".join(sorted(us_fr[us])) or "-", us,
-                           ", ".join(brs_by_us.get(us, [])) or "-", ", ".join(al) or "-", tp))
-
+    items, _ = scope_links(scope)
+    gaps, orphans = [], []
+    obj_rows, item_rows, chain_rows, rule_rows = [], [], [], []
+    for o in objs:
+        sts = ["ST%d" % n for n, r in sorted(live.items()) if o in r["serves"]]
+        obj_rows.append((o, ", ".join(sts) or "-", "OK" if sts else "GAP"))
+        if not sts:
+            gaps.append("%s chưa có story nào phục vụ (cột Phục vụ, stories.md)" % o)
+    for sid in sorted(items, key=code_key):
+        sts = ["ST%d" % n for n, r in sorted(live.items()) if sid in r["scope"]]
+        item_rows.append((sid, ", ".join(sts) or "-", "OK" if sts else "GAP"))
+        if not sts:
+            gaps.append("%s chưa có story nào (cột In scope, stories.md)" % sid)
+    for n, r in sorted(live.items()):
+        if not r["serves"]:
+            orphans.append("ST%d không phục vụ mục tiêu nào (cột Phục vụ, stories.md)" % n)
+        bad = [o for o in r["serves"] if objs and o not in objs]
+        if bad:
+            orphans.append("ST%d phục vụ %s không có trong intent-statement.md" % (n, ", ".join(bad)))
+        if not r["scope"]:
+            orphans.append("ST%d không gồm hạng mục In scope nào (cột In scope, stories.md)" % n)
+        bad = [s for s in r["scope"] if items and s not in items]
+        if bad:
+            orphans.append("ST%d ghi %s không có trong bảng In scope của scope-document.md" % (n, ", ".join(bad)))
+        for d in r["deps"]:
+            if d not in live:
+                orphans.append("ST%d phụ thuộc ST%d không có hoặc đã bỏ" % (n, d))
+    for k, reg in sorted(P["rules"].items()):
+        if reg["dropped"]:
+            continue
+        o = reg["origin"]
+        users = sorted(set(reg["users"]) - {o})
+        st_ = "OK"
+        if o is None or o not in live:
+            st_ = "ORPHAN"
+            orphans.append("BR%d chưa có story gốc trong danh sách (mục Rule mới, stories.md)" % k)
+        else:
+            for u in users:
+                if u in live and o not in ancestors(live, u):
+                    st_ = "GAP"
+                    gaps.append("ST%d dùng BR%d mà không phụ thuộc story gốc ST%d: story gốc phải merge trước" % (u, k, o))
+        rule_rows.append(("BR%d" % k, ("ST%d" % o) if o else "-", ", ".join("ST%d" % u for u in users) or "-", st_))
+    for n, r in sorted(live.items()):
+        brs = ["BR%d" % k for k, reg in sorted(P["rules"].items()) if not reg["dropped"] and (n == reg["origin"] or n in reg["users"])]
+        chain_rows.append(("ST%d" % n, ", ".join(r["serves"]) or "-", ", ".join(r["scope"]) or "-", ", ".join(brs) or "-",
+                           ", ".join("ST%d" % d for d in r["deps"]) or "-"))
+    note = "" if scope is not None else "chưa có scope-document.md"
     TRACE_LAST.update(gaps=list(gaps), orphans=list(orphans))
     day0 = today().isoformat()
     result = "Đạt" if not gaps and not orphans else "Không đạt"
     body = [
         "# Traceability: %s" % intent.name,
         "",
-        "Kiểm ngày %s bằng po-tools.py. Trạng thái: OK có đích · OK qua FR con khi mọi FR con đã phủ · GAP chưa có · ORPHAN không truy về đâu · TRÙNG mã AC lặp · Deferred, N/A ghi ở stories.md kèm lý do." % day0,
+        "Kiểm ngày %s bằng po-tools.py. Trạng thái: OK có đích · GAP chưa có · ORPHAN không truy về đâu." % day0,
         "",
-        "Chuỗi đầy đủ trong phạm vi PO: mục tiêu O → hạng mục In scope S → Unit U → FR → US → BR → AC → kế hoạch kiểm thử. Sau bàn giao, test case và code tra theo mã đầy đủ ở repo và Jira của các team.",
+        "Chuỗi trong phạm vi PO: mục tiêu O → hạng mục In scope S → story ST; rule mới BR → các story dùng rule. Từ story trở đi, truy vết theo mã story đầy đủ trong intent AWS AI-DLC.",
         "",
-        "## Chuỗi theo user story",
-        md_table(["Mục tiêu", "In scope", "Unit", "FR", "US", "BR", "AC", "AC có kế hoạch kiểm thử"], chain_rows),
+        "## Chuỗi theo story",
+        md_table(["Story", "Mục tiêu", "In scope", "Rule mới", "Phụ thuộc"], chain_rows),
         "",
-        "## Mục tiêu sang Unit và tiêu chí thành công",
-        md_table(["Mục tiêu", "Unit", "Tiêu chí thành công", "Trạng thái"], obj_rows) if obj_rows else "_%s_" % (upper_note or "intent-statement.md chưa có mục tiêu O<n>"),
+        "## Mục tiêu sang story",
+        md_table(["Mục tiêu", "Story", "Trạng thái"], obj_rows) if obj_rows else "_intent-statement.md chưa có mục tiêu O<n>_",
         "",
-        "## Hạng mục In scope sang Unit",
-        md_table(["In scope", "Unit", "Trạng thái"], item_rows) if item_rows else "_%s_" % (upper_note or "scope-document.md chưa có hạng mục In scope"),
+        "## Hạng mục In scope sang story",
+        md_table(["In scope", "Story", "Trạng thái"], item_rows) if item_rows else "_%s_" % (note or "scope-document.md chưa có hạng mục S<n>"),
         "",
-        "## Unit sang FR",
-        md_table(["Unit", "FR", "Trạng thái"], unit_rows) if unit_rows else "_%s_" % (upper_note or "scope-document.md chưa có bảng Units"),
-        "",
-        "## FR sang US",
-        md_table(["FR", "US", "Trạng thái"], fr_rows),
-        "",
-        "## US sang FR",
-        md_table(["US", "FR", "Trạng thái"], us_rows),
-        "",
-        "## BR sang US",
-        md_table(["BR", "US", "Trạng thái"], br_rows) if br_rows else "_%s_" % prd_note,
-        "",
-        "## AC sang BR",
-        md_table(["AC", "US", "BR", "Trạng thái"], ac_rows) if ac_rows else "_%s_" % ac_note,
-        "",
-        "## AC sang kế hoạch kiểm thử",
-        md_table(["AC", "Có trong test-design.md", "Trạng thái"], tp_rows) if tp_rows else "_%s_" % tp_note,
+        "## Rule mới sang story",
+        md_table(["Rule", "Story gốc", "Story dùng", "Trạng thái"], rule_rows) if rule_rows else "_Không có rule mới_",
         "",
         "## Kết luận",
         "%s. GAP: %d. ORPHAN: %d." % (result, len(gaps), len(orphans)),
     ]
-    body += ["- GAP: " + p for p in gaps] + ["- ORPHAN: " + p for p in orphans] + ["- Lưu ý: " + p for p in notes]
+    body += ["- GAP: " + p for p in gaps] + ["- ORPHAN: " + p for p in orphans]
     text = "\n".join(body) + "\n"
     print(text)
-
     if write_out:
-        out = prd_p.parent / "traceability.md"
+        out = sto_p.parent / "traceability.md"
         write(out, "---\nintent: %s\nartifact: traceability\nchecked: %s\n---\n" % (intent.name, day0) + text)
         pc = intent / "verification/phase-check-inception.md"
-        fr_gap = any(s == "GAP" for s in status.values())
         pc_rows = [
-            ("1", "Mọi FR có US, hoặc Deferred, N/A có lý do", "Không đạt" if fr_gap else "Đạt"),
-            ("2", "Mọi US truy về FR có thật", "Đạt" if not [o for o in orphans if "FR" in o] else "Không đạt"),
-            ("3", "Mọi US làm đợt này có trong PRD", "Chưa kiểm" if prd is None else ("Không đạt" if [g for g in gaps if "prd.md" in g] else "Đạt")),
-            ("4", "Mọi BR thuộc một US có trong PRD", "Chưa kiểm" if prd is None else ("Không đạt" if [o for o in orphans if o.startswith("BR")] else "Đạt")),
-            ("5", "Mọi BR có AC trỏ tới", "Chưa kiểm" if prd is None else ("Không đạt" if [g for g in gaps if g.endswith("chưa có AC")] else "Đạt")),
-            ("10", "Mọi hạng mục In scope thuộc một Unit; mọi Unit có FR phục vụ, trừ Won't; mọi FR thuộc một Unit",
-             "Chưa kiểm" if not linked else ("Không đạt" if [x for x in upper_gaps + upper_orph if x.startswith(("S", "U", "FR"))] else "Đạt")),
-            ("11", "Mọi mục tiêu có Unit phục vụ và tiêu chí thành công ở PRD mục 2",
-             "Chưa kiểm" if not linked or prd is None else ("Không đạt" if [x for x in upper_gaps + upper_orph if x.startswith(("O", "SC"))] else "Đạt")),
+            ("1", "Mọi mục tiêu có story phục vụ", "Không đạt" if [g for g in gaps if g.startswith("O")] else ("Chưa kiểm" if not objs else "Đạt")),
+            ("2", "Mọi hạng mục In scope có story", "Không đạt" if [g for g in gaps if re.match(r"S\d", g)] else ("Chưa kiểm" if not items else "Đạt")),
+            ("3", "Mọi story truy về mục tiêu và hạng mục In scope có thật", "Không đạt" if [o for o in orphans if o.startswith("ST")] else "Đạt"),
+            ("4", "Rule mới có story gốc đứng trước mọi story dùng nó", "Không đạt" if [x for x in gaps + orphans if "BR" in x] else "Đạt"),
         ]
-        write(pc, "---\nintent: %s\nphase: inception\ndate: %s\nresult: %s\n---\n# Phase check: INCEPTION · %s\n\nSinh bởi po-tools.py trace. Điều kiện ngữ nghĩa (OQ chặn đã đóng; với profile M, L thì Decision Brief đủ lượt duyệt của ba PIC ở 2.43) AI kiểm thêm theo template phase-check.md.\n\n%s\n\n## Kết luận\n%s. GAP: %d. ORPHAN: %d. Chi tiết trong %s.\n"
+        write(pc, "---\nintent: %s\nphase: inception\ndate: %s\nresult: %s\n---\n# Phase check: INCEPTION · %s\n\nSinh bởi po-tools.py trace. "
+              "Điều kiện ngữ nghĩa (conflict có DEC, câu chặn đã đóng, số story so với số sprint) AI kiểm thêm theo template phase-check.md.\n\n%s\n\n## Kết luận\n%s. GAP: %d. ORPHAN: %d. Chi tiết trong %s.\n"
               % (intent.name, day0, result, intent.name, md_table(["#", "Điều kiện", "Kết quả"], pc_rows), result, len(gaps), len(orphans), rel(out, intent)))
         print("Đã ghi:", out, "và", pc)
     return 0 if result == "Đạt" else 1
@@ -1297,9 +1035,8 @@ def trace(intent, write_out=False):
 # ================================================================ check
 class Warns(object):
     KINDS = [("heading", "Mục bắt buộc"), ("tag", "Thẻ nguồn"), ("ref", "Thẻ trỏ sai"),
-             ("handoff", "Artifact bàn giao"), ("card", "Thẻ US"), ("split", "Cỡ story"), ("words", "Giới hạn từ"),
-             ("prd", "PRD"), ("fr", "Cột của FR"), ("design", "Thiết kế của các team"), ("sign", "Lượt duyệt của PIC"), ("diagram", "Sơ đồ"),
-             ("scope", "Phạm vi và Unit"), ("idgone", "Mã có ở bản đã duyệt, bản này không còn"), ("id", "Mã đổi nghĩa"),
+             ("handoff", "Artifact bàn giao"), ("story", "Danh sách story và Story Brief"), ("split", "Cỡ story"), ("diagram", "Sơ đồ"),
+             ("scope", "Phạm vi và story nháp"), ("idgone", "Mã có ở bản đã duyệt, bản này không còn"), ("id", "Mã đổi nghĩa"),
              ("question", "Câu hỏi và độ phủ"), ("qblock", "Câu chặn chưa trả lời")]
     # loại approve xét riêng từng mục, không tính vào số cảnh báo chấp nhận chung
     GATE_ONLY = ("idgone", "qblock")
@@ -1797,9 +1534,6 @@ def check_artifact(ctx, W, st, path):
     tpls = [data_path(t) for t in st.templates if Path(t).stem == stem]
     if not tpls and (REPO / "engine/templates" / (stem + ".md")).exists():
         tpls = [REPO / "engine/templates" / (stem + ".md")]
-    if stem == "prd" and prd_is_legacy(lines):
-        tpls = [t for t in tpls if "engine/templates" not in t.as_posix()]
-        W.info.append("%s: PRD theo template công ty cũ (có mục Specific Requirement), không kiểm heading của template chuẩn" % f)
     eng = [t for t in tpls if t.exists() and "engine/templates" in t.as_posix()]
     fm = frontmatter(text)
     W.info.append("%s: version %s, status %s" % (f, fm.get("version", "?"), fm.get("status", "?")))
@@ -1808,10 +1542,10 @@ def check_artifact(ctx, W, st, path):
     if eng:
         tl = template_lines(eng[0])
         have = set(norm_heading(t) for _, _, t in headings(lines, b0))
-        if "ký" in have:  # mục Ký của Decision Brief nay gọi là Duyệt
-            have.add("duyệt")
         for _, lvl, t in headings(tl, body_start(tl)):
-            if lvl == 2 and not is_optional_heading(t) and norm_heading(t) not in have:
+            if lvl != 2 or is_optional_heading(t) or ST_HEAD.match("## " + clean(t)):
+                continue  # mục ## ST<n> của stories.md là brief, kiểm riêng
+            if norm_heading(t) not in have:
                 W.add("heading", f, None, "Thiếu mục bắt buộc của template %s: '## %s'" % (rel(eng[0], REPO), clean(re.sub(r"<!--.*?-->", "", t))))
     elif tpls:
         W.info.append("%s: template là của công ty (%s), không kiểm heading" % (f, ", ".join(show(t) for t in tpls)))
@@ -1827,29 +1561,19 @@ def check_artifact(ctx, W, st, path):
     if chg:
         over, gone, renamed = chg
         if gone:
-            W.add("idgone", f, None, "%s có ở bản v%s, bản này không còn. Mã đã cấp không xoá: giữ dòng và ghi 'bỏ', 'chuyển sang', "
-                  "'gộp vào' theo id-conventions.md; approve chặn cho tới khi xử lý hoặc PO quyết từng mã" % (", ".join(gone), over))
+            W.add("idgone", f, None, "%s có ở bản v%s, bản này không còn. Mã đã cấp không xoá: giữ dòng và ghi 'bỏ', 'gộp vào' "
+                  "theo id-conventions.md; approve chặn cho tới khi xử lý hoặc PO quyết từng mã" % (", ".join(gone), over))
         for n, a, b_, moved in renamed:
-            W.add("id", f, None, "US%d ở bản v%s là %s, bản này là %s%s. Story khác thì nhận mã mới, không dùng lại mã cũ"
-                  % (n, over, snippet(a, 40), snippet(b_, 40), (": tên cũ nay nằm ở " + ", ".join("US%d" % m for m in moved) + ", có dấu hiệu đánh lại mã") if moved else ""))
-    # BABOK 7.2: từ khó kiểm ở dòng yêu cầu, chỉ gợi ý
-    if stem in ("requirements", "prd"):
-        for i in range(b0, len(lines)):
-            m = REQ_LINE.match(lines[i])
-            v = VAGUE_RE.search(lines[i]) if m else None
-            if v:
-                W.info.append("Gợi ý, %s:%d %s có từ khó kiểm chứng '%s': thay bằng điều đo được, theo BABOK 7.2" % (f, i + 1, m.group(1), v.group(1)))
+            W.add("id", f, None, "ST%d ở bản v%s là %s, bản này là %s%s. Story khác thì nhận mã mới, không dùng lại mã cũ"
+                  % (n, over, snippet(a, 40), snippet(b_, 40), (": tên cũ nay nằm ở " + ", ".join("ST%d" % m for m in moved) + ", có dấu hiệu đánh lại mã") if moved else ""))
 
     # 2. artifact nội bộ: Assumptions & Open Questions và thẻ nguồn
     if stem in INTERNAL:
         if not any(is_assumption_heading(t) for _, _, t in headings(lines, b0)):
             W.add("heading", f, None, "Thiếu mục 'Assumptions & Open Questions' (bắt buộc với artifact nội bộ, không có gì thì ghi None)")
-        stories_exempt = ("danh sách", "fr sang us", "proto-unit", "units")
         for b in iter_blocks(lines, b0):
             hs = [clean(t).lower() for t in b["stack"]]
             if any(is_assumption_heading(t) or is_exempt_heading(t) for t in hs):
-                continue
-            if stem == "stories" and any(t.startswith(stories_exempt) for t in hs):
                 continue
             if b["kind"] == "row":
                 if all(clean(c).lower() in EMPTY for c in b["cells"][1:]):
@@ -1927,166 +1651,30 @@ def check_artifact(ctx, W, st, path):
 
     # 4. riêng từng artifact
     if stem == "stories":
-        hs = headings(lines, b0)
-        cards = [(k, i, lvl, t) for k, (i, lvl, t) in enumerate(hs) if lvl >= 3 and re.match(r"US\d+\b", clean(t))]
-        if not cards:
-            W.add("card", f, None, "Chưa có thẻ ### US<n> nào")
-        for k, i, lvl, t in cards:
-            end = next((j for j, l2, _ in hs[k + 1:] if l2 <= lvl), len(lines))
-            items = [clean(re.sub(r"^\s*[-*+]\s+", "", l)).lower() for l in lines[i + 1:end] if re.match(r"^\s*[-*+]\s+", l)]
-            miss = [lab for lab in US_CARD_LABELS if not any(it.startswith(lab.lower()) for it in items)]
-            if miss:
-                W.add("card", f, i + 1, "Thẻ %s thiếu mục: %s" % (clean(t).split(":")[0], ", ".join(miss)))
-            name = clean(t).split(":", 1)[1] if ":" in clean(t) else ""
-            if re.search(r"(?<!\w)và(?!\w)", name):
-                W.add("split", f, i + 1, "Tên %s có chữ 'và': xem có phải hai việc người dùng làm riêng được không, theo engine/standards/story-splitting.md mục 4" % clean(t).split(":")[0])
-    if stem == "decision-brief":
-        h2 = [(i, t) for i, lvl, t in headings(lines, b0) if lvl == 2]
-        total, parts = 0, []
-        for k, (i, t) in enumerate(h2):
-            m = re.match(r"(\d+)\.", clean(t))
-            if not m or int(m.group(1)) not in BRIEF_AI_SECTIONS:
-                continue
-            end = h2[k + 1][0] if k + 1 < len(h2) else len(lines)
-            n = count_words(lines[i + 1:end])
-            total += n
-            parts.append("%s: %d" % (m.group(1), n))
-        W.info.append("%s: mục 1 đến 9 có %d từ, giới hạn %d (%s)" % (f, total, BRIEF_WORD_LIMIT, ", ".join(parts)))
-        if total > BRIEF_WORD_LIMIT:
-            W.add("words", f, None, "Phần AI viết (mục 1 đến 9) có %d từ, quá giới hạn %d" % (total, BRIEF_WORD_LIMIT))
-        check_signatures(intent, W, f, text, lines)
-    if stem == "prd":
-        legacy = prd_is_legacy(lines)
-        per_us = {}
-        for a in prd_acs(lines, b0):
-            per_us.setdefault(a["us"], []).append(a)
-        for u, al in sorted(per_us.items()):
-            if len(al) > STORY_AC_MAX:
-                W.add("split", f, al[0]["line"], "US%d có %d AC, quá %d: story có thể quá lớn, xem engine/standards/story-splitting.md mục 4" % (u, len(al), STORY_AC_MAX))
-            if not any(SAD_RE.search(clean(a["text"])) for a in al):
-                W.add("prd", f, al[0]["line"], "US%d chưa thấy AC cho nhánh lỗi hoặc bị từ chối; mỗi US cần ít nhất một, ngưỡng số cần AC ở giá trị biên" % u)
-        units = prd_units(lines)
-        if units:
-            _, uerr = unit_owner({n: u for n, u in units.items() if u["us"]}, {b["num"] for b in prd_us_blocks(lines)})
-            for e in uerr:
-                W.add("prd", f, None, "Mục 5 Units: %s. Mỗi US thuộc đúng một Unit; mỗi Unit là một story trên Jira" % e)
-        for b in prd_us_blocks(lines):
-            blines = lines[b["start"]:b["end"]]
-            if "chưa làm" in clean(b["title"]).lower():
-                continue
-            if not us_priority("\n".join(blines))[0]:
-                W.add("prd", f, b["start"] + 1, "US%d chưa có dòng Ưu tiên (Must, Should, Could): Story List sẽ để trống cột Priority" % b["num"])
-            if not legacy and not split_us_block(lines, b["start"], b["end"])["corner"]:
-                W.add("prd", f, b["start"] + 1, "US%d chưa ghi Trường hợp ngoại lệ: ghi góc từ Impact Matrix mục Coverage Gaps, hoặc ghi 'Không có góc nào từ Impact Matrix chạm US này'" % b["num"])
-        qpo = sum(len(re.findall(r"❓\s*`?PO", ln)) for ln in lines[b0:])
-        if not legacy and qpo > PRD_QPO_MAX:
-            W.add("prd", f, None, "PRD còn %d chỗ ❓PO, quá %d khi trình duyệt: trả lời bớt hoặc chuyển thành câu hỏi mở có người trả lời" % (qpo, PRD_QPO_MAX))
-        for i, lvl, t in headings(lines, b0):
-            if re.search(r"\b(database|api)\b", clean(t), re.I):
-                W.add("prd", f, i + 1, "PRD không có mục thiết kế kỹ thuật như Database, API: '%s'" % clean(t))
-        defs = {}
-        skip = line_flags(lines, b0, lambda t: any(k in clean(t).lower() for k in ("traceability", "truy vết")))
-        fence = False
-        for i in range(b0, len(lines)):
-            s = lines[i].strip()
-            if s.startswith("```") or s.startswith("~~~"):
-                fence = not fence
-            if fence or skip[i]:
-                continue
-            code = None
-            m = re.match(r"^\s*(?:(?:[-*+]|\d+[.)])\s+)?[`*_]*(BR-?\d+\.\d+[a-z]?)(?![\w.])", lines[i])
-            if m:
-                code = m.group(1)
-            elif s.startswith("|"):
-                code = first_id(cell(split_cells(s), 0), re.compile(r"BR-?\d+\.\d+[a-z]?"))
-            if code:
-                key = code.replace("-", "")
-                if key in defs:
-                    W.add("prd", f, i + 1, "%s định nghĩa lần nữa, lần đầu ở dòng %d" % (code, defs[key]))
-                else:
-                    defs[key] = i + 1
-        W.info.append("%s: %d mã BR được định nghĩa" % (f, len(defs)))
-        acs, seen_ac = prd_acs(lines, b0), {}
-        for a in acs:
-            if a["id"] in seen_ac:
-                W.add("prd", f, a["line"], "%s định nghĩa lần nữa, lần đầu ở dòng %d" % (a["id"], seen_ac[a["id"]]))
-            else:
-                seen_ac[a["id"]] = a["line"]
-            miss = [k for k in ("Given", "When", "Then") if not re.search(r"\b%s\b" % k, a["text"], re.I)]
-            if miss:
-                msg = "%s chưa theo cấu trúc Given/When/Then, thiếu %s" % (a["id"], ", ".join(miss))
-                if legacy:
-                    W.info.append("Gợi ý, %s:%d %s" % (f, a["line"], msg))
-                else:
-                    W.add("prd", f, a["line"], msg)
-        W.info.append("%s: %d mã AC" % (f, len(seen_ac)))
-        refd = set(br_label(t) for a in acs for t in a["brs"])
-        if defs and not acs:
-            W.add("prd", f, None, "PRD chưa có dòng AC nào, %d BR chưa có AC trỏ tới. Viết khối Tiêu chí chấp nhận trong mục 4/ của mỗi US" % len(defs))
-        elif defs:
-            for key, ln in sorted(defs.items(), key=lambda kv: kv[1]):
-                if key not in refd:
-                    W.add("prd", f, ln, "%s chưa có AC nào trỏ tới" % key)
-        pf = clean(fm.get("feature", ""))
-        if not pf:
-            W.add("prd", f, None, "Frontmatter thiếu feature: ghi mã tính năng của intent.md, chưa có thì cấp bằng po-tools.py feature-id --assign")
-        elif not valid_feature(pf):
-            W.add("prd", f, None, "feature '%s' ở frontmatter sai dạng <mã sản phẩm>-F<NNN>" % pf)
-        elif intent_feature(intent) and intent_feature(intent) != pf:
-            W.add("prd", f, None, "feature ở frontmatter là %s, intent.md ghi %s" % (pf, intent_feature(intent)))
+        check_stories(intent, W, f, text)
     if stem == "scope-document":
-        items, units = scope_links(text)
+        items, drafts = scope_links(text)
         insc = section_lines(lines, lambda t: t.lower().startswith("in scope"))
         has_rows = insc and any(t["rows"] for t in parse_tables(lines, insc[0], insc[1]))
         if has_rows and not items:
-            W.add("scope", f, None, "Bảng In scope chưa có mã S<n> ở ô đầu và cột Unit: trace không nối được phạm vi với Unit và FR")
-        for sid, us_ in sorted(items.items(), key=lambda x: code_key(x[0])):
-            if not us_:
-                W.add("scope", f, None, "%s chưa ghi Unit" % sid)
-            for u in us_:
-                if u not in units:
-                    W.add("scope", f, None, "%s ghi %s không có trong bảng Units" % (sid, u))
+            W.add("scope", f, None, "Bảng In scope chưa có mã S<n> ở ô đầu và cột Story: trace không nối được phạm vi với story")
+        for sid, sts in sorted(items.items(), key=lambda x: code_key(x[0])):
+            if not sts:
+                W.add("scope", f, None, "%s chưa ghi story nháp ở cột Story" % sid)
+            for s in sts:
+                if s not in drafts:
+                    W.add("scope", f, None, "%s ghi %s không có trong bảng story nháp" % (sid, s))
         objs = objectives(read(stage_file(intent, "intent-capture")))
-        for u, v in sorted(units.items(), key=lambda x: code_key(x[0])):
+        for s, v in sorted(drafts.items(), key=lambda x: code_key(x[0])):
             if items and not v["serves"]:
-                W.add("scope", f, None, "%s chưa ghi mục tiêu O<n> ở cột Phục vụ" % u)
+                W.add("scope", f, None, "%s chưa ghi mục tiêu O<n> ở cột Phục vụ" % s)
             for o in v["serves"]:
                 if objs and o not in objs:
-                    W.add("scope", f, None, "%s phục vụ %s không có trong intent-statement.md" % (u, o))
+                    W.add("scope", f, None, "%s phục vụ %s không có trong intent-statement.md" % (s, o))
         if items:
             for o in objs:
-                if not any(o in v["serves"] for v in units.values()):
-                    W.add("scope", f, None, "%s chưa có Unit nào phục vụ" % o)
-    if stem == "requirements":
-        sitems, sunits = scope_links(read(stage_file(intent, "scope-definition")))
-        if sitems:
-            fru = fr_units(lines)
-            for fid, us_ in fru.items():
-                if not us_:
-                    W.add("fr", f, None, "%s chưa ghi Unit ở cột Phục vụ" % fid)
-            for u, v in sorted(sunits.items(), key=lambda x: code_key(x[0])):
-                if not v["wont"] and not any(u in x for x in fru.values()):
-                    W.add("fr", f, None, "%s chưa có FR nào phục vụ" % u)
-        had_fr, found = False, False
-        for t in parse_tables(lines, b0):
-            rows = [(c, k) for c, k in t["rows"] if first_id(cell(c, 0), ID_FR)]
-            if not rows:
-                continue
-            had_fr = True
-            pc, ec = col(t["header"], "Ưu tiên", "Priority"), col(t["header"], "Existing")
-            if pc is None or ec is None:
-                continue
-            found = True
-            for cells, k in rows:
-                fid = first_id(cell(cells, 0), ID_FR)
-                if clean(cell(cells, pc)).lower() in EMPTY:
-                    W.add("fr", f, k + 1, "%s chưa ghi Ưu tiên" % fid)
-                if clean(cell(cells, ec)).lower() in EMPTY:
-                    W.add("fr", f, k + 1, "%s chưa ghi Existing, New hay Changed" % fid)
-        if not had_fr:
-            W.add("fr", f, None, "Không đọc được dòng FR nào (cột đầu bảng phải là mã FR1, FR1.1)")
-        elif not found:
-            W.add("fr", f, None, "Không tìm thấy bảng FR có cột Ưu tiên và cột Existing, New, Changed")
+                if not any(o in v["serves"] for v in drafts.values()):
+                    W.add("scope", f, None, "%s chưa có story nháp nào phục vụ" % o)
 
 
 def count_words(lines):
@@ -2111,23 +1699,6 @@ def exact_col(header, name):
     return None
 
 
-def ux_screen_map(text):
-    """{số US: [(mã SCR ngắn, tên màn)]} từ bảng Danh sách màn của ux-design.md: cột SCR, cột US, cột Tên màn."""
-    out = {}
-    for t in parse_tables((text or "").splitlines()):
-        sc, uc, nc = exact_col(t["header"], "SCR"), exact_col(t["header"], "US"), col(t["header"], "Tên màn")
-        if sc is None or uc is None:
-            continue
-        for cells, _ in t["rows"]:
-            m = re.search(r"SCR(?:-[A-Z][A-Z0-9]*-F\d{3,}-)?(\d+)", clean(cell(cells, sc)))
-            if not m:
-                continue
-            name = clean(cell(cells, nc)) if nc is not None else ""
-            for u in re.findall(r"(?<![\w-])US(?:-[A-Z][A-Z0-9]*-F\d{3,}-)?(\d+)\b", cell(cells, uc)):
-                out.setdefault(int(u), []).append(("SCR%d" % int(m.group(1)), name))
-    return out
-
-
 def question_checks(intent, st, W):
     """Questions file của stage theo AWS: mọi câu có câu trả lời; bảng Độ phủ có mọi chủ đề, mỗi chủ đề có nguồn
     đã trả lời hoặc câu hỏi. Câu chặn còn trống là loại qblock, approve xét riêng."""
@@ -2146,8 +1717,6 @@ def question_checks(intent, st, W):
                 W.add("qblock", f, q["line"], "%s là câu chặn, chưa có câu trả lời" % q["id"])
             else:
                 W.add("question", f, q["line"], "%s chưa có câu trả lời; không viết artifact khi còn câu trống" % q["id"])
-    if st.slug == "prd-generation":
-        return  # bảng Field Intake là độ phủ của 2.42
     lines = text.splitlines()
     rng = section_lines(lines, lambda t: clean(t).lower().startswith("độ phủ"))
     if not rng:
@@ -2169,72 +1738,6 @@ def question_checks(intent, st, W):
                     W.add("question", f, k + 1, "Bảng Độ phủ trỏ tới %s nhưng file không có câu này" % qq)
 
 
-def design_coverage(intent, W):
-    """Đối chiếu ba file thiết kế ở 2.43 với PRD: file có chưa, dựng từ bản PRD nào, còn chữ mẫu không,
-    US có giao diện có màn chưa, AC có trong kế hoạch test chưa, US có trong tech-design chưa,
-    màn của ux-design có ở phần Frontend của tech-design chưa, mỗi Unit của PRD đã được Tech PIC xác nhận cỡ chưa."""
-    intent = Path(intent)
-    prd_p = stage_file(intent, "prd-generation")
-    prd = read(prd_p)
-    if prd is None:
-        W.add("design", rel(prd_p, intent), None, "Chưa có PRD; 2.43 chạy sau khi PRD được duyệt")
-        return
-    pl = prd.splitlines()
-    pver = clean(frontmatter(prd).get("version", ""))
-    blocks = [b for b in prd_us_blocks(pl) if "chưa làm" not in clean(b["title"]).lower()]
-    texts = {}
-    for name, rp, who in TEAM_DESIGNS:
-        t = read(intent / rp)
-        texts[name] = t
-        if t is None:
-            W.add("design", rp, None, "Chưa có file thiết kế của %s" % who)
-            continue
-        m = re.search(r"prd@v?(\d+(?:\.\d+)*)", frontmatter(t).get("inputs", ""))
-        if not m:
-            W.add("design", rp, None, "Frontmatter chưa ghi inputs: prd@<version> mà %s đã đọc" % who)
-        elif pver and ver_tuple(m.group(1)) != ver_tuple(pver):
-            W.add("design", rp, None, "Dựng từ prd@%s, PRD hiện là %s: %s xem lại theo bản mới" % (m.group(1), pver, who))
-        tl = t.splitlines()
-        left = [k for k in range(body_start(tl), len(tl)) if PLACEHOLDER_RE.search(re.sub(r"`[^`]*`", "", tl[k]))]
-        if left:
-            W.add("design", rp, left[0] + 1, "Còn %d dòng chữ mẫu của template: %s chưa viết xong" % (len(left), who))
-    if texts.get("ux-design") is not None:
-        smap = ux_screen_map(texts["ux-design"])
-        for b in blocks:
-            if us_has_ui(split_us_block(pl, b["start"], b["end"])["ui"]) and b["num"] not in smap:
-                W.add("design", TEAM_DESIGNS[0][1], None, "US%d có giao diện trong PRD nhưng ux-design chưa có màn" % b["num"])
-    if texts.get("test-design") is not None:
-        have = set("AC%d.%s" % (int(a), c) for a, c in re.findall(r"AC-?(?:[A-Z][A-Z0-9]*-F\d{3,}-)?(\d+)\.(\d+)", texts["test-design"]))
-        for a in prd_acs(pl):
-            if a["id"] not in have:
-                W.add("design", TEAM_DESIGNS[2][1], None, "%s chưa có trong kế hoạch test" % a["id"])
-    if texts.get("tech-design") is not None:
-        have = set(int(u) for u in re.findall(r"(?<![\w-])US(?:-[A-Z][A-Z0-9]*-F\d{3,}-)?(\d+)\b", texts["tech-design"]))
-        for b in blocks:
-            if b["num"] not in have:
-                W.add("design", TEAM_DESIGNS[1][1], None, "US%d chưa có trong tech-design" % b["num"])
-        units = sorted(n for n, u in prd_units(pl).items() if u["us"])
-        sized = {}
-        for t in parse_tables(texts["tech-design"].splitlines()):
-            ci = col(t["header"], "sprint")
-            if t["header"] and clean(cell(t["header"], 0)).lower().startswith("unit") and ci is not None:
-                for cells, _ in t["rows"]:
-                    m = re.match(r"U(\d+)\b", clean(cell(cells, 0)))
-                    if m:
-                        sized[int(m.group(1))] = clean(cell(cells, ci)).lower()
-        for n in units:
-            if n not in sized:
-                W.add("design", TEAM_DESIGNS[1][1], None, "U%d chưa có ở mục 7 của tech-design: Tech PIC xác nhận cỡ của từng Unit, vì mỗi Unit là một story trên Jira" % n)
-            elif sized[n].startswith("không"):
-                W.add("design", TEAM_DESIGNS[1][1], None, "U%d được Tech PIC ghi không vừa một sprint: tách Unit qua change request trên PRD mục 5 trước Alignment gate" % n)
-        if texts.get("ux-design") is not None:
-            got = set(int(s) for s in re.findall(r"SCR(?:-[A-Z][A-Z0-9]*-F\d{3,}-)?(\d+)\b", texts["tech-design"]))
-            scr = sorted(set(int(s[3:]) for v in ux_screen_map(texts["ux-design"]).values() for s, _ in v))
-            for n in scr:
-                if n not in got:
-                    W.add("design", TEAM_DESIGNS[1][1], None, "SCR%d có trong ux-design nhưng phần Frontend của tech-design chưa có màn này" % n)
-
-
 def check(intent, slug, strict=False):
     intent = resolve_intent(intent)
     S = stages()
@@ -2247,7 +1750,7 @@ def check(intent, slug, strict=False):
         return 2
     d = intent / st.dir
     files = [d / a for a in st.artifacts if (d / a).exists()]
-    if not files and slug != "design-alignment":
+    if not files:
         print("Chưa có artifact của %s %s trong %s, chưa có gì để kiểm." % (st.code, st.name, rel(d, intent)))
         so = load_state(intent)
         e = next((x for x in (so.stages if so else []) if x["slug"] == slug), None)
@@ -2259,8 +1762,6 @@ def check(intent, slug, strict=False):
     W = Warns()
     for p in files:
         check_artifact(ctx, W, st, p)
-    if slug == "design-alignment":
-        design_coverage(intent, W)
     question_checks(intent, st, W)
     print("# Kiểm máy: %s · %s %s\n" % (intent.name, st.code, st.name))
     for x in W.info:
@@ -2484,8 +1985,6 @@ def machine_warnings(intent, st):
     ctx, W = CheckCtx(intent, st), Warns()
     for p in files:
         check_artifact(ctx, W, st, p)
-    if st.slug == "design-alignment":
-        design_coverage(intent, W)
     question_checks(intent, st, W)
     return len([w for w in W.items if w[0] not in Warns.GATE_ONLY])
 
@@ -2558,22 +2057,19 @@ def review_start(intent, slug):
 
 def gate_items(intent, st, path):
     """Mục approve không cho qua bằng một lời chấp nhận chung: (mã, loại, nội dung).
-    Câu chặn chưa trả lời, theo bước 4 của stage protocol AWS; GAP và ORPHAN của trace ở 2.4 và 2.42, gồm cả chuỗi mục tiêu,
-    phạm vi, Unit; mã có ở bản đã
-    duyệt mà bản này không còn."""
+    Câu chặn chưa trả lời, theo bước 4 của stage protocol AWS; GAP và ORPHAN của trace ở 2.4: mục tiêu, phạm vi, story,
+    rule mới; mã có ở bản đã duyệt mà bản này không còn."""
     out = []
     qs, v2 = parse_questions(read(Path(intent) / st.dir / st.questions))
     for q in qs:
         if q["blocking"] and not q["answered"]:
             out.append((q["id"], "câu chặn chưa trả lời", snippet(q["title"], 60)))
-    if st.slug in ("user-stories", "prd-generation"):
+    if st.slug == "story-breakdown":
         tr = trace_findings(intent)
         if tr is not None:
             for kind in ("gaps", "orphans"):
                 for x in tr[kind]:
-                    if st.slug == "user-stories" and ("prd.md" in x or x.startswith(("AC", "BR"))):
-                        continue
-                    m = re.match(r"(N?FR\d+(?:\.\d+)*|US\d+|AC\d+\.\d+|BR\d+\.\d+[a-z]?|SC\d+|O\d+|S\d+|U\d+)\b", x)
+                    m = re.match(r"(ST\d+|BR\d+|O\d+|S\d+)\b", x)
                     if m:
                         out.append((m.group(1), "GAP" if kind == "gaps" else "ORPHAN", x))
     chg = id_changes(intent, st.slug, path)
@@ -2715,7 +2211,7 @@ def approve(intent, slug, words, who=None, version=None, dry=False, accept_warni
         cur_stage = "%s %s" % (nxt["code"], nxt["slug"])
         action = ("Làm tiếp %s" if nxt["mark"] in "-R" else ("Trình gate %s" if nxt["mark"] == "?" else "Bắt đầu %s")) % entry_label(nxt)
     else:
-        cur_stage, action = "Mọi stage của profile đã duyệt", "Không còn stage nào. Publish bản bàn giao nếu chưa"
+        cur_stage, action = "Mọi stage của profile đã duyệt", "Chạy /po-stories để sinh brief và đẩy story lên Jira"
     set_current(lines, "Stage", cur_stage)
     set_current(lines, "Next action", action)
     vchange = upsert_version(lines, stem, newv, day)
@@ -2738,7 +2234,7 @@ def approve(intent, slug, words, who=None, version=None, dry=False, accept_warni
         write(intent / "decisions.md", new_dec)
         write(so.path, new_state)
     print(prog)
-    if slug in ("prd-generation", "design-alignment"):
+    if slug == "story-breakdown":
         tag = "%s/%s-v%s" % (intent.name, stem, newv)
         print("Gợi ý tag git cho bản bàn giao: %s" % tag)
         print('Sau khi commit: git tag -a %s -m "%s v%s đã duyệt" && git push origin %s' % (tag, stem, newv, tag))
@@ -3146,134 +2642,33 @@ def reopen_cmd(intent, slug, words, reason, who=None):
     return 0
 
 
-# ================================================================ lượt duyệt Decision Brief của các PIC
-def brief_digest(text):
-    """sha256 phần thân Decision Brief, bỏ mục Duyệt (bản cũ gọi là Ký) vì PIC ghi vào đó sau khi nhận bản."""
-    out, skip = [], False
-    for ln in norm_body(text).splitlines():
-        if re.match(r"^##\s", ln):
-            skip = bool(re.match(r"^##\s+(?:\d+\.\s*)?(?:Duyệt|Ký)\b", ln))
-        if not skip:
-            out.append(ln)
-    return hashlib.sha256("\n".join(out).encode("utf-8")).hexdigest()
-
-
-def sign_digests(intent):
-    """[(version, sha)] của các lần gửi duyệt, theo version tăng dần."""
-    d = Path(intent) / "reviews"
-    out = []
-    if d.is_dir():
-        for p in d.glob("sign-decision-brief-v*.digest"):
-            m = re.match(r"sign-decision-brief-v(\d+(?:\.\d+)*)\.digest$", p.name)
-            s = re.search(r"sha256 ([0-9a-f]{64})", read(p) or "")
-            if m and s:
-                out.append((m.group(1), s.group(1)))
-    return sorted(out, key=lambda x: ver_tuple(x[0]))
-
-
-def sign_start(intent):
-    """Ghi dấu bản Decision Brief gửi PIC duyệt: reviews/sign-decision-brief-v<version>.digest."""
-    intent = resolve_intent(intent)
-    p = stage_file(intent, "design-alignment")
-    text = read(p)
-    if text is None:
-        print("Chưa có %s." % rel(p, intent))
-        return 2
-    ver = clean(frontmatter(text).get("version", ""))
-    if not ver_tuple(ver):
-        print("Frontmatter của Decision Brief chưa có version.")
-        return 2
-    dg = brief_digest(text)
-    dst = intent / "reviews" / ("sign-decision-brief-v%s.digest" % ver)
-    if dst.exists():
-        if re.search(r"sha256 %s" % dg, read(dst) or ""):
-            print("Bản %s đã ghi dấu gửi duyệt, nội dung không đổi." % ver)
-            return 0
-        print("Decision Brief đã đổi nhưng version vẫn là %s: tăng version trước khi gửi duyệt lại." % ver)
-        return 2
-    dst.parent.mkdir(parents=True, exist_ok=True)
-    write(dst, "sha256 %s\nversion: %s\ncreated: %s\n" % (dg, ver, now().strftime("%Y-%m-%d %H:%M")))
-    print("Đã ghi dấu bản %s gửi duyệt: %s." % (ver, rel(dst, intent)))
-    print("Mỗi PIC ghi ở bảng Duyệt: tên như ở intent.md, cột Bản là %s, trạng thái. Decision Brief đổi sau mốc này thì lượt duyệt cũ không còn tính." % ver)
-    return 0
-
-
-def pic_names(intent):
-    out = {}
-    for t in parse_tables((read(Path(intent) / "intent.md") or "").splitlines()):
-        for cells, _ in [(t["header"], None)] + t["rows"]:
-            r = clean(cell(cells, 0))
-            if r in SIGNERS and clean(cell(cells, 1)) and "<" not in cell(cells, 1):
-                out[r] = clean(cell(cells, 1))
-    return out
-
-
-def sign_rows(lines):
-    """{vai: {name, ver, status}} từ bảng Duyệt; ver là None khi bảng chưa có cột Bản."""
-    out = {}
-    for t in parse_tables(lines):
-        vc, sc = col(t["header"], "Vai"), col(t["header"], "Trạng thái")
-        if vc is None or sc is None:
-            continue
-        nc, bc = col(t["header"], "Người", "Tên"), exact_col(t["header"], "Bản")
-        for cells, _ in t["rows"]:
-            who = clean(cell(cells, vc))
-            if who in SIGNERS:
-                out[who] = {"name": clean(cell(cells, nc)) if nc is not None else "", "status": clean(cell(cells, sc)),
-                            "ver": clean(cell(cells, bc)) if bc is not None else None}
-    return out
-
-
-def check_signatures(intent, W, f, text, lines):
-    """Lượt duyệt ở 2.43 chỉ tính khi đúng người ghi ở intent.md, đúng bản đã gửi duyệt, và Decision Brief không đổi sau đó."""
-    digs = sign_digests(intent)
-    sver = None
-    if not digs:
-        W.add("sign", f, None, "Chưa ghi dấu bản gửi duyệt: chạy po-tools.py sign-start trước khi gửi Decision Brief cho PIC")
-    else:
-        sver, ssha = digs[-1]
-        if ssha != brief_digest(text):
-            W.add("sign", f, None, "Decision Brief đổi sau khi gửi duyệt bản %s: tăng version, chạy sign-start, lấy lại lượt duyệt" % sver)
-    names = pic_names(intent)
-    rows = sign_rows(lines)
-    for who in SIGNERS:
-        r = rows.get(who)
-        if r is None:
-            W.add("sign", f, None, "Bảng Duyệt thiếu dòng %s" % who)
-            continue
-        st_ = r["status"]
-        if st_.lower() not in SIGNED:
-            W.add("sign", f, None, "%s chưa duyệt, đang ghi '%s'%s" % (who, st_ or "trống", ": gate là Request Changes" if st_.lower() == "yêu cầu sửa" else ""))
-            continue
-        if r["ver"] is None:
-            W.add("sign", f, None, "Bảng Duyệt chưa có cột Bản: không biết PIC duyệt bản nào", once=True)
-        elif sver and ver_tuple(r["ver"]) != ver_tuple(sver):
-            W.add("sign", f, None, "%s duyệt bản %s, bản đang gửi duyệt là %s: PIC duyệt lại" % (who, r["ver"] or "trống", sver))
-        want = names.get(who)
-        if not want:
-            W.add("sign", f, None, "intent.md chưa ghi tên %s: không đối chiếu được người duyệt" % who)
-        elif norm_words(r["name"]) != norm_words(want):
-            W.add("sign", f, None, "%s ghi tên '%s', intent.md ghi '%s'" % (who, r["name"] or "trống", want))
-
-
 # ================================================================ mã ổn định
-STABLE_ID = re.compile(r"(?<![\w-])(US\d+|AC-?\d+\.\d+|BR-?\d+\.\d+[a-z]?|N?FR\d+(?:\.\d+)*|TR\d+|SC\d+|SCR\d+)\b")
-US_TITLE = re.compile(r"^#{2,3}\s+`?US(\d+)`?\s*[:.\-–]\s*(.+?)\s*$")
+# Mã PO cấp theo loại artifact: story và rule mới ở stories.md; hạng mục In scope và story nháp ở scope-document;
+# mục tiêu ở intent-statement. Mã tiêu chí cỡ T1, S3 trong bảng Kiểm cỡ không phải mã cấp, không xét.
+STABLE_IDS = {"stories": re.compile(r"(?<![\w-])(ST\d+|BR-?\d+)(?![\w.\-])"),
+              "scope-document": re.compile(r"(?<![\w-])(S\d+|ST\d+)\b"),
+              "intent-statement": re.compile(r"(?<![\w-])(O\d+)\b")}
 
 
-def id_set(text):
+def id_set(text, stem):
+    rx = STABLE_IDS.get(stem)
+    if rx is None:
+        return set()
     lines = (text or "").splitlines()
     out = set()
-    for ln in lines[body_start(lines):]:
-        for m in STABLE_ID.finditer(ln):
+    skip = line_flags(lines, 0, lambda t: norm_heading(t).startswith("kiểm cỡ"))
+    for i, ln in enumerate(lines[body_start(lines):], body_start(lines)):
+        if skip[i]:
+            continue
+        for m in rx.finditer(ln):
             out.add(m.group(1).replace("-", ""))
     return out
 
 
-def us_titles(text):
+def story_titles(text):
     out = {}
     for ln in (text or "").splitlines():
-        m = US_TITLE.match(ln)
+        m = ST_HEAD.match(ln)
         if m and int(m.group(1)) not in out:
             out[int(m.group(1))] = clean(m.group(2))
     return out
@@ -3289,14 +2684,15 @@ def id_key(x):
 
 
 def id_changes(intent, slug, path):
-    """So mã với bản duyệt gần nhất trong archive/: (version cũ, mã biến mất, US đổi tên). None khi chưa có bản duyệt."""
-    arc, ver = latest_archive(intent, slug, Path(path).stem)
+    """So mã với bản duyệt gần nhất trong archive/: (version cũ, mã biến mất, story đổi tên). None khi chưa có bản duyệt."""
+    stem = Path(path).stem
+    arc, ver = latest_archive(intent, slug, stem)
     if arc is None:
         return None
     old, new = read(arc), read(path)
-    gone = sorted(id_set(old) - id_set(new), key=id_key)
+    gone = sorted(id_set(old, stem) - id_set(new, stem), key=id_key)
     renamed = []
-    ot, nt = us_titles(old), us_titles(new)
+    ot, nt = story_titles(old), story_titles(new)
     for n in sorted(set(ot) & set(nt)):
         if similar(ot[n], nt[n]) < 0.5:
             moved = [m for m in sorted(nt) if m != n and similar(ot[n], nt[m]) >= 0.8]
@@ -3313,7 +2709,7 @@ def next_cmd(intent):
         return 2
     ents = so.stages
     if not ents:
-        print("state.md không có dòng stage nào dạng '- [ ] 2.3 requirements-analysis'.")
+        print("state.md không có dòng stage nào dạng '- [ ] 2.4 story-breakdown'.")
         return 2
     target = next((e for e in ents if e["mark"] == "?"), None)
     if target:
@@ -3365,9 +2761,6 @@ def status(root):
         return 2
     S = stages()
     amap = S.artifact_map()
-    if "design-alignment" in S.by_slug:
-        for name, rp, _ in TEAM_DESIGNS:
-            amap.setdefault(name, (S.by_slug["design-alignment"], rp))
     intents = sorted(p for p in root.iterdir() if p.is_dir() and (p / "state.md").exists())
     day0 = today()
     rows, findings = [], []
@@ -3395,7 +2788,7 @@ def status(root):
             m, n, slug, rest = e["mark"], e["code"], e["slug"], e["rest"]
             stg = S.by_slug.get(slug)
             if stg is None:
-                findings.append((it.name, "1. %s %s: slug không có trong engine/stages" % (n, slug), "Sửa state.md theo tên file stage, hoặc chạy po-tools.py migrate"))
+                findings.append((it.name, "1. %s %s: slug không có trong engine/stages" % (n, slug), "Intent tạo trước engine 3.0.0 hoặc slug sai: làm theo mục Nâng cấp của CHANGELOG bản 3.0.0, hoặc sửa state.md theo tên file stage"))
                 continue
             d = it / stg.dir
             main = d / stg.main
@@ -3473,7 +2866,7 @@ def status(root):
                 findings.append((it.name, "8. Related intents trỏ tới '%s' không tồn tại" % ref, "Sửa intent.md"))
     for fid, its in duplicate_features([root]):
         findings.append((", ".join(i.name for i in its), "10. Mã tính năng %s trùng ở %d intent" % (fid, len(its)),
-                         "PO đến sau đổi số bằng feature-id --next, sửa feature trong intent.md và prd.md"))
+                         "PO đến sau đổi số bằng feature-id --next, sửa feature trong intent.md và stories.md"))
     for s in stale_sources():
         findings.append(("domain.md", "Nguồn sống '%s' đối chiếu lần cuối %s, đã %d ngày" % (s["name"], s["date_txt"], (day0 - s["date"]).days),
                          "Đọc lại nguồn, sửa KB và ngày đối chiếu"))
@@ -3545,12 +2938,12 @@ def replay(intent):
         who = next((clean(l) for l in rl if "reviewer" in l.lower() and "verdict" not in l.lower()), "")
         rrows.append((rel(r, intent), verdict, who))
     out.append(md_table(["File", "Verdict", "Reviewer, ngày"], rrows) if rrows else "_Chưa có review_")
-    if stage_file(intent, "prd-generation").exists():
-        meta, sts = handoff_stories(intent)
+    if stage_file(intent, "story-breakdown").exists():
+        meta, sts = story_handoff(intent)
         if meta is not None:
             out += ["", "## Story sẵn sàng"]
-            csvs = sorted((intent / "stories").glob("story-list-prd-v*.csv"), key=csv_version) if (intent / "stories").is_dir() else []
-            out.append("%d story trên Jira từ PRD v%s, %d đạt điều kiện sẵn sàng. Story List: %s. Chi tiết: po-tools.py dor %s"
+            csvs = sorted((intent / "stories").glob("story-list-v*.csv"), key=csv_version) if (intent / "stories").is_dir() else []
+            out.append("%d story từ danh sách story v%s, %d đạt điều kiện sẵn sàng. Story List: %s. Chi tiết: po-tools.py dor %s"
                        % (len(sts), meta["ver"], sum(1 for x in sts if not x["reasons"]), ", ".join(p.name for p in csvs) or "chưa sinh", intent.name))
     out += ["", "## Câu chặn còn mở"]
     qlines = []
@@ -3594,47 +2987,31 @@ def replay(intent):
 
 # ================================================================ index
 def index(write_out=False):
-    S = stages()
-    prd_st = S.by_slug.get("prd-generation") or fallback_stage(FALLBACK_STAGES[-1])
-    dfm = frontmatter(read(DOMAIN_MD))
-    code = dfm.get("code", "").strip()
-    notes = []
-    if not code:
-        code = (dfm.get("domain") or "X").upper()
-        notes.append("domain.md chưa có khoá code ở frontmatter, tạm dùng %s." % code)
+    """Bảng story cho phía phát triển: mỗi story một dòng, kèm file brief làm đầu vào cho intent AWS AI-DLC."""
     rows = []
     for it in sorted(p for p in INTENTS.iterdir() if p.is_dir()) if INTENTS.is_dir() else []:
-        prd = it / prd_st.dir / prd_st.main
-        if not prd.exists():
+        if not stage_file(it, "story-breakdown").exists():
             continue
-        fm = frontmatter(read(prd))
-        imd = read(it / "intent.md") or ""
-        title = frontmatter(imd).get("title") or next((l[2:].strip() for l in imd.splitlines() if l.startswith("# ")), it.name)
-        ver = fm.get("version", "?")
-        at = fm.get("approved_at", "")
-        if not at and fm.get("approved"):
-            d = re.search(r"\d{4}-\d{2}-\d{2}", fm["approved"])
-            at = (d.group(0) + " (từ khoá approved)") if d else ""
-        arch, av = latest_archive(it, prd_st.slug, prd.stem)
-        feat = intent_feature(it) or valid_feature(fm.get("feature", ""))
-        hmeta, hst = handoff_stories(it)
-        scell = "%d, %d đạt" % (len(hst), sum(1 for x in hst if not x["reasons"])) if hmeta is not None else "-"
+        meta, sts = story_handoff(it)
+        if meta is None:
+            rows.append(("-", it.name, "-", "-", "-", "-", "-", "chưa lập được: " + snippet(sts, 80)))
+            continue
         jm = load_jira_map(it)
-        live = [v for v in jm.values() if v.get("key") and not v.get("removed")]
-        jcell = "%d story, PRD v%s" % (len(live), max((v.get("prd", "") for v in live), key=lambda x: [int(n) for n in re.findall(r"\d+", x)])) if live else "-"
-        rows.append((feat or "%s-%s (chưa cấp mã)" % (code, it.name), title, "v" + ver, fm.get("status", "-") or "-", at or "-",
-                     fm.get("services", "") or "-", scell, jcell, show(arch) if arch else "-", "%s/prd-v%s" % (it.name, ver),
-                     published_ref(fm) or "-"))
-    out = ["# Spec index", "",
-           "Sinh bởi `python3 engine/scripts/po-tools.py index --write` ngày %s. Không sửa tay, chạy lại lệnh khi PRD đổi." % today().isoformat(),
+        for s in sts:
+            bp = brief_path(meta, s)
+            rows.append((s["sid"], s["title"], "v%s %s" % (meta["ver"], meta["status"] or "-"),
+                         ", ".join(story_code(meta["feat"], k) for k in s["deps"]) or "-",
+                         "đạt" if not s["reasons"] else "chưa đạt", (jm.get(s["sid"]) or {}).get("key") or "-",
+                         show(bp) if bp.exists() else "chưa sinh, chạy stories --write", meta["tag"]))
+    out = ["# Story index", "",
+           "Sinh bởi `python3 engine/scripts/po-tools.py index --write` ngày %s. Không sửa tay, chạy lại lệnh khi danh sách story đổi." % today().isoformat(),
            "",
-           "Repo này là nguồn chuẩn của spec cho agent và Dev: đọc PRD theo đường dẫn archive (bản đã duyệt, không bao giờ sửa) hoặc theo tag git ở bảng dưới. Bản đăng ra ngoài repo, nếu có, chép từ repo, có thể chậm hơn repo.",
+           "Mỗi story là một intent AWS AI-DLC chạy trong một sprint. Mở intent bằng plan bỏ Ideation như classic và nêu tên file brief, "
+           "lấy theo tag ở bảng dưới. Story có cột Bắt đầu sau thì mở intent khi story đó đã merge.",
            ""]
-    out.append(md_table(["Mã tính năng", "Tên", "PRD", "Status", "Approved at", "Services", "Story, đạt điều kiện sẵn sàng", "Trên Jira", "Bản duyệt mới nhất", "Tag git gợi ý", "Bản đăng"], rows)
-               if rows else "_Chưa có intent nào có PRD._")
+    out.append(md_table(["Story", "Tên", "Danh sách story", "Bắt đầu sau", "Sẵn sàng", "Jira", "Brief", "Tag git"], rows)
+               if rows else "_Chưa có intent nào có danh sách story._")
     text = "\n".join(out) + "\n"
-    for n in notes:
-        sys.stderr.write("Lưu ý: %s\n" % n)
     if write_out:
         write(INTENTS / "INDEX.md", text)
         print("Đã ghi:", INTENTS / "INDEX.md")
@@ -3726,7 +3103,7 @@ def feature_id(root=None, assign=None, dry=False):
         return 2
     raw = clean(frontmatter(text).get("feature", ""))
     if raw and not raw.startswith("<"):
-        print("%s đã có feature: %s, không cấp mã mới. Mã đã cấp không đổi. Nếu mã này trùng với intent khác thì PO đến sau đổi số: chạy feature-id --next rồi sửa feature trong intent.md và prd.md." % (show(imd), raw))
+        print("%s đã có feature: %s, không cấp mã mới. Mã đã cấp không đổi. Nếu mã này trùng với intent khác thì PO đến sau đổi số: chạy feature-id --next rồi sửa feature trong intent.md và stories.md." % (show(imd), raw))
         return 2
     fid = next_feature(code, [base] if base is not None else [INTENTS, Path(it).parent])
     print(fid)
@@ -3734,356 +3111,427 @@ def feature_id(root=None, assign=None, dry=False):
         print("Chạy thử, chưa ghi gì. Sẽ ghi feature: %s vào %s." % (fid, show(imd)))
         return 0
     write(imd, insert_feature(text, fid))
-    print("Đã ghi feature: %s vào %s. Khi viết PRD, ghi cùng mã này ở khoá feature của prd.md." % (fid, show(imd)))
+    print("Đã ghi feature: %s vào %s. Ở 2.4, ghi cùng mã này ở khoá feature của stories.md." % (fid, show(imd)))
     return 0
 
 
-# ================================================================ PRD: khối US, AC
-SEC_KEYS = ("us", "pre", "scenario", "ac", "ui", "br", "data", "nfr", "oos", "corner")
-LIST_HEAD = r"^\s*(?:(?:[-*+]|\d+[.)])\s+)?[`*_]*"
-AC_ITEM = re.compile(LIST_HEAD + r"AC-?(\d+)\.(\d+)\b")
-AC_CODE = re.compile(r"AC-?\d+\.\d+")
-SHORT_US = re.compile(r"(?<![\w-])US(\d+)\b")
-SHORT_AC = re.compile(r"(?<![\w-])AC-?(\d+)\.(\d+)\b")
-SHORT_BR = re.compile(r"(?<![\w-])BR-?(\d+)\.(\d+)([a-z]?)\b")
-SHORT_SCR = re.compile(r"(?<![\w-])SCR(\d+)\b")
-SHORT_NFR = re.compile(r"(?<![\w-])NFR(\d+)\b")
-SHORT_TR = re.compile(r"(?<![\w-])TR(\d+)\b")
-PRIORITY_RE = re.compile(r"Ưu tiên\W{0,8}(Must|Should|Could|Won[’']?t)\b", re.I)
+# ================================================================ danh sách story và Story Brief
+# Theo ADR 0005: mỗi story là một intent AWS AI-DLC chạy trong một sprint; Story Brief là đầu vào của intent đó.
+BRIEF_SECTIONS = ("Bối cảnh", "Vai và mục tiêu", "Vị trí trong yêu cầu", "Trong phạm vi", "Ngoài phạm vi",
+                  "Luồng nghiệp vụ", "Business rule", "Không được thay đổi", "Điều kiện nghiệm thu", "Câu hỏi còn mở")
+ST_HEAD = re.compile(r"^##\s+`?ST(\d+)`?\s*[.:\-–]\s*(.*?)\s*$")
+ST_REF = re.compile(r"(?<![\w-])ST(\d+)\b")
+BR_NEW_REF = re.compile(r"(?<![\w-])BR-?(\d+)(?![\w.\-])")
+BR_ITEM = re.compile(r"^\s*[-*+]\s+[`*_]*BR-?(\d+)[`*_]*\s*(?:\(([^)]*)\))?\s*:\s*(.+?)\s*$")
+CODE_O_S = re.compile(r"(?<![\w-])([OS]\d+)\b")
+DROPPED_CELL = re.compile(r"^\s*(bỏ\b|gộp vào\s*`?ST\d+)", re.I)
+PRIORITY_RE = re.compile(r"\b(Must|Should|Could|Won[’']?t)\b", re.I)
 PRIORITY_JIRA = {"must": "Highest", "should": "High", "could": "Medium", "wont": "Low"}
-# AC cho nhánh lỗi hoặc bị từ chối: chỉ là gợi ý bằng từ khoá, PO và reviewer quyết.
-SAD_RE = re.compile(r"\b(không|lỗi|từ chối|sai|thiếu|quá|vượt|hết hạn|chặn|trống|bị khoá|tối đa|tối thiểu|giới hạn)\b", re.I)
+FLOW_STEP = re.compile(r"^\s*\d+[.)]\s+\S")
+STORY_FLOW_MAX = 7
+KB_MIN = ("00-index.md", "glossary.md", "concept-model.md", "data-model.md", "permissions.md", "product-direction.md", "corner-checklist.md")
 
 
-def us_priority(text):
-    m = PRIORITY_RE.search(text or "")
+def story_code(feat, n):
+    return "%s-ST%d" % (feat, n)
+
+
+def to_full(text, feat):
+    """Đổi mã ngắn ST<n>, BR<n> sang mã đầy đủ; mã KB như BR-AUTH-03 và mã đầy đủ giữ nguyên."""
+    text = BR_NEW_REF.sub(lambda m: "BR-%s-%d" % (feat, int(m.group(1))), text)
+    return ST_REF.sub(lambda m: story_code(feat, int(m.group(1))), text)
+
+
+def norm_rule(t):
+    t = clean(re.sub(r"<!--.*?-->", "", t or "")).strip(" \"'“”`.;")
+    return re.sub(r"\s+", " ", unicodedata.normalize("NFC", t)).lower()
+
+
+def real_lines(lines):
+    """Dòng có nội dung, bỏ dòng trống, comment HTML, chữ mẫu một dòng của template."""
+    out, comment = [], False
+    for ln in lines:
+        s = ln.strip()
+        if comment:
+            comment = "-->" not in s
+            continue
+        if s.startswith("<!--"):
+            comment = "-->" not in s
+            continue
+        if not s or re.fullmatch(r"<[^<>]+>", s):
+            continue
+        out.append(ln)
+    return out
+
+
+def priority_of(text):
+    m = PRIORITY_RE.search(clean(text or ""))
     if not m:
         return "", ""
     k = re.sub(r"[’']", "", m.group(1).lower())
     return m.group(1).capitalize().replace("’", "'"), PRIORITY_JIRA.get(k, "")
 
 
-def us_has_ui(ui_lines):
-    """US có bảng giao diện với ít nhất một dòng nội dung thật, không tính dòng hướng dẫn in nghiêng của template."""
-    for t in parse_tables(ui_lines):
-        for cells, _ in t["rows"]:
-            vals = [clean(c) for c in cells if clean(c)]
-            if vals and not all(v.startswith("*") or "<" in v for v in vals):
-                return True
-    return False
-FULL_AC = re.compile(r"\bAC-[A-Z][A-Z0-9]*-F\d+-\d+\.\d+\b")
-FULL_BR = re.compile(r"\bBR-[A-Z][A-Z0-9]*-F\d+-\d+\.\d+[a-z]?\b")
-FULL_AC_ITEM = re.compile(LIST_HEAD + r"(AC-[A-Z][A-Z0-9]*-F\d+-\d+\.\d+)\b")
-FULL_BR_ITEM = re.compile(LIST_HEAD + r"(BR-[A-Z][A-Z0-9]*-F\d+-\d+\.\d+[a-z]?)\b")
-CONT_RE = re.compile(r"^\s{2,}\S")
-
-
-def to_full(text, feat):
-    """Đổi mã ngắn US1, AC1.1, BR1.1, BR-1.1, SCR2, NFR3, TR1 sang mã đầy đủ; mã KB như BR-EDIT-07 giữ nguyên."""
-    text = SHORT_BR.sub(lambda m: "BR-%s-%02d.%s%s" % (feat, int(m.group(1)), m.group(2), m.group(3)), text)
-    text = SHORT_AC.sub(lambda m: "AC-%s-%02d.%s" % (feat, int(m.group(1)), m.group(2)), text)
-    text = SHORT_SCR.sub(lambda m: "SCR-%s-%02d" % (feat, int(m.group(1))), text)
-    text = SHORT_NFR.sub(lambda m: "NFR-%s-%02d" % (feat, int(m.group(1))), text)
-    text = SHORT_TR.sub(lambda m: "TR-%s-%02d" % (feat, int(m.group(1))), text)
-    return SHORT_US.sub(lambda m: "US-%s-%02d" % (feat, int(m.group(1))), text)
-
-
-def classify_label(label):
-    """Loại của một heading hoặc nhãn in đậm trong khối US: us, pre, scenario, ac, ui, br, data, nfr, oos, corner."""
-    t = clean(re.sub(r"<!--.*?-->", "", label or "")).lower()
-    t = re.sub(r"^\d+\s*[/.)]\s*", "", t).strip(" :")
-    if "conner case" in t or "corner case" in t or "ngoại lệ" in t or "edge case" in t:
-        return "corner"
-    if "out of scope" in t or "ngoài phạm vi" in t:
-        return "oos"
-    if t.startswith("user story"):
-        return "us"
-    if ("pre" in t and "condition" in t) or "điều kiện trước" in t or "tiền điều kiện" in t:
-        return "pre"
-    if "scenario" in t or "kịch bản" in t or t.startswith("luồng"):
-        return "scenario"
-    if "acceptance" in t or "tiêu chí chấp nhận" in t:
-        return "ac"
-    if "business" in t or "rule nghiệp vụ" in t or "luật nghiệp vụ" in t:
-        return "br"
-    if re.search(r"\b(ui|ux)\b", t) or "giao diện" in t:
-        return "ui"
-    if "data field" in t or t.startswith("dữ liệu"):
-        return "data"
-    if re.search(r"\bnfr\b", t) or "phi chức năng" in t:
-        return "nfr"
-    return None
-
-
-US_SECTION_NAMES = ("specific requirement", "yêu cầu theo user story")
-
-
-def is_us_section(t):
-    """Heading cấp 1 chứa các khối US: Specific Requirement của template công ty, Yêu cầu theo user story của template chuẩn."""
-    return re.sub(r"^\d+\.\s*", "", clean(t)).lower().startswith(US_SECTION_NAMES)
-
-
-def prd_is_legacy(lines):
-    """PRD viết theo template công ty cũ: có heading cấp 1 Specific Requirement."""
-    return any(l == 1 and clean(t).lower().startswith("specific requirement") for _, l, t in headings(lines, body_start(lines)))
-
-
-def prd_us_blocks(lines):
-    """Khối ## US<n> của PRD, trong mục Specific Requirement nếu có. Khối hết ở heading cấp 1 hoặc 2 kế tiếp."""
+def parse_stories(text):
+    """Đọc stories.md: bảng Danh sách story, bảng Kiểm cỡ, bảng Rule mới, các mục ## ST<n> là Story Brief."""
+    lines = (text or "").splitlines()
     b0 = body_start(lines)
-    hs = headings(lines, b0)
-    lo, hi = b0, len(lines)
-    sr = next((k for k, (i, l, t) in enumerate(hs) if l == 1 and is_us_section(t)), None)
-    if sr is not None:
-        lo = hs[sr][0]
-        hi = next((i for i, l, _ in hs[sr + 1:] if l == 1), len(lines))
-    out, seen = [], set()
-    for k, (i, l, t) in enumerate(hs):
-        if l != 2 or not lo <= i < hi:
+    out = {"fm": frontmatter(text or ""), "lines": lines, "rows": {}, "briefs": {}, "rules": {}, "sizes": {}}
+    rng = section_lines(lines, lambda t: norm_heading(t).startswith("danh sách story"), b0)
+    for t in (parse_tables(lines, rng[0], rng[1]) if rng else []):
+        h = t["header"]
+        if not h or not clean(cell(h, 0)).lower().startswith("story"):
             continue
-        m = re.match(r"US(\d+)\b\s*[:.\-–]?\s*(.*)$", clean(t))
-        if not m or int(m.group(1)) in seen:
+        ci = dict(name=col(h, "tên"), role=col(h, "vai"), serves=col(h, "phục vụ"), scope=col(h, "in scope", "hạng mục"),
+                  prio=col(h, "ưu tiên", "moscow"), deps=col(h, "phụ thuộc"), task=col(h, "việc của người dùng", "việc"))
+        for cells, k in t["rows"]:
+            m = re.match(r"ST(\d+)\b", clean(cell(cells, 0)))
+            if not m:
+                continue
+            n = int(m.group(1))
+
+            def g(key):
+                return cell(cells, ci[key]) if ci[key] is not None else ""
+            role = clean(g("role"))
+            prio, jprio = priority_of(g("prio"))
+            out["rows"].setdefault(n, {
+                "num": n, "line": k, "name": clean(g("name")), "role": role,
+                "roles": len([x for x in re.split(r",|;|/|\bvà\b|\bhoặc\b", role) if clean(x) and "<" not in x]),
+                "serves": sorted(set(re.findall(r"\bO\d+\b", g("serves"))), key=code_key),
+                "scope": sorted(set(re.findall(r"(?<![\w-])S\d+\b", g("scope"))), key=code_key),
+                "prio": prio, "jprio": jprio,
+                "deps": sorted({int(x) for x in ST_REF.findall(g("deps"))} - {n}),
+                "task": clean(g("task")),
+                "dropped": any(DROPPED_CELL.match(clean(c)) for c in cells[1:])})
+    rng = section_lines(lines, lambda t: norm_heading(t).startswith("kiểm cỡ"), b0)
+    for t in (parse_tables(lines, rng[0], rng[1]) if rng else []):
+        for cells, k in t["rows"]:
+            m = re.match(r"ST(\d+)\b", clean(cell(cells, 0)))
+            if m:
+                out["sizes"][int(m.group(1))] = " ".join(clean(c) for c in cells[1:])
+    rng = section_lines(lines, lambda t: norm_heading(t).startswith("rule mới"), b0)
+    for t in (parse_tables(lines, rng[0], rng[1]) if rng else []):
+        h = t["header"]
+        tc, oc, uc = col(h, "nội dung"), col(h, "story gốc", "gốc"), col(h, "story dùng", "dùng")
+        for cells, k in t["rows"]:
+            m = re.match(r"BR-?(\d+)\b", clean(cell(cells, 0)))
+            if not m:
+                continue
+            txt = cell(cells, tc) if tc is not None else cell(cells, 1)
+            om = ST_REF.search(cell(cells, oc)) if oc is not None else None
+            out["rules"].setdefault(int(m.group(1)), {
+                "num": int(m.group(1)), "line": k, "text": clean(txt), "origin": int(om.group(1)) if om else None,
+                "users": sorted({int(x) for x in ST_REF.findall(cell(cells, uc))}) if uc is not None else [],
+                "dropped": bool(re.match(r"\s*bỏ\b", clean(txt), re.I))})
+    cur = None
+    for i in range(b0, len(lines)):
+        ln = lines[i]
+        if ln.startswith("## "):
+            if cur is not None:
+                cur["end"] = i
+                cur = None
+            m = ST_HEAD.match(ln)
+            if m and int(m.group(1)) not in out["briefs"]:
+                cur = {"num": int(m.group(1)), "title": clean(m.group(2)), "start": i, "end": len(lines), "secs": []}
+                out["briefs"][cur["num"]] = cur
             continue
-        seen.add(int(m.group(1)))
-        end = next((j for j, l2, _ in hs[k + 1:] if l2 <= 2), len(lines))
-        out.append({"num": int(m.group(1)), "title": m.group(2).strip(), "start": i, "end": end})
+        if cur is not None and ln.startswith("### "):
+            cur["secs"].append({"head": clean(ln[4:]), "line": i, "lines": []})
+        elif cur is not None and cur["secs"]:
+            cur["secs"][-1]["lines"].append(ln)
     return out
+
+
+def brief_section(b, label):
+    """Mục của brief có heading bắt đầu bằng label, hoặc None."""
+    key = label.lower()
+    return next((s for s in b["secs"] if norm_heading(s["head"]).startswith(key)), None)
+
+
+def brief_rules(b):
+    """[(số rule mới, ghi chú trong ngoặc, nội dung, dòng)] ở mục Business rule của brief."""
+    sec = brief_section(b, "Business rule")
+    out = []
+    for k, ln in enumerate(sec["lines"] if sec else []):
+        m = BR_ITEM.match(ln)
+        if m:
+            out.append((int(m.group(1)), m.group(2) or "", m.group(3), sec["line"] + 1 + k))
+    return out
+
+
+def brief_missing(b):
+    """(mục thiếu, mục để trống) của một brief."""
+    miss, empty = [], []
+    for lab in BRIEF_SECTIONS:
+        s = brief_section(b, lab)
+        if s is None:
+            miss.append(lab)
+        elif not real_lines(s["lines"]):
+            empty.append(lab)
+    return miss, empty
+
+
+def check_stories(intent, W, f, text):
+    """Kiểm stories.md theo engine/standards/story-splitting.md và template: bảng khớp brief, brief đủ mười mục,
+    rule mới trích đúng nguyên văn, không mã O, S trong brief, phụ thuộc một chiều, dấu hiệu story quá lớn."""
+    P = parse_stories(text)
+    rows, briefs, rules, sizes = P["rows"], P["briefs"], P["rules"], P["sizes"]
+    if not rows:
+        W.add("story", f, None, "Chưa đọc được bảng Danh sách story: mục 1, ô tiêu đề đầu là Story, ô đầu mỗi dòng là ST<n>")
+    live = {n: r for n, r in rows.items() if not r["dropped"]}
+    for n, r in sorted(live.items()):
+        at = r["line"] + 1
+        if n not in briefs:
+            W.add("story", f, at, "ST%d có ở bảng Danh sách story nhưng chưa có mục ## ST%d" % (n, n))
+        if not r["serves"]:
+            W.add("story", f, at, "ST%d chưa ghi mục tiêu O<n> ở cột Phục vụ" % n)
+        if not r["scope"]:
+            W.add("story", f, at, "ST%d chưa ghi hạng mục S<n> ở cột In scope" % n)
+        if not r["prio"]:
+            W.add("story", f, at, "ST%d chưa ghi ưu tiên Must, Should, Could: Story List sẽ để trống cột Priority" % n)
+        if r["task"].lower() in EMPTY or "<" in r["task"]:
+            W.add("story", f, at, "ST%d chưa ghi Việc của người dùng mà story hoàn thành hay làm một phần" % n)
+        for d in r["deps"]:
+            if d not in rows:
+                W.add("story", f, at, "ST%d phụ thuộc ST%d không có trong bảng Danh sách story" % (n, d))
+            elif n in rows[d]["deps"] and n < d:
+                W.add("split", f, at, "ST%d và ST%d phụ thuộc lẫn nhau: gộp lại, hoặc tách khái niệm chung thành story đứng trước, theo tiêu chí S5" % (n, d))
+        held = sizes.get(n, "")
+        if n not in sizes:
+            W.add("story", f, at, "ST%d chưa có dòng ở bảng Kiểm cỡ" % n)
+        if r["roles"] >= 2 and "T3" not in held:
+            W.add("split", f, at, "ST%d có %d vai ở cột Vai: xem tiêu chí T3; giữ chung thì ghi T3 kèm lý do ở bảng Kiểm cỡ" % (n, r["roles"]))
+        if re.search(r"(?<!\w)và(?!\w)", r["name"]) and "T2" not in held:
+            W.add("split", f, at, "Tên ST%d có chữ 'và': xem có phải hai năng lực dùng được riêng không, theo tiêu chí T2" % n)
+    for n, b in sorted(briefs.items()):
+        at = b["start"] + 1
+        if n not in rows:
+            W.add("story", f, at, "## ST%d không có dòng ở bảng Danh sách story" % n)
+        elif rows[n]["dropped"]:
+            W.add("story", f, at, "ST%d ghi bỏ hoặc gộp ở bảng Danh sách story nhưng vẫn còn mục ## ST%d" % (n, n))
+        miss, empty = brief_missing(b)
+        if miss:
+            W.add("story", f, at, "Brief ST%d thiếu mục: %s" % (n, ", ".join(miss)))
+        if empty:
+            W.add("story", f, at, "Brief ST%d để trống mục: %s. Không có gì thì ghi \"không có\"" % (n, ", ".join(empty)))
+        seen = set()
+        for s in b["secs"]:
+            for k, ln in enumerate(s["lines"]):
+                for m in CODE_O_S.finditer(strip_inline_code(ln)):
+                    if m.group(1) not in seen:
+                        seen.add(m.group(1))
+                        W.add("story", f, s["line"] + 2 + k, "Brief ST%d dùng mã %s ở mục %s: brief viết nội dung mục tiêu và phạm vi bằng lời, "
+                              "vì mã O, S không đi ra ngoài repo PO" % (n, m.group(1), clean(s["head"])))
+        flow = brief_section(b, "Luồng nghiệp vụ")
+        steps = sum(1 for ln in (flow["lines"] if flow else []) if FLOW_STEP.match(ln))
+        if steps > STORY_FLOW_MAX and "T9" not in sizes.get(n, ""):
+            W.add("split", f, at, "Luồng nghiệp vụ của ST%d có %d bước, quá %d: xem tiêu chí T9" % (n, steps, STORY_FLOW_MAX))
+        for k, note, content, ln_ in brief_rules(b):
+            reg = rules.get(k)
+            if reg is None:
+                W.add("story", f, ln_, "Brief ST%d dùng BR%d không có ở mục Rule mới" % (n, k))
+                continue
+            if reg["dropped"]:
+                W.add("story", f, ln_, "Brief ST%d dùng BR%d mà mục Rule mới ghi bỏ" % (n, k))
+                continue
+            if norm_rule(content) != norm_rule(reg["text"]):
+                W.add("story", f, ln_, "Brief ST%d trích BR%d khác nguyên văn ở mục Rule mới" % (n, k))
+            if n != reg["origin"] and n not in reg["users"]:
+                W.add("story", f, ln_, "Brief ST%d dùng BR%d nhưng cột Story dùng của mục Rule mới không ghi ST%d" % (n, k, n))
+    for k, reg in sorted(rules.items()):
+        if reg["dropped"]:
+            continue
+        if reg["origin"] is None or reg["origin"] not in live:
+            W.add("story", f, reg["line"] + 1, "BR%d chưa ghi story gốc có trong bảng Danh sách story" % k)
+        for u in sorted(set(reg["users"]) | ({reg["origin"]} if reg["origin"] else set())):
+            if u in briefs and k not in [x[0] for x in brief_rules(briefs[u])]:
+                W.add("story", f, reg["line"] + 1, "BR%d ghi ST%d dùng nhưng brief ST%d không trích rule này" % (k, u, u))
+    pf = clean(P["fm"].get("feature", ""))
+    if not pf or "<" in pf:
+        W.add("story", f, None, "Frontmatter thiếu feature: ghi mã tính năng của intent.md, chưa có thì cấp bằng po-tools.py feature-id --assign")
+    elif not valid_feature(pf):
+        W.add("story", f, None, "feature '%s' ở frontmatter sai dạng <mã sản phẩm>-F<NNN>" % pf)
+    elif intent_feature(intent) and intent_feature(intent) != pf:
+        W.add("story", f, None, "feature ở frontmatter là %s, intent.md ghi %s" % (pf, intent_feature(intent)))
+    qpo = sum(len(re.findall(r"❓\s*`?PO", ln)) for b in briefs.values() for ln in P["lines"][b["start"]:b["end"]])
+    W.info.append("%s: %d story, %d story bỏ hoặc gộp, %d rule mới, %d chỗ ❓PO trong brief" % (
+        f, len(live), len(rows) - len(live), len([r for r in rules.values() if not r["dropped"]]), qpo))
+
+
+def decision_by(intent, code):
+    """(người quyết, ngày) của lần Approve gần nhất ở stage code, đọc từ decisions.md."""
+    who, day = "", ""
+    for t in parse_tables((read(Path(intent) / "decisions.md") or "").splitlines()):
+        h = t["header"]
+        if not h or clean(h[0]).upper() != "DEC":
+            continue
+        sc, qc, wc, dc = col(h, "Stage"), col(h, "Quyết định"), col(h, "Người quyết"), col(h, "Ngày")
+        for cells, _ in t["rows"]:
+            if sc is not None and clean(cell(cells, sc)) == code and qc is not None and clean(cell(cells, qc)).lower().startswith("approve"):
+                who = clean(cell(cells, wc)) if wc is not None else ""
+                day = clean(cell(cells, dc)) if dc is not None else ""
+    return who, day
+
+
+def story_handoff(intent):
+    """Đọc stories.md và trả mọi thứ cần để bàn giao: (meta, [story]) hoặc (None, thông báo lỗi)."""
+    intent = resolve_intent(intent)
+    imd = read(intent / "intent.md")
+    if imd is None:
+        return None, "Không thấy intent.md trong %s." % intent
+    sp = stage_file(intent, "story-breakdown")
+    text = read(sp)
+    if text is None:
+        return None, "Chưa có %s, chưa lập được danh sách story." % rel(sp, intent)
+    fm = frontmatter(text)
+    ifeat, sfeat = intent_feature(intent), valid_feature(fm.get("feature", ""))
+    feat = ifeat or sfeat
+    if not feat:
+        return None, ("Intent %s chưa có mã tính năng: intent.md và frontmatter stories.md đều thiếu feature. PO cấp mã trước: "
+                      "python3 engine/scripts/po-tools.py feature-id --assign %s" % (intent.name, show(intent)))
+    P = parse_stories(text)
+    rows, briefs, rules = P["rows"], P["briefs"], P["rules"]
+    live = {n: r for n, r in rows.items() if not r["dropped"]}
+    if not live:
+        return None, "Không đọc được story nào ở bảng Danh sách story của %s." % rel(sp, intent)
+    errs = ["ST%d chưa có mục ## ST%d" % (n, n) for n in sorted(live) if n not in briefs]
+    errs += ["## ST%d không có dòng ở bảng hoặc đã ghi bỏ" % n for n in sorted(briefs) if n not in live]
+    if errs:
+        return None, "Bảng Danh sách story chưa khớp các mục ## ST<n> của %s: %s. Mỗi story có đúng một brief." % (rel(sp, intent), "; ".join(errs))
+    ifm = frontmatter(imd)
+    iname = clean(ifm.get("intent", ""))
+    iname = iname if iname and "<" not in iname else intent.name
+    ver = clean(fm.get("version", "")) or "0"
+    status = clean(fm.get("status", "")).lower()
+    h1 = next((l for l in P["lines"] if l.startswith("# ")), "")
+    title = clean(re.sub(r"^#\s*(danh sách story\s*:)?", "", h1, flags=re.I)) or clean(ifm.get("title", "")) or intent.name
+    approved_at = clean(fm.get("approved_at", ""))
+    m = re.match(r"(\d{4})-(\d{2})-(\d{2})", approved_at)
+    approved_at = "%s/%s/%s" % (m.group(3), m.group(2), m.group(1)) if m else approved_at
+    who, _ = decision_by(intent, "2.4")
+    epic = jira_epics(imd)[0]
+    meta = {"intent": intent, "iname": iname, "feat": feat, "ifeat": ifeat, "sfeat": sfeat, "ver": ver, "status": status,
+            "approved": status == "approved", "approved_at": approved_at, "approver": who, "tag": "%s/stories-v%s" % (iname, ver),
+            "title": title, "path": show(sp), "epic": epic, "epics": jira_epics(imd)[1]}
+    lines = P["lines"]
+    stories = []
+    for n, r in sorted(live.items()):
+        b = briefs[n]
+        reasons = []
+        if not meta["approved"]:
+            reasons.append("danh sách story chưa duyệt (status %s)" % (status or "trống"))
+        miss, empty = brief_missing(b)
+        if miss or empty:
+            reasons.append("brief thiếu hoặc để trống mục: %s" % ", ".join(miss + empty))
+        btxt = "\n".join(lines[b["start"]:b["end"]])
+        if re.search(r"❓\s*`?PO", btxt):
+            reasons.append("còn ❓PO")
+        qsec = brief_section(b, "Câu hỏi còn mở")
+        if qsec and any(re.search(r"\bchặn\b", l, re.I) and not re.search(r"không chặn", l, re.I) for l in real_lines(qsec["lines"])):
+            reasons.append("câu hỏi còn mở có câu chặn")
+        badr = [k for k, _, content, _ in brief_rules(b) if k not in rules or norm_rule(content) != norm_rule(rules[k]["text"])]
+        if badr:
+            reasons.append("trích lệch mục Rule mới: %s" % ", ".join("BR%d" % k for k in badr))
+        sid = story_code(feat, n)
+        body = []
+        for s in b["secs"]:
+            body += ["## " + s["head"], ""] + [to_full(re.sub(r"<!--.*?-->", "", l).rstrip(), feat) for l in s["lines"]]
+        body = tidy(body)
+        name = r["name"] or b["title"]
+        ref = "Danh sách story %s v%s%s%s, %s · tag %s" % (
+            title, ver, (", %s duyệt" % who) if who else "", (" ngày " + approved_at) if approved_at else "", meta["path"], meta["tag"])
+        stories.append({"num": n, "sid": sid, "title": name, "prio": r["prio"], "jprio": r["jprio"], "deps": r["deps"],
+                        "task": r["task"], "reasons": reasons, "body": body, "ref": ref,
+                        "md": "\n".join(body) + "\n\n## Tham chiếu\n\n" + ref + "\n",
+                        "desc": jira_wiki(body, ref)})
+    own = {s["num"]: [x for x in s["reasons"] if not x.startswith("danh sách story chưa duyệt")] for s in stories}
+    for s in stories:
+        bad = [k for k in s["deps"] if own.get(k)]
+        if bad:
+            s["reasons"].append("phụ thuộc %s chưa đạt" % ", ".join(story_code(feat, k) for k in bad))
+    return meta, stories
 
 
 def tidy(lines):
-    """Bỏ khoảng trắng cuối dòng, gộp dòng trống liền nhau, bỏ dòng trống và đường kẻ ở đầu, cuối."""
-    out, fence, blank = [], False, False
-    hr = re.compile(r"(-{3,}|\*{3,}|_{3,})")
-    for ln in lines:
-        s = ln.rstrip()
-        if s.strip().startswith(("```", "~~~")):
-            fence = not fence
-        if not fence and not s.strip():
-            if out and not blank:
-                out.append("")
-            blank = True
-            continue
-        out.append(s)
-        blank = False
-    while out and (not out[-1].strip() or hr.fullmatch(out[-1].strip())):
-        out.pop()
-    while out and (not out[0].strip() or hr.fullmatch(out[0].strip())):
-        out.pop(0)
-    return out
-
-
-def split_ac_section(body, secs):
-    """Mục 4/ Acceptance criteria: tách danh sách AC, bảng UI, BR, Data Field, NFR theo nhãn in đậm hoặc heading ####."""
-    state = {"kind": None}
-    pre = []
-
-    def put(ln):
-        if state["kind"] is None:
-            pre.append(ln)
-        elif state["kind"] != "ac":
-            secs[state["kind"]].append(ln)
-
-    fence, i = False, 0
-    while i < len(body):
-        ln = body[i]
-        s = ln.strip()
-        if s.startswith("```") or s.startswith("~~~"):
-            fence = not fence
-            put(ln)
-            i += 1
-            continue
-        if fence:
-            put(ln)
-            i += 1
-            continue
-        m = HEAD_RE.match(ln)
-        lab = m.group(2) if m else None
-        if lab is None:
-            bm = re.fullmatch(r"\*\*([^*][^*]*)\*\*\s*:?", s)
-            lab = bm.group(1) if bm else None
-        if lab is not None:
-            k = classify_label(lab)
-            if k is None:
-                # nhãn lạ: giữ nguyên nhãn, gắn vào mục đang đọc, chưa có thì vào UI
-                k = state["kind"] if state["kind"] not in (None, "ac") else "ui"
-                secs[k].extend(["", "**%s**" % lab.strip(), ""])
-            state["kind"] = k
-            i += 1
-            continue
-        if AC_ITEM.match(ln):
-            secs["ac"].append(ln)
-            i += 1
-            while i < len(body) and body[i].strip() and CONT_RE.match(body[i]) and not AC_ITEM.match(body[i]):
-                secs["ac"].append(body[i])
-                i += 1
-            continue
-        put(ln)
-        i += 1
-    if any(x.strip() for x in pre):
-        secs["ui"][0:0] = pre + [""]
-
-
-def split_us_block(lines, start, end):
-    secs = dict((k, []) for k in SEC_KEYS)
-    hs = [h for h in headings(lines, start + 1) if h[0] < end and h[1] == 3]
-    first = hs[0][0] if hs else end
-    secs["us"].extend(lines[start + 1:first])
-    prev = "us"
-    for k, (i, lvl, t) in enumerate(hs):
-        stop = hs[k + 1][0] if k + 1 < len(hs) else end
-        body = lines[i + 1:stop]
-        kind = classify_label(t)
-        if kind == "ac":
-            split_ac_section(body, secs)
-        elif kind:
-            secs[kind].extend(body)
-        else:
-            kind = prev if prev not in (None, "ac") else "ui"
-            secs[kind].extend(["", "**%s**" % t.strip(), ""] + body)
-        prev = kind
-    return dict((k, tidy(v)) for k, v in secs.items())
-
-
-def prd_acs(lines, b0=None):
-    """Mọi dòng AC của PRD (mục danh sách hoặc dòng bảng mở đầu bằng AC<n>.<m>), bỏ mục Traceability."""
-    b0 = body_start(lines) if b0 is None else b0
-    skip = line_flags(lines, b0, lambda t: any(k in clean(t).lower() for k in ("traceability", "truy vết")))
-    out, fence, i = [], False, b0
-    while i < len(lines):
-        s = lines[i].strip()
-        if s.startswith("```") or s.startswith("~~~"):
-            fence = not fence
-            i += 1
-            continue
-        if fence or skip[i]:
-            i += 1
-            continue
-        a = None
-        m = AC_ITEM.match(lines[i])
-        if m:
-            a, b = m.group(1), m.group(2)
-        elif s.startswith("|"):
-            code = first_id(cell(split_cells(s), 0), AC_CODE)
-            if code:
-                a, b = re.match(r"AC-?(\d+)\.(\d+)", code).groups()
-        if a is None:
-            i += 1
-            continue
-        text, j = lines[i], i + 1
-        if not s.startswith("|"):
-            while j < len(lines) and lines[j].strip() and CONT_RE.match(lines[j]) and not AC_ITEM.match(lines[j]):
-                text += " " + lines[j].strip()
-                j += 1
-        out.append({"id": "AC%d.%s" % (int(a), b), "us": int(a), "line": i + 1, "text": text, "brs": set(BR_RE.findall(text))})
-        i = j
-    return out
-
-
-def br_label(t):
-    return "BR%s.%s%s" % t
-
-
-def ac_layer(prd, prd_us):
-    """Lớp AC của trace: bảng AC sang BR, GAP và ORPHAN."""
-    acs = prd_acs(prd.splitlines())
-    rows, gaps, orphans, first = [], [], [], {}
-    for a in acs:
-        us = "US%d" % a["us"]
-        brs = ", ".join(br_label(t) for t in sorted(a["brs"], key=lambda t: (int(t[0]), int(t[1]), t[2])))
-        if a["id"] in first:
-            st = "TRÙNG"
-            gaps.append("%s trùng mã, dòng %d và dòng %d" % (a["id"], first[a["id"]], a["line"]))
-        elif us not in prd_us:
-            st = "ORPHAN"
-            orphans.append("%s thuộc %s không có trong prd.md" % (a["id"], us))
-        else:
-            st = "OK"
-        first.setdefault(a["id"], a["line"])
-        rows.append((a["id"], us, brs or "-", st))
-    with_ac = set(a["us"] for a in acs)
-    covered = set(t for a in acs for t in a["brs"] if int(t[0]) == a["us"])
-    no_ac = []
-    for t in sorted(set(BR_RE.findall(prd)), key=lambda t: (int(t[0]), int(t[1]), t[2])):
-        u = int(t[0])
-        if u == 0 or "US%d" % u not in prd_us:
-            continue
-        if u not in with_ac:
-            if u not in no_ac:
-                no_ac.append(u)
-        elif t not in covered:
-            gaps.append("%s chưa có AC" % br_label(t))
-    gaps += ["US%d chưa có AC" % u for u in no_ac]
-    any_ref = set(t for a in acs for t in a["brs"])
-    for t in sorted(set(BR_RE.findall(prd)), key=lambda t: (int(t[1]), t[2])):
-        if int(t[0]) == 0 and t not in any_ref:
-            gaps.append("%s chưa có AC" % br_label(t))
-    return rows, gaps, orphans
-
-
-def prd_open_issues(lines):
-    rng = section_lines(lines, lambda t: "open issues" in t.lower() or "vấn đề tồn đọng" in t.lower() or "câu hỏi mở" in t.lower())
+    """Bỏ dòng trống liền nhau và dòng trống ở đầu, cuối."""
     out = []
-    if not rng:
-        return out
-    for t in parse_tables(lines, rng[0], rng[1]):
-        h = t["header"]
-        nc = col(h, "Nội dung", "Câu hỏi", "Vấn đề", "Issue")
-        wc = col(h, "Người trả lời", "Owner")
-        bc = col(h, "Chặn", "Block")
-        for cells, _ in t["rows"]:
-            txt = " | ".join(cells)
-            if not clean(txt.replace("|", "")):
-                continue
-            out.append({"no": clean(cell(cells, 0)) if nc != 0 else "", "text": cell(cells, nc) if nc is not None else txt,
-                        "who": clean(cell(cells, wc)), "block_txt": cell(cells, bc), "all": txt})
+    for ln in lines:
+        if not ln.strip() and (not out or not out[-1].strip()):
+            continue
+        out.append(ln)
+    while out and not out[-1].strip():
+        out.pop()
     return out
 
 
-def issue_blocks(it):
-    b = clean(it["block_txt"]).lower()
-    if b.startswith(("có", "yes")):
-        return True
-    if b.startswith(("không", "no")):
-        # cột Chặn ghi rõ không chặn thì chữ "chặn" ở nội dung câu hỏi không làm câu đó thành câu chặn
-        return False
-    t = re.sub(r"không\s+chặn|non-?blocking|not\s+blocking", " ", clean(it["all"]).lower())
-    return bool(re.search(r"chặn|blocking", t))
-
-
-# ================================================================ tiện ích story
-def story_section_text(text, n):
-    """Nội dung mục '## <n>.' của một file Markdown, dùng cho kiểm 'giữ nguyên mục' của selftest."""
-    lines = (text or "").splitlines()
-    hs = [(i, l, t) for i, l, t in headings(lines, body_start(lines)) if l <= 2]
-    for k, (i, l, t) in enumerate(hs):
-        m = re.match(r"(\d+)\.", clean(t))
-        if l == 2 and m and m.group(1) == n:
-            end = hs[k + 1][0] if k + 1 < len(hs) else len(lines)
-            return "\n".join(lines[i:end])
-    return None
-
-
-def us_number(arg):
-    a = (arg or "").strip()
-    a = a[:-3] if a.endswith(".md") else a
-    m = re.fullmatch(r"(?:US-?)?(\d+)", a) or re.fullmatch(r"US-.+-(\d+)", a)
-    return int(m.group(1)) if m else None
-
-
-# ================================================================ Story List cho Jira
-JIRA_COLS = ["Project key", "Project name", "Project type", "Issue Type", "Summary", "Priority", "Description",
-             "Epic Link", "Labels", "Labels", "Labels", "Comment"]
-JIRA_KEY = re.compile(r"\b([A-Z][A-Z0-9]+-\d+)\b")
 JIRA_DESC_MAX = 32000
-STORY_AC_MAX = 6
-KB_MIN = ("00-index.md", "glossary.md", "concept-model.md", "data-model.md", "permissions.md", "product-direction.md", "corner-checklist.md")
-PRD_QPO_MAX = 3
-# Từ khó kiểm chứng, theo BABOK 7.2 (không mơ hồ, kiểm được) và ISO/IEC/IEEE 29148 mục 5.2.7
-VAGUE_RE = re.compile(r"(?<!\w)(nhanh chóng|nhanh|dễ dàng|dễ|thân thiện|linh hoạt|hợp lý|phù hợp|tối ưu|một số|nếu cần|tuỳ trường hợp|và/hoặc|v\.v\.|tương đối|đơn giản)(?!\w)", re.I)
-REQ_LINE = re.compile(r"^\s*(?:\|\s*)?(?:[-*+]\s+)?[`*_]*((?:N?FR|BR|AC|SC)-?\d+(?:\.\d+)?)\b")  # Spec Kit giới hạn 3 chỗ chưa rõ trong spec, xem ADR 0004
-JIRA_SECTIONS = (("us", "MÔ TẢ"), ("pre", "ĐIỀU KIỆN TRƯỚC"), ("scenario", "KỊCH BẢN"), ("ac", "TIÊU CHÍ CHẤP NHẬN"),
-                 ("ui", "GIAO DIỆN VÀ VALIDATE"), ("br", "BUSINESS RULE"), ("data", "DỮ LIỆU"), ("nfr", "NFR"),
-                 ("corner", "TRƯỜNG HỢP NGOẠI LỆ"), ("oos", "NGOÀI PHẠM VI"))
+
+
+def jira_wiki(lines, ref):
+    """Story Brief sang cú pháp Jira: heading in đậm, gạch đầu dòng •, bảng thành dòng, sơ đồ thay bằng một câu."""
+    out, fence = [], False
+    for k, raw in enumerate(lines):
+        st = re.sub(r"<br\s*/?>", " \\\\ ", re.sub(r"<!--.*?-->", "", raw)).strip()
+        if st.startswith(("```", "~~~")):
+            if not fence:
+                out.append("(Sơ đồ: xem trong file brief)")
+            fence = not fence
+            continue
+        if fence or not st:
+            continue
+        if st.startswith("|"):
+            cells = split_cells(st)
+            if is_sep_row(cells):
+                continue
+            cells = [c for c in (x.strip() for x in cells) if c]
+            if not cells:
+                continue
+            nxt = lines[k + 1].strip() if k + 1 < len(lines) else ""
+            head = nxt.startswith("|") and is_sep_row(split_cells(nxt))
+            st = ("*%s*" if head else "• %s") % " · ".join(clean(c) for c in cells)
+        elif re.match(r"#{1,6}\s", st):
+            st = "*%s*" % clean(re.sub(r"^#{1,6}\s*", "", st)).upper()
+        else:
+            st = re.sub(r"^[-*+]\s+", "• ", st)
+            st = re.sub(r"\*\*(.+?)\*\*", "\x02\\1\x02", st)
+            st = re.sub(r"(?<![\w*])\*(?!\s)(.+?)(?<!\s)\*(?![\w*])", r"\1", st)
+            st = st.replace("\x02", "*").replace("`", "")
+        st = re.sub(r"\[([^\]]+)\]\((https?://[^)\s]+)\)", "\x00\\1|\\2\x01", st)
+        st = re.sub(r"([\[\]{}])", r"\\\1", st)
+        out.append(st.replace("\x00", "[").replace("\x01", "]"))
+    out += ["*THAM CHIẾU*", ref]
+    text = " \\\\ ".join(out)
+    if len(text) > JIRA_DESC_MAX:
+        cut = " \\\\ (Mô tả dài quá giới hạn của Jira, xem đủ trong file brief) \\\\ *THAM CHIẾU* \\\\ " + ref
+        text = text[:JIRA_DESC_MAX - len(cut)] + cut
+    return text
+
+
+def pick_story(stories, arg):
+    """Story ứng với arg: ST2, APP-F012-ST2 hoặc 2."""
+    m = re.search(r"(?:^|-)ST?(\d+)$", (arg or "").strip(), re.I) or re.fullmatch(r"(\d+)", (arg or "").strip())
+    return [s for s in stories if m and s["num"] == int(m.group(1))]
+
+
+def brief_path(meta, s):
+    return meta["intent"] / "stories" / ("%s.md" % s["sid"])
+
+
+def brief_file(meta, s):
+    """Nội dung file brief làm đầu vào cho intent AWS: frontmatter, dòng nguồn, mười mục, tham chiếu."""
+    head = ["---", "feature: %s" % meta["feat"], "story: %s" % s["sid"], "version: %s" % meta["ver"],
+            "status: %s" % (meta["status"] or "draft"), "---", "# %s: %s" % (s["sid"], s["title"]), "",
+            "Yêu cầu: %s (%s) · Danh sách story v%s%s%s · tag %s" % (
+                meta["title"], meta["feat"], meta["ver"], (", %s duyệt" % meta["approver"]) if meta["approver"] else "",
+                (" ngày " + meta["approved_at"]) if meta["approved_at"] else "", meta["tag"])]
+    if s["deps"]:
+        head.append("Bắt đầu sau khi %s đã merge." % ", ".join(story_code(meta["feat"], k) for k in s["deps"]))
+    return "\n".join(head + [""] + s["body"]) + "\n"
+
+
+JIRA_COLS = ["Project key", "Project name", "Project type", "Issue Type", "Summary", "Priority", "Description",
+             "Epic Link", "Labels", "Labels", "Comment"]
+JIRA_KEY = re.compile(r"\b([A-Z][A-Z0-9]+-\d+)\b")
 
 
 def jira_config():
@@ -4112,373 +3560,23 @@ def intent_row(imd, name):
 
 
 def jira_epics(imd):
-    """(Epic mặc định, {số Unit: Epic}, mọi Epic) từ dòng Jira Epic của intent.md. Ghi 'U2: KEY' để gán Epic theo Unit."""
-    txt = intent_row(imd, "Jira Epic")
-    keys = list(dict.fromkeys(JIRA_KEY.findall(txt)))
-    by_unit = {int(u): k for u, k in re.findall(r"\bU(\d+)\s*[:=]\s*([A-Z][A-Z0-9]+-\d+)", txt)}
-    return (keys[0] if keys else ""), by_unit, keys
-
-
-def prd_units(lines):
-    """{số Unit: Unit} từ bảng Units của PRD mục 5, bảng có ô tiêu đề đầu là Unit. Ô đầu mỗi dòng là U<n>, có thể kèm tên
-    như "U1 — Khung nhóm". Cột Tên, Gồm US, Ưu tiên, Phụ thuộc đọc theo tiêu đề. Dòng ghi "gộp vào U<m>" hoặc "bỏ" giữ
-    mã đã cấp, không có US và không thành story."""
-    out = {}
-    for t in parse_tables(lines):
-        h = t["header"]
-        if not h or not clean(cell(h, 0)).lower().startswith("unit"):
-            continue
-        ci_name, ci_us = col(h, "tên"), col(h, "gồm us")
-        ci_prio, ci_dep = col(h, "ưu tiên", "moscow"), col(h, "phụ thuộc")
-        for cells, k in t["rows"]:
-            first = clean(cell(cells, 0))
-            m = re.match(r"U(\d+)\b", first)
-            if not m:
-                continue
-            n = int(m.group(1))
-            name = clean(cell(cells, ci_name)) if ci_name is not None else re.sub(r"^U\d+\W*", "", first).strip()
-            us_txt = cell(cells, ci_us) if ci_us is not None else " ".join(cells[1:])
-            row = " ".join(clean(c) for c in cells)
-            into = re.search(r"gộp vào\s*`?U(\d+)", row, re.I)
-            pm = re.search(r"\b(Must|Should|Could|Won[’']?t)\b", clean(cell(cells, ci_prio)), re.I) if ci_prio is not None else None
-            out.setdefault(n, {"num": n, "name": "" if "<" in name else name, "line": k,
-                               "us": [int(x) for x in re.findall(r"(?<![\w-])US(\d+)\b", us_txt)],
-                               "prio": pm.group(1).capitalize().replace("’", "'") if pm else "",
-                               "deps": sorted({int(x) for x in re.findall(r"\bU(\d+)\b", cell(cells, ci_dep))} - {n}) if ci_dep is not None else [],
-                               "into": int(into.group(1)) if into else None})
-    return out
-
-
-def unit_owner(units, nums):
-    """({số US: số Unit}, [lỗi]) khi đối chiếu bảng Units với các khối US có trong PRD."""
-    owner, errs = {}, []
-    for n, u in sorted(units.items()):
-        for k in u["us"]:
-            if k not in nums:
-                errs.append("U%d ghi US%d nhưng PRD không có khối US%d" % (n, k, k))
-            elif k in owner and owner[k] != n:
-                errs.append("US%d nằm trong cả U%d và U%d" % (k, owner[k], n))
-            else:
-                owner[k] = n
-    miss = sorted(set(nums) - set(owner))
-    if miss:
-        errs.append("%s chưa thuộc Unit nào" % ", ".join("US%d" % k for k in miss))
-    return owner, errs
-
-
-def prd_unit_map(lines):
-    """{số US: 'U<n>'} từ bảng Units của PRD: ô đầu là U<n>, ô sau liệt kê US."""
-    out = {}
-    for ln in lines:
-        if not ln.strip().startswith("|"):
-            continue
-        cells = split_cells(ln)
-        # ô đầu là U<n>, có thể kèm tên Unit như "U1 — Khung nhóm"
-        m = re.match(r"U(\d+)\b", clean(cell(cells, 0)))
-        if not m:
-            continue
-        for u in re.findall(r"(?<![\w-])US(\d+)\b", " ".join(cells[1:])):
-            out.setdefault(int(u), "U" + m.group(1))
-    return out
-
-
-def md_to_jira(lines, feat):
-    """Đổi một đoạn Markdown của PRD sang các dòng cú pháp Jira: mã đầy đủ, gạch đầu dòng •, bảng thành dòng."""
-    out, fence = [], False
-    for k, raw in enumerate(lines):
-        st = re.sub(r"<br\s*/?>", " \\\\ ", re.sub(r"<!--.*?-->", "", raw)).strip()
-        if st.startswith(("```", "~~~")):
-            if not fence:
-                out.append("(Sơ đồ hoặc khối mã: xem trong PRD)")
-            fence = not fence
-            continue
-        if fence or not st:
-            continue
-        if st.startswith("|"):
-            cells = split_cells(st)
-            if is_sep_row(cells):
-                continue
-            cells = [c for c in (x.strip() for x in cells) if c]
-            if not cells:
-                continue
-            nxt = lines[k + 1].strip() if k + 1 < len(lines) else ""
-            head = nxt.startswith("|") and is_sep_row(split_cells(nxt))
-            st = ("*%s*" if head else "• %s") % " · ".join(clean(c) for c in cells)
-        elif re.match(r"#{1,6}\s", st):
-            st = "*%s*" % clean(re.sub(r"^#{1,6}\s*", "", st))
-        else:
-            st = re.sub(r"^[-*+]\s+", "• ", st)
-            st = re.sub(r"\*\*(.+?)\*\*", "\x02\\1\x02", st)
-            st = re.sub(r"(?<![\w*])\*(?!\s)(.+?)(?<!\s)\*(?![\w*])", r"\1", st)
-            st = st.replace("\x02", "*").replace("`", "")
-        st = to_full(st, feat)
-        st = re.sub(r"\[([^\]]+)\]\((https?://[^)\s]+)\)", "\x00\\1|\\2\x01", st)
-        st = re.sub(r"([\[\]{}])", r"\\\1", st)
-        out.append(st.replace("\x00", "[").replace("\x01", "]"))
-    return out
-
-
-def jira_description(secs, feat, ref):
-    parts = []
-    for key, title in JIRA_SECTIONS:
-        body = md_to_jira(secs.get(key) or [], feat)
-        if body and not all("<" in b and ">" in b and len(b) < 80 for b in body):
-            parts.append("*%s* \\\\ " % title + " \\\\ ".join(body))
-    parts.append("*THAM CHIẾU* \\\\ " + ref)
-    text = " \\\\  \\\\ ".join(parts)
-    if len(text) > JIRA_DESC_MAX:
-        cut = " \\\\  \\\\ (Mô tả dài quá giới hạn của Jira, xem đủ trong PRD) \\\\  \\\\ *THAM CHIẾU* \\\\ " + ref
-        text = text[:JIRA_DESC_MAX - len(cut)] + cut
-    return text
-
-
-def md_description(secs, feat, ref):
-    """Mô tả dạng Markdown cho lệnh tạo issue qua MCP: các mục của khối US, mã đầy đủ, bỏ comment HTML."""
-    parts = []
-    for key, title in JIRA_SECTIONS:
-        body = [to_full(re.sub(r"<!--.*?-->", "", l).rstrip(), feat) for l in secs.get(key) or []]
-        real = [b for b in tidy(body) if b.strip()]
-        if real and not all("<" in b and ">" in b and len(b) < 80 for b in real):
-            parts.append("## %s\n\n%s" % (title, "\n".join(tidy(body))))
-    parts.append("## THAM CHIẾU\n\n" + ref)
-    return "\n\n".join(parts) + "\n"
-
-
-BR0_DEF = re.compile(r"^\s*(?:[-*+]\s+)?[`*_]*BR-?0\.(\d+)[`*_]*")
-
-
-def shared_rules(lines):
-    """{số n: dòng Markdown} của rule dùng chung BR0.<n> định nghĩa ở PRD mục 4, dạng danh sách hoặc dòng bảng."""
-    out = {}
-    for ln in lines:
-        s_ = ln.strip()
-        if s_.startswith("|"):
-            cells = [clean(c) for c in split_cells(s_)]
-            m = re.fullmatch(r"BR-?0\.(\d+)", cells[0] if cells else "")
-            if m:
-                out.setdefault(int(m.group(1)), "- `BR0.%s` %s" % (m.group(1), " · ".join(c for c in cells[1:] if c and "<" not in c)))
-            continue
-        m = BR0_DEF.match(ln)
-        if m:
-            out.setdefault(int(m.group(1)), ln.rstrip())
-    return out
-
-
-def us_handoff(intent):
-    """Đọc PRD và trả mọi thứ cần cho danh sách story: (meta, [story]) hoặc (None, thông báo lỗi)."""
-    intent = resolve_intent(intent)
-    imd = read(intent / "intent.md")
-    if imd is None:
-        return None, "Không thấy intent.md trong %s." % intent
-    prd_p = stage_file(intent, "prd-generation")
-    prd = read(prd_p)
-    if prd is None:
-        return None, "Chưa có %s, chưa lập được Story List." % rel(prd_p, intent)
-    pfm, ifm = frontmatter(prd), frontmatter(imd)
-    ifeat, pfeat = intent_feature(intent), valid_feature(pfm.get("feature", ""))
-    feat = ifeat or pfeat
-    if not feat:
-        return None, ("Intent %s chưa có mã tính năng: intent.md và frontmatter prd.md đều thiếu feature. PO cấp mã trước: "
-                      "python3 engine/scripts/po-tools.py feature-id --assign %s" % (intent.name, show(intent)))
-    lines = prd.splitlines()
-    blocks = prd_us_blocks(lines)
-    if not blocks:
-        return None, "Không thấy khối ## US<n> nào trong %s." % rel(prd_p, intent)
-    iname = clean(ifm.get("intent", ""))
-    iname = iname if iname and "<" not in iname else intent.name
-    ver = clean(pfm.get("version", "")) or "0"
-    status = clean(pfm.get("status", "")).lower()
-    title = clean(pfm.get("title", "")) or next((clean(re.sub(r"^#\s*(\[PRD\])?", "", l)) for l in lines if l.startswith("# ")), intent.name)
-    approved_at = clean(pfm.get("approved_at", ""))
-    m = re.match(r"(\d{4})-(\d{2})-(\d{2})", approved_at)
-    approved_at = "%s/%s/%s" % (m.group(3), m.group(2), m.group(1)) if m else approved_at
-    epic, epic_by_unit, epics = jira_epics(imd)
-    units = prd_unit_map(lines)
-    so = load_state(intent)
-    prof = clean(so.fm.get("profile", "")).upper()[:1] if so else ""
-    ae = next((e for e in (so.stages if so else []) if e["slug"] == "design-alignment"), None)
-    aligned = not (so is not None and prof in ("M", "L")) or (ae is not None and ae["mark"] in "xS")
-    ux = read(intent / TEAM_DESIGNS[0][1])
-    smap = ux_screen_map(ux) if ux is not None else None
-    figma = re.findall(r"https?://[^\s|)\]]*figma[^\s|)\]]*", intent_row(imd, "Figma"))
-    issues = prd_open_issues(lines)
-    shared0 = shared_rules(lines)
-    meta = {"intent": intent, "iname": iname, "feat": feat, "ifeat": ifeat, "pfeat": pfeat, "ver": ver, "status": status,
-            "approved": status == "approved", "approved_at": approved_at, "tag": "%s/prd-v%s" % (iname, ver),
-            "title": title, "prd_path": show(prd_p), "epic": epic, "epics": epics, "aligned": aligned,
-            "units": prd_units(lines), "epic_by_unit": epic_by_unit}
-    stories = []
-    for b in blocks:
-        n = b["num"]
-        sid = "US-%s-%02d" % (feat, n)
-        blines = lines[b["start"]:b["end"]]
-        reasons = []
-        if not meta["approved"]:
-            reasons.append("PRD chưa duyệt (status %s)" % (status or "trống"))
-        if not aligned:
-            reasons.append("2.43 Design Alignment chưa duyệt")
-        if re.search(r"❓\s*PO\b", "\n".join(blines)):
-            reasons.append("còn ❓PO")
-        bacs = [a for a in prd_acs(blines, 0) if a["us"] == n]
-        bbrs = {t for t in BR_RE.findall("\n".join(blines)) if int(t[0]) == n}
-        if not bacs:
-            reasons.append("chưa có AC")
-        else:
-            refs = set()
-            for a in bacs:
-                refs |= set(a["brs"])
-            miss = sorted(bbrs - refs, key=lambda t: (int(t[1]), t[2]))
-            if miss:
-                reasons.append("BR chưa có AC: %s" % ", ".join(to_full(br_label(t), feat) for t in miss))
-        mine = [it for it in issues if re.search(r"(?<![\w-])US%d\b" % n, it["all"])]
-        blk = [it for it in mine if issue_blocks(it)]
-        if blk:
-            reasons.append("câu chặn còn mở ở Câu hỏi mở: %s" % ", ".join("#" + it["no"] if it["no"] else snippet(it["text"], 40) for it in blk))
-        secs = split_us_block(lines, b["start"], b["end"])
-        secs["us"] = tidy([l for l in secs["us"] if not PRIORITY_RE.search(l)])  # ưu tiên đã thành cột Priority
-        used0 = sorted({int(t[1]) for t in BR_RE.findall("\n".join(blines)) if int(t[0]) == 0})
-        if used0:
-            secs["br"] = secs["br"] + [""] + [shared0[k] for k in used0 if k in shared0]
-        screens = (smap or {}).get(n, [])
-        if smap is not None and us_has_ui(secs["ui"]) and not screens:
-            reasons.append("giao diện chưa có màn trong ux-design")
-        prio, jprio = us_priority("\n".join(blines))
-        deps = sorted(set(int(k) for k in re.findall(r"(?<![\w-])US(\d+)\b", "\n".join(secs["pre"])) if int(k) != n))
-        unit = units.get(n, "")
-        ref = "PRD %s v%s%s, %s · tag %s · US%d trong PRD" % (
-            title, ver, (", duyệt ngày " + approved_at) if approved_at else "", meta["prd_path"], meta["tag"], n)
-        if screens:
-            ref += " · Màn: " + ", ".join(("%s %s" % (to_full(c, feat), nm)).strip() for c, nm in screens)
-        if figma:
-            ref += " · Figma: " + " · ".join(figma)
-        uepic = epic_by_unit.get(int(unit[1:])) if unit else None
-        stories.append({"num": n, "sid": sid, "title": clean(b["title"]) or sid, "unit": unit, "epic": uepic or epic,
-                        "prio": prio, "jprio": jprio, "deps": deps,
-                        "reasons": reasons, "issues": mine, "desc": jira_description(secs, feat, ref),
-                        "md": md_description(secs, feat, ref)})
-    # story phụ thuộc: US nêu ở Pre-Condition chưa đạt vì lý do riêng của nó thì story này cũng chưa giao được
-    own = dict((st["num"], [r for r in st["reasons"] if not r.startswith(("PRD chưa duyệt", "2.43 Design Alignment"))]) for st in stories)
-    for st in stories:
-        bad = [k for k in st["deps"] if own.get(k)]
-        if bad:
-            st["reasons"].append("phụ thuộc %s chưa đạt" % ", ".join("US-%s-%02d" % (feat, k) for k in bad))
-    return meta, stories
-
-
-DEP_REASON = "phụ thuộc "
-COMMON_REASONS = ("PRD chưa duyệt", "2.43 Design Alignment")
-
-
-def unit_code(feat, n):
-    return "%s-U%d" % (feat, n)
-
-
-def jira_stories(meta, stories):
-    """(story trên Jira, lỗi). Mỗi Unit ở PRD mục 5 là một story; Description gồm khối của từng US trong Unit.
-    PRD không có mục Units, như profile S, thì cả PRD là một Unit U1."""
-    feat, by_num = meta["feat"], {st["num"]: st for st in stories}
-    units = {n: u for n, u in meta["units"].items() if u["us"]}
-    if not meta["units"]:
-        units = {1: {"num": 1, "name": meta["title"], "us": sorted(by_num), "prio": "", "deps": [], "into": None}}
-    owner, errs = unit_owner(units, by_num)
-    if errs:
-        return None, "Bảng Units ở PRD mục 5 chưa khớp với các khối US: %s. Mỗi US thuộc đúng một Unit, mỗi Unit là một story trên Jira." % "; ".join(errs)
-
-    def live(k):
-        seen = set()
-        while k not in units and k in meta["units"] and meta["units"][k]["into"] and k not in seen:
-            seen.add(k)
-            k = meta["units"][k]["into"]
-        return k if k in units else None
-
-    ranks = list(PRIORITY_JIRA.values())
-    out = []
-    for n, u in sorted(units.items()):
-        mem = [by_num[k] for k in sorted(u["us"])]
-        if u["prio"]:
-            prio, jprio = u["prio"], PRIORITY_JIRA.get(re.sub(r"[’']", "", u["prio"].lower()), "")
-        else:
-            best = min(mem, key=lambda x: ranks.index(x["jprio"]) if x["jprio"] in ranks else 9)
-            prio, jprio = best["prio"], best["jprio"]
-        reasons = []
-        for x in mem:
-            for r in x["reasons"]:
-                if r.startswith(COMMON_REASONS):
-                    if r not in reasons:
-                        reasons.append(r)
-                elif not r.startswith(DEP_REASON):
-                    reasons.append("US%d %s" % (x["num"], r))
-        issues = []
-        for x in mem:
-            issues += [it for it in x["issues"] if it not in issues]
-        deps = {live(d) for d in u["deps"]} | {owner.get(d) for x in mem for d in x["deps"]}
-        desc = " \\\\  \\\\ ".join("*%s %s* \\\\ %s" % (x["sid"], x["title"], x["desc"]) for x in mem)
-        if len(desc) > JIRA_DESC_MAX:
-            cut_ = " \\\\  \\\\ (Mô tả dài quá giới hạn của Jira, xem đủ trong PRD)"
-            desc = desc[:JIRA_DESC_MAX - len(cut_)] + cut_
-        out.append({"num": n, "unit": "U%d" % n, "sid": unit_code(feat, n), "nums": [x["num"] for x in mem],
-                    "members": [x["sid"] for x in mem], "title": u["name"] or "; ".join(x["title"] for x in mem),
-                    "epic": meta["epic_by_unit"].get(n) or meta["epic"], "prio": prio, "jprio": jprio,
-                    "deps": sorted(d for d in deps if d and d != n), "reasons": reasons, "issues": issues, "desc": desc,
-                    "md": "\n".join("# %s %s\n\n%s" % (x["sid"], x["title"], x["md"]) for x in mem)})
-    # phụ thuộc giữa các story: Unit ở cột Phụ thuộc hoặc chứa US nêu ở Tiền điều kiện chưa đạt vì lý do riêng
-    own = {st["num"]: [r for r in st["reasons"] if not r.startswith(COMMON_REASONS)] for st in out}
-    for st in out:
-        bad = [k for k in st["deps"] if own.get(k)]
-        if bad:
-            st["reasons"].append("%s%s chưa đạt" % (DEP_REASON, ", ".join(unit_code(feat, k) for k in bad)))
-    return out, None
-
-
-def unit_moves(meta):
-    """{mã story cũ: mã story nhận}: Unit ghi "gộp vào U<m>" ở PRD mục 5, và US từng là story riêng nay nằm trong một Unit."""
-    feat, out = meta["feat"], {}
-    for n, u in meta["units"].items():
-        if u["into"] and not u["us"]:
-            out[unit_code(feat, n)] = unit_code(feat, u["into"])
-    return out
-
-
-def handoff_stories(intent):
-    """(meta, story trên Jira) hoặc (None, thông báo lỗi)."""
-    meta, stories = us_handoff(intent)
-    if meta is None:
-        return None, stories
-    out, err = jira_stories(meta, stories)
-    return (None, err) if err else (meta, out)
-
-
-def pick_story(stories, arg):
-    """Story chứa US hoặc ứng với Unit nêu ở arg: US3, US-APP-F012-03, U2, APP-F012-U2."""
-    m = re.search(r"(?:^|-)U(\d+)$", (arg or "").strip())
-    if m:
-        return [s for s in stories if s["num"] == int(m.group(1))]
-    n = us_number(arg)
-    return [s for s in stories if n in s["nums"]]
-
-
-def us_cell(st):
-    return ", ".join("US%d" % k for k in st["nums"])
+    """(Epic, mọi Epic) từ dòng Jira Epic của intent.md."""
+    keys = list(dict.fromkeys(JIRA_KEY.findall(intent_row(imd, "Jira Epic"))))
+    return (keys[0] if keys else ""), keys
 
 
 def jira_rows(meta, stories):
     key, name, ptype = jira_config()
     rows = []
-    for st in stories:
-        com = ["Nguồn: PRD v%s%s, tag %s." % (meta["ver"], (" duyệt ngày " + meta["approved_at"]) if meta["approved_at"] else "", meta["tag"]),
-               "Điều kiện sẵn sàng: " + ("đạt." if not st["reasons"] else "chưa đạt, " + "; ".join(st["reasons"]) + ".")]
-        if st["issues"]:
-            com.append("Câu hỏi còn mở trong PRD:")
-            com += ["- %s" % clean(to_full(it["text"], meta["feat"])) for it in st["issues"]]
-        com.append("Gồm %s." % ", ".join(st["members"]))
-        com.append("Story point và thứ tự thực hiện: Dev điền.")
-        rows.append([key, name, ptype, jira_push_config()[0], st["title"], st["jprio"], st["desc"], st["epic"], meta["feat"], st["sid"],
-                     st["members"][0], "\n".join(com)])
-    extra = max([len(st["members"]) for st in stories] + [1]) - 1
-    if extra:
-        for r, st in zip(rows, stories):
-            r += (st["members"][1:] + [""] * extra)[:extra]
-    return JIRA_COLS + ["Labels"] * extra, rows
+    for s in stories:
+        com = ["Nguồn: danh sách story v%s%s, tag %s." % (meta["ver"], (" duyệt ngày " + meta["approved_at"]) if meta["approved_at"] else "", meta["tag"]),
+               "Điều kiện sẵn sàng: " + ("đạt." if not s["reasons"] else "chưa đạt, " + "; ".join(s["reasons"]) + "."),
+               "Brief làm đầu vào cho intent AWS AI-DLC: stories/%s.md." % s["sid"]]
+        if s["deps"]:
+            com.append("Bắt đầu sau khi %s đã merge." % ", ".join(story_code(meta["feat"], k) for k in s["deps"]))
+        rows.append([key, name, ptype, jira_push_config()[0], s["title"], s["jprio"], s["desc"], meta["epic"], meta["feat"], s["sid"],
+                     "\n".join(com)])
+    return rows
 
 
 def jira_csv_text(rows, header=JIRA_COLS):
@@ -4492,55 +3590,54 @@ def jira_csv_text(rows, header=JIRA_COLS):
 
 
 def jira_csv_path(meta):
-    return meta["intent"] / "stories" / ("story-list-prd-v%s.csv" % meta["ver"])
+    return meta["intent"] / "stories" / ("story-list-v%s.csv" % meta["ver"])
 
 
 def csv_version(p):
-    """Khoá sắp xếp file Story List theo phiên bản PRD: v1.10 đứng sau v1.9."""
-    m = re.search(r"prd-v(\d+(?:\.\d+)*)", p.name)
+    """Khoá sắp xếp file Story List theo phiên bản: v1.10 đứng sau v1.9."""
+    m = re.search(r"story-list-v(\d+(?:\.\d+)*)", p.name)
     return tuple(int(x) for x in m.group(1).split(".")) if m else ()
 
 
 def stories_cmd(intent, write_out=False, only=None):
-    meta, stories = handoff_stories(intent)
+    meta, stories = story_handoff(intent)
     if meta is None:
         print(stories)
         return 2
     if only:
         stories = pick_story(stories, only)
         if not stories:
-            print("prd.md không có US hoặc Unit %s." % only)
+            print("stories.md không có story %s." % only)
             return 2
     key, name, _ = jira_config()
-    print("# Story List: %s · PRD v%s (%s) · mã tính năng %s\n" % (meta["intent"].name, meta["ver"], meta["status"] or "chưa ghi status", meta["feat"]))
-    if meta["ifeat"] and meta["pfeat"] and meta["ifeat"] != meta["pfeat"]:
-        print("Lưu ý: intent.md ghi feature %s, prd.md ghi %s. Dùng %s; sửa frontmatter prd.md cho khớp.\n" % (meta["ifeat"], meta["pfeat"], meta["ifeat"]))
+    print("# Story List: %s · danh sách story v%s (%s) · mã tính năng %s\n" % (meta["intent"].name, meta["ver"], meta["status"] or "chưa ghi status", meta["feat"]))
     notes = []
+    if meta["ifeat"] and meta["sfeat"] and meta["ifeat"] != meta["sfeat"]:
+        notes.append("intent.md ghi feature %s, stories.md ghi %s. Dùng %s; sửa frontmatter stories.md cho khớp." % (meta["ifeat"], meta["sfeat"], meta["ifeat"]))
     if not key or not name:
         notes.append("domain.md chưa có jira_project_key hoặc jira_project_name ở frontmatter, cột Project key và Project name sẽ trống.")
     if not meta["epic"]:
         notes.append("intent.md chưa có mã Epic ở dòng Jira Epic, cột Epic Link sẽ trống.")
     elif len(meta["epics"]) > 1:
-        notes.append("intent.md có nhiều Epic (%s). Dòng nào không ghi 'U<n>: <Epic>' thì dùng %s; sửa ở intent.md hoặc trong CSV." % (", ".join(meta["epics"]), meta["epic"]))
+        notes.append("intent.md có nhiều Epic (%s), dùng %s." % (", ".join(meta["epics"]), meta["epic"]))
     for x in notes:
         print("Lưu ý: " + x)
     if notes:
         print()
     jmap = load_jira_map(meta["intent"])
-    print(md_table(["Story", "Tên", "Ưu tiên", "Gồm US", "Epic", "Bàn giao cho Dev", "Lý do", "Jira"],
-                   [(s["sid"], s["title"], s["prio"] or "-", us_cell(s), s["epic"] or "-", "đạt" if not s["reasons"] else "chưa đạt",
-                     "; ".join(s["reasons"]) or "-", (jmap.get(s["sid"]) or {}).get("key") or "-") for s in stories]))
-    noprio = [s["sid"] for s in stories if not s["prio"]]
-    if noprio:
-        print("\nLưu ý: %d story chưa có mức ưu tiên ở bảng Units hoặc dòng Ưu tiên của US, cột Priority để trống: %s." % (len(noprio), ", ".join(noprio)))
-    header, rows = jira_rows(meta, stories)
+    print(md_table(["Story", "Tên", "Ưu tiên", "Phụ thuộc", "Epic", "Sẵn sàng", "Lý do", "Jira"],
+                   [(s["sid"], s["title"], s["prio"] or "-", ", ".join(story_code(meta["feat"], k) for k in s["deps"]) or "-",
+                     meta["epic"] or "-", "đạt" if not s["reasons"] else "chưa đạt", "; ".join(s["reasons"]) or "-",
+                     (jmap.get(s["sid"]) or {}).get("key") or "-") for s in stories]))
+    rows = jira_rows(meta, stories)
     path = jira_csv_path(meta)
-    prev = sorted((p for p in (meta["intent"] / "stories").glob("story-list-prd-v*.csv") if p != path), key=csv_version) if (meta["intent"] / "stories").is_dir() else []
+    sd = meta["intent"] / "stories"
+    prev = sorted((p for p in sd.glob("story-list-v*.csv") if p != path), key=csv_version) if sd.is_dir() else []
     if prev:
         import csv
         old = {}
-        with open(prev[-1], encoding="utf-8", newline="") as f:
-            data = list(csv.reader(f))
+        with open(prev[-1], encoding="utf-8", newline="") as fh:
+            data = list(csv.reader(fh))
         hdr = data[0] if data else []
         if "Labels" in hdr and "Description" in hdr:
             li, di = hdr.index("Labels") + 1, hdr.index("Description")
@@ -4550,44 +3647,40 @@ def stories_cmd(intent, write_out=False, only=None):
         si, di = JIRA_COLS.index("Labels") + 1, JIRA_COLS.index("Description")
         changed = [r[si] for r in rows if r[si] in old and old[r[si]] != r[di]]
         added = [r[si] for r in rows if r[si] not in old]
-        print("\nSo với %s: đổi %s; mới %s. Story đã import thì sửa trên Jira theo danh sách này." % (
+        print("\nSo với %s: đổi %s; mới %s. Story đã import thì sửa trên Jira theo danh sách này; story đã mở intent AWS thì báo phía phát triển." % (
             prev[-1].name, ", ".join(changed) or "không có", ", ".join(added) or "không có"))
-        into = dict(unit_moves(meta), **{m: st["sid"] for st in stories for m in st["members"]})
         gone = sorted(k for k in old if k and k not in {r[si] for r in rows})
-        moved = [k for k in gone if k in into]
-        removed = [k for k in gone if k not in into]
-        if moved:
-            print("Story có ở bản trước, nay nằm trong story của Unit: %s. Đóng hoặc huỷ story cũ trên Jira, không xoá."
-                  % ", ".join("%s vào %s" % (k, into[k]) for k in moved))
-        if removed:
-            print("Story có ở bản trước, không còn trong PRD: %s. Đóng hoặc huỷ trên Jira, không xoá." % ", ".join(removed))
+        if gone and not only:
+            print("Story có ở bản trước, không còn trong danh sách: %s. Đóng hoặc huỷ trên Jira, không xoá." % ", ".join(gone))
     if not write_out:
-        print("\nChạy thử, chưa ghi gì. Thêm --write để ghi %s." % rel(path, meta["intent"]))
+        print("\nChạy thử, chưa ghi gì. Thêm --write để ghi file brief và %s." % rel(path, meta["intent"]))
         return 0
     if not meta["approved"]:
-        print("\nChỉ ghi Story List từ PRD đã duyệt. PRD đang %s." % (meta["status"] or "chưa ghi status"))
+        print("\nChỉ ghi file brief và Story List từ stories.md đã duyệt. stories.md đang %s." % (meta["status"] or "chưa ghi status"))
         return 2
-    if not meta["aligned"]:
-        print("\nChỉ ghi Story List sau khi 2.43 Design Alignment được duyệt: các team đã thiết kế từ PRD và đã thống nhất trên Decision Brief.")
-        return 2
-    write(path, jira_csv_text(rows, header))
-    print("\nĐã ghi %s, %d story. Import lên Jira bằng chức năng import CSV." % (rel(path, meta["intent"]), len(rows)))
+    for s in stories:
+        write(brief_path(meta, s), brief_file(meta, s))
+    if not only:
+        write(path, jira_csv_text(rows))
+    print("\nĐã ghi %d file brief%s. Brief là đầu vào của intent AWS AI-DLC; import CSV lên Jira bằng chức năng import."
+          % (len(stories), "" if only else " và %s, %d story" % (rel(path, meta["intent"]), len(rows))))
+    print('Sau khi commit: git tag -a %s -m "stories v%s đã duyệt" && git push origin %s' % (meta["tag"], meta["ver"], meta["tag"]))
     return 0
 
 
 def dor(intent, story=None):
-    meta, stories = handoff_stories(intent)
+    meta, stories = story_handoff(intent)
     if meta is None:
         print(stories)
         return 2
     if story:
         stories = pick_story(stories, story)
         if not stories:
-            print("prd.md không có US hoặc Unit %s." % story)
+            print("stories.md không có story %s." % story)
             return 2
     npass = sum(1 for s in stories if not s["reasons"])
-    print("# Điều kiện sẵn sàng: %s · PRD v%s\n" % (meta["intent"].name, meta["ver"]))
-    print(md_table(["Story", "Gồm US", "Đạt?", "Lý do"], [(s["sid"], us_cell(s), "Đạt" if not s["reasons"] else "Chưa đạt", "; ".join(s["reasons"]) or "-") for s in stories]))
+    print("# Điều kiện sẵn sàng: %s · danh sách story v%s\n" % (meta["intent"].name, meta["ver"]))
+    print(md_table(["Story", "Tên", "Đạt?", "Lý do"], [(s["sid"], s["title"], "Đạt" if not s["reasons"] else "Chưa đạt", "; ".join(s["reasons"]) or "-") for s in stories]))
     print("\nKết luận: %d/%d story đạt điều kiện sẵn sàng." % (npass, len(stories)))
     return 0 if npass == len(stories) else 1
 
@@ -4595,11 +3688,10 @@ def dor(intent, story=None):
 # ================================================================ đẩy story lên Jira qua MCP
 # Script lập kế hoạch và ghi kết quả; AI gọi công cụ Jira của MCP. Engine không phụ thuộc MCP: không có MCP thì dùng CSV.
 LABEL_NOT_READY = "not-ready"
-LABEL_REMOVED = "removed-from-prd"
-LABEL_MERGED = "merged-into-story"
-OWN_LABELS = (LABEL_NOT_READY, LABEL_REMOVED, LABEL_MERGED)
+LABEL_REMOVED = "removed-from-stories"
+OWN_LABELS = (LABEL_NOT_READY, LABEL_REMOVED)
 REMOTE_SAME = 0.95  # tỉ lệ giống nhau tối thiểu giữa mô tả trên Jira và bản đẩy lần trước, sau khi bỏ định dạng
-FULL_ID = re.compile(r"\b(?:US|AC|BR|SCR|NFR|TR)-[A-Z][A-Z0-9]*-F\d+-\d+(?:\.\d+[a-z]?)?\b")
+FULL_ID = re.compile(r"\b(?:[A-Z][A-Z0-9]*-F\d+-ST\d+|BR-[A-Z][A-Z0-9]*-F\d+-\d+)\b")
 SYNC_RESULTS = ("ok", "found", "failed", "skipped")
 
 
@@ -4645,46 +3737,30 @@ def remote_edited(pushed, remote):
 
 def jira_plan(intent, remote=None, overwrite=()):
     """(meta, kế hoạch) hoặc (None, thông báo). Mỗi mục: create, update, unchanged, remove, conflict."""
-    meta, stories = handoff_stories(intent)
+    meta, stories = story_handoff(intent)
     if meta is None:
         return None, stories
     if not meta["approved"]:
-        return None, "Chỉ đẩy story từ PRD đã duyệt. PRD đang %s." % (meta["status"] or "chưa ghi status")
-    if not meta["aligned"]:
-        return None, "Chỉ đẩy story sau khi 2.43 Design Alignment được duyệt."
+        return None, "Chỉ đẩy story từ stories.md đã duyệt. stories.md đang %s." % (meta["status"] or "chưa ghi status")
     key, _, _ = jira_config()
     itype, emode = jira_push_config()
     jmap = load_jira_map(meta["intent"])
-    src = "PRD v%s, tag %s" % (meta["ver"], meta["tag"])
+    src = "danh sách story v%s, tag %s" % (meta["ver"], meta["tag"])
     known = sorted({v["key"] for v in jmap.values() if v.get("key")})
-    moves, adopted = unit_moves(meta), set()
     items = []
-    for st in stories:
-        sid = st["sid"]
-        labels = [meta["feat"], sid] + st["members"]
-        if st["reasons"]:
-            labels.append(LABEL_NOT_READY)
-        p = {"sid": sid, "members": st["members"], "summary": st["title"], "description": st["md"], "priority": st["jprio"], "epic": st["epic"],
-             "labels": labels, "blocked_by": [unit_code(meta["feat"], k) for k in st["deps"]], "reasons": st["reasons"]}
+    for s in stories:
+        sid = s["sid"]
+        labels = [meta["feat"], sid] + ([LABEL_NOT_READY] if s["reasons"] else [])
+        p = {"sid": sid, "summary": s["title"], "description": s["md"], "priority": s["jprio"], "epic": meta["epic"],
+             "labels": labels, "blocked_by": [story_code(meta["feat"], k) for k in s["deps"]], "reasons": s["reasons"]}
         p["hash"] = story_hash(p)
         old = jmap.get(sid)
         if not old or not old.get("key"):
-            # story từng đẩy theo từng US: issue của US đầu tiên trở thành story của Unit, issue của các US còn lại gắn nhãn gộp
-            prev = [m for m in st["members"] if (jmap.get(m) or {}).get("key") and not jmap[m].get("removed")]
-            if prev:
-                old, p["adopt"] = jmap[prev[0]], prev[0]
-                adopted.add(prev[0])
-            for m in st["members"]:
-                if m not in adopted:
-                    moves[m] = sid
-        if not old or not old.get("key"):
             p["action"] = "create"
             p["jql"] = 'project = %s AND labels = "%s"' % (key or "<project>", sid) + (" AND key not in (%s)" % ", ".join(known) if known else "")
-            com = ["Tạo từ %s, story của %s gồm %s." % (src, st["unit"], ", ".join(st["members"]))]
-            if st["reasons"]:
-                com.append("Chưa đạt điều kiện sẵn sàng: %s." % "; ".join(st["reasons"]))
-            if st["issues"]:
-                com.append("Câu hỏi còn mở trong PRD: %s." % "; ".join(clean(to_full(it["text"], meta["feat"])) for it in st["issues"]))
+            com = ["Tạo từ %s. Brief làm đầu vào cho intent AWS AI-DLC: stories/%s.md." % (src, sid)]
+            if s["reasons"]:
+                com.append("Chưa đạt điều kiện sẵn sàng: %s." % "; ".join(s["reasons"]))
             p["comment"] = " ".join(com)
         else:
             p["key"] = old["key"]
@@ -4692,25 +3768,23 @@ def jira_plan(intent, remote=None, overwrite=()):
             p["labels_add"] = [l for l in labels if l not in was]
             p["labels_remove"] = [l for l in was if l not in labels] + ([LABEL_REMOVED] if old.get("removed") else [])
             p["links_add"] = [d for d in p["blocked_by"] if d not in (old.get("blocked_by") or [])]
-            if old.get("hash") == p["hash"] and not old.get("removed") and not p["links_add"] and not p.get("adopt"):
+            if old.get("hash") == p["hash"] and not old.get("removed") and not p["links_add"]:
                 p["action"] = "unchanged"
             else:
                 p["action"] = "update"
                 ids_old, ids_new = set(FULL_ID.findall(old.get("description", ""))), set(FULL_ID.findall(p["description"]))
                 com = ["Cập nhật theo %s." % src]
-                if p.get("adopt"):
-                    com.append("Issue của %s nay là story của %s, gồm %s." % (p["adopt"], st["unit"], ", ".join(st["members"])))
                 if old.get("removed"):
-                    com.append("Story có lại trong PRD, bỏ nhãn %s." % LABEL_REMOVED)
-                add, gone = sorted(ids_new - ids_old - {sid, p.get("adopt")}), sorted(ids_old - ids_new)
+                    com.append("Story có lại trong danh sách, bỏ nhãn %s." % LABEL_REMOVED)
+                add, gone = sorted(ids_new - ids_old - {sid}), sorted(ids_old - ids_new)
                 if add:
                     com.append("Mã thêm: %s." % ", ".join(add))
                 if gone:
                     com.append("Mã bỏ: %s." % ", ".join(gone))
                 if not add and not gone and old.get("description") != p["description"]:
-                    com.append("Mô tả đổi, mã giữ nguyên.")
-                if LABEL_NOT_READY in p["labels_add"] or (st["reasons"] and old.get("reasons") != st["reasons"]):
-                    com.append("Chưa đạt điều kiện sẵn sàng: %s." % "; ".join(st["reasons"]))
+                    com.append("Brief đổi, mã giữ nguyên. Story đã mở intent AWS thì báo phía phát triển.")
+                if LABEL_NOT_READY in p["labels_add"] or (s["reasons"] and old.get("reasons") != s["reasons"]):
+                    com.append("Chưa đạt điều kiện sẵn sàng: %s." % "; ".join(s["reasons"]))
                 elif LABEL_NOT_READY in p["labels_remove"]:
                     com.append("Đã đạt điều kiện sẵn sàng.")
                 p["comment"] = " ".join(com)
@@ -4721,19 +3795,12 @@ def jira_plan(intent, remote=None, overwrite=()):
         items.append(p)
     now_ids = {p["sid"] for p in items}
     for sid, old in sorted(jmap.items()):
-        if sid in now_ids or sid in adopted or not old.get("key") or old.get("removed"):
+        if sid in now_ids or not old.get("key") or old.get("removed"):
             continue
-        if sid in moves:
-            into = moves[sid]
-            why = "Story được gộp vào %s%s theo %s. Issue giữ nguyên, gắn nhãn %s; đóng hoặc huỷ theo quy trình của team." % (
-                into, (" (%s)" % jmap[into]["key"]) if (jmap.get(into) or {}).get("key") else "", src, LABEL_MERGED)
-            label = LABEL_MERGED
-        else:
-            why = "Story không còn trong %s. Issue giữ nguyên, gắn nhãn %s; đóng hoặc huỷ theo quy trình của team." % (src, LABEL_REMOVED)
-            label = LABEL_REMOVED
         items.append({"sid": sid, "key": old["key"], "action": "remove", "summary": old.get("summary", ""),
-                      "labels_add": [label], "labels_remove": [], "hash": old.get("hash", ""), "comment": why})
-    plan = {"intent": meta["intent"].name, "prd": meta["ver"], "tag": meta["tag"], "project": key, "issue_type": itype,
+                      "labels_add": [LABEL_REMOVED], "labels_remove": [], "hash": old.get("hash", ""),
+                      "comment": "Story không còn trong %s. Issue giữ nguyên, gắn nhãn %s; đóng hoặc huỷ theo quy trình của team." % (src, LABEL_REMOVED)})
+    plan = {"intent": meta["intent"].name, "version": meta["ver"], "tag": meta["tag"], "project": key, "issue_type": itype,
             "epic_mode": emode, "items": items}
     plan["digest"] = hashlib.sha256(json.dumps([(p["sid"], p["action"] if p["action"] != "conflict" else "update", p["hash"])
                                                 for p in items], sort_keys=True).encode("utf-8")).hexdigest()[:16]
@@ -4759,7 +3826,7 @@ def jira_sync(intent, remote_path=None, overwrite=None, record_path=None, words=
         print("domain.md chưa có jira_project_key ở frontmatter, chưa đẩy được. Xem DOMAIN-SETUP.md mục 5.")
         return 2
     items = plan["items"]
-    print("# Đẩy story lên Jira: %s · PRD v%s · dự án %s · %s\n" % (plan["intent"], plan["prd"], plan["project"],
+    print("# Đẩy story lên Jira: %s · danh sách story v%s · dự án %s · %s\n" % (plan["intent"], plan["version"], plan["project"],
           "Epic gắn qua trường parent" if plan["epic_mode"] == "parent" else "Epic gắn qua trường Epic Link"))
     act = {"create": "tạo", "update": "cập nhật", "unchanged": "giữ nguyên", "remove": "gắn nhãn " + LABEL_REMOVED,
            "conflict": "đã sửa trên Jira, chờ PO"}
@@ -4768,8 +3835,7 @@ def jira_sync(intent, remote_path=None, overwrite=None, record_path=None, words=
         lab = " ".join(["+" + l for l in p.get("labels_add", [])] + ["-" + l for l in p.get("labels_remove", [])]) \
             if p.get("key") else " ".join(p.get("labels", []))
         note = p.get("edited") or "; ".join(p.get("reasons") or []) or "-"
-        what = "gắn nhãn " + LABEL_MERGED if LABEL_MERGED in p.get("labels_add", []) else act[p["action"]]
-        rows.append((p["sid"], p.get("key") or "-", what, lab or "-", note))
+        rows.append((p["sid"], p.get("key") or "-", act[p["action"]], lab or "-", note))
     print(md_table(["Story", "Jira", "Việc", "Nhãn", "Ghi chú"], rows))
     count = {a: sum(1 for p in items if p["action"] == a) for a in act}
     print("\nTạo %d, cập nhật %d, giữ nguyên %d, gắn nhãn bỏ %d, chờ PO %d. Mã kế hoạch %s."
@@ -4810,7 +3876,7 @@ def jira_record(intent, record_path, words, who=None):
         print(plan)
         return 2
     if saved.get("digest") != plan["digest"]:
-        print("PRD hoặc jira-map.json đã đổi sau lần xem trước (mã %s, nay %s). Chạy lại jira-sync, trình PO bản mới."
+        print("stories.md hoặc jira-map.json đã đổi sau lần xem trước (mã %s, nay %s). Chạy lại jira-sync, trình PO bản mới."
               % (saved.get("digest"), plan["digest"]))
         return 2
     by_sid = {p["sid"]: p for p in plan["items"]}
@@ -4844,18 +3910,16 @@ def jira_record(intent, record_path, words, who=None):
             jmap[sid] = dict(jmap.get(sid, {}), removed=True, pushed_at=stamp)
             done["remove"].append(sid)
             continue
-        jmap[sid] = {"key": r["key"], "prd": plan["prd"], "summary": p["summary"], "description": p["description"],
+        jmap[sid] = {"key": r["key"], "version": plan["version"], "summary": p["summary"], "description": p["description"],
                      "labels": p["labels"], "blocked_by": [d for d in p["blocked_by"] if keys.get(d)], "reasons": p["reasons"],
                      "hash": p["hash"] if st == "ok" else "", "removed": False, "pushed_at": stamp}
-        if p.get("adopt"):
-            jmap.pop(p["adopt"], None)
         done["found" if st == "found" else ("create" if p["action"] == "create" else "update")].append(sid)
     data["project"] = plan["project"]
     write(path, json.dumps(data, ensure_ascii=False, indent=1, sort_keys=True) + "\n")
     parts = [("tạo %d" % len(done["create"])) if done["create"] else "", ("cập nhật %d" % len(done["update"])) if done["update"] else "",
              ("nhận issue có sẵn %d" % len(done["found"])) if done["found"] else "",
              ("gắn nhãn %s %d" % (LABEL_REMOVED, len(done["remove"]))) if done["remove"] else ""]
-    what = "Đẩy story PRD v%s lên Jira %s: %s" % (plan["prd"], plan["project"], ", ".join(x for x in parts if x) or "không đổi gì")
+    what = "Đẩy story của danh sách story v%s lên Jira %s: %s" % (plan["version"], plan["project"], ", ".join(x for x in parts if x) or "không đổi gì")
     who = (who or git_user() or "PO").strip()
     so = load_state(intent)
     dtext = read(intent / "decisions.md") or "# Decisions: %s\n" % intent.name
@@ -4872,7 +3936,7 @@ def jira_record(intent, record_path, words, who=None):
         print("Issue có sẵn trên Jira (%s) đã nhận vào map; lần chạy sau sẽ đối chiếu và cập nhật." % ", ".join(done["found"]))
     if failed:
         print("Chưa đẩy được: %s. Chạy lại jira-sync để thử lần nữa." % ", ".join(failed))
-    print("Commit %s cùng decisions.md; chạy index --write để INDEX.md có số story trên Jira." % rel(path, intent))
+    print("Commit %s cùng decisions.md; chạy index --write để INDEX.md có mã issue." % rel(path, intent))
     return 0
 
 
@@ -5021,10 +4085,10 @@ def doctor():
     dups = duplicate_features([INTENTS])
     add("Mã tính năng trùng", "Lỗi" if dups else "Đạt",
         "; ".join("%s ở %s" % (fid, ", ".join(i.name for i in its)) for fid, its in dups) or "không có",
-        "PO đến sau đổi số bằng feature-id --next, sửa feature trong intent.md và prd.md" if dups else "-")
+        "PO đến sau đổi số bằng feature-id --next, sửa feature trong intent.md và stories.md" if dups else "-")
     nofeat = [p.name for p in sorted(INTENTS.iterdir()) if p.is_dir() and (p / "intent.md").exists()
-              and stage_file(p, "prd-generation").exists() and not intent_feature(p)] if INTENTS.is_dir() else []
-    add("Intent có PRD chưa có mã tính năng", "Cảnh báo" if nofeat else "Đạt", ", ".join(nofeat) or "không có",
+              and stage_file(p, "story-breakdown").exists() and not intent_feature(p)] if INTENTS.is_dir() else []
+    add("Intent có danh sách story chưa có mã tính năng", "Cảnh báo" if nofeat else "Đạt", ", ".join(nofeat) or "không có",
         "python3 engine/scripts/po-tools.py feature-id --assign intents/<intent>" if nofeat else "-")
     if not no_domain and not domain_code():
         add("Khoá code trong domain.md", "Cảnh báo", "chưa có, feature-id không cấp được mã", "Thêm code: <mã sản phẩm> vào frontmatter domain/domain.md")
@@ -5032,6 +4096,10 @@ def doctor():
     if not no_domain:
         add("Dự án Jira trong domain.md", "Đạt" if jk and jn else "Cảnh báo", "%s, %s, %s" % (jk, jn, jt) if jk and jn else "thiếu jira_project_key hoặc jira_project_name, Story List sẽ để trống cột Project",
             "-" if jk and jn else "Thêm jira_project_key, jira_project_name vào frontmatter domain/domain.md, xem DOMAIN-SETUP.md mục 5")
+        sw = clean(frontmatter(read(DOMAIN_MD) or "").get("sprint_weeks", "")).strip("\"'")
+        oks = bool(re.fullmatch(r"\d+", sw)) and int(sw) > 0
+        add("Độ dài sprint trong domain.md", "Đạt" if oks else "Cảnh báo", ("%s tuần" % sw) if oks else "chưa có khoá sprint_weeks, story không có chuẩn cỡ để so",
+            "-" if oks else "Thêm sprint_weeks: <số tuần> vào frontmatter domain/domain.md, xem DOMAIN-SETUP.md mục 5")
         itype, emode = jira_push_config()
         okm = emode in ("parent", "epic-link")
         add("Cách đẩy story lên Jira", "Đạt" if okm else "Lỗi", "loại issue %s, Epic gắn qua %s" % (itype, emode),
@@ -5113,8 +4181,8 @@ def doctor():
 
 # ================================================================ selftest
 COMMANDS = ("status", "next", "check", "trace", "approve", "review-start", "archive", "replay", "feature-id",
-            "stories", "dor", "index", "migrate", "doctor", "manifest", "engine-check", "selftest",
-            "skip", "profile", "switch", "cr", "reopen", "sign-start", "jira-sync")
+            "stories", "dor", "index", "doctor", "manifest", "engine-check", "selftest",
+            "skip", "profile", "switch", "cr", "reopen", "jira-sync")
 # Lệnh không có ca fixture, kèm lý do. Mọi lệnh khác phải có ít nhất một ca trong engine/tests/fixtures.
 UNTESTED = {"selftest": "chính là bộ chạy các ca",
             "manifest": "đọc file engine của repo; CI chạy engine-check --strict trên repo thật ở mỗi lần push",
@@ -5168,6 +4236,18 @@ def parse_expected(path, errs=None):
     return cases
 
 
+def story_section_text(text, n):
+    """Nội dung mục '## <n>.' của một file Markdown, dùng cho kiểm 'giữ nguyên mục' của selftest."""
+    lines = (text or "").splitlines()
+    hs = [(i, l, t) for i, l, t in headings(lines, body_start(lines)) if l <= 2]
+    for k, (i, l, t) in enumerate(hs):
+        m = re.match(r"(\d+)\.", clean(t))
+        if l == 2 and m and m.group(1) == n:
+            end = hs[k + 1][0] if k + 1 < len(hs) else len(lines)
+            return "\n".join(lines[i:end])
+    return None
+
+
 def file_errors(orig_dir, work_dir, checks, root=None):
     errs = []
     for path, kind, val in checks:
@@ -5194,11 +4274,16 @@ def doc_files():
     return out
 
 
+HISTORY_DOCS = ("CHANGELOG.md", "engine/standards/adr/")
+
+
 def doc_sync_problems():
     """Tài liệu khớp script và engine: lệnh po-tools.py nhắc tới có thật, đường dẫn engine/ có thật,
-    bảng stage ở README mục 3.2 đủ mã và tên của engine/stages."""
+    bảng stage ở README mục 3.2 đủ mã và tên của engine/stages. CHANGELOG và ADR ghi lịch sử, giữ nguyên tên cũ."""
     out = []
     for r, p in doc_files():
+        if r.startswith(HISTORY_DOCS):
+            continue
         text = read(p) or ""
         for k, ln in enumerate(text.splitlines(), 1):
             for m in re.finditer(r"po-tools\.py\s+([a-z][a-z-]*)(?!\w)", ln):
@@ -5365,357 +4450,6 @@ def selftest():
     return 1 if fails else 0
 
 
-# ================================================================ migrate
-MIG_PATHS = [
-    (".claude/knowledge/domain/", "domain/"), (".claude/knowledge/domain", "domain"),
-    (".claude/knowledge/product/", "engine/knowledge/"), (".claude/knowledge/product", "engine/knowledge"),
-    (".claude/intents/", "intents/"), (".claude/intents", "intents"),
-    (".claude/memory/team.md", "memory/team.md"), (".claude/memory/", "memory/"),
-    (".claude/protocol/", "engine/protocol/"), (".claude/templates/", "engine/templates/"),
-    (".claude/verification/", "engine/verification/"), (".claude/scripts/", "engine/scripts/"),
-    (".claude/agents/product-lead.md", "engine/agents/ai-reviewer.md"), (".claude/agents/", "engine/agents/"),
-]
-MIG_HISTORY = ("archive/", "reviews/", "verification/")
-MIG_HISTORY_FILES = ("decisions.md", "memory.md", "state.md")
-MIG_PROTECT = [("aidlc-product-lead-agent", "\x00A\x00"), ("**Tech lead**", "\x00T\x00"), ("| Lead |", "\x00L\x00"),
-               ("`❓BA` đổi thành", "\x00B\x00"), ("❓BA đổi thành", "\x00C\x00"), ("Proto-Unit thành Unit", "\x00P\x00"),
-               ("`PU1` thành", "\x00U\x00"), ("product-lead thành", "\x00R\x00")]
-
-
-def mig_project_map():
-    """Tên dự án ở luồng v1 sang thư mục intent, ví dụ Billing sang 261005-billing."""
-    out = {}
-    if INTENTS.is_dir():
-        for d in INTENTS.iterdir():
-            m = re.match(r"\d{6}-(.+)$", d.name)
-            if d.is_dir() and m:
-                out[m.group(1).lower()] = d.name
-    return out
-
-
-def mig_text(text):
-    """Chuẩn hoá một file sống của intent: đường dẫn engine 2.1, Unit, PIC, AI Reviewer, ❓PO."""
-    pmap = mig_project_map()
-    out = []
-    for ln in text.splitlines():
-        if ln.startswith("migrated-from:") and ".claude/projects/" in ln and "pre-aidlc:" not in ln:
-            ln = ln.replace(".claude/projects/", "pre-aidlc:.claude/projects/", 1)
-        else:
-            def proj(m):
-                name, rest = m.group(1), m.group(2) or ""
-                slug = pmap.get(name.lower())
-                if slug and not rest:
-                    return "intents/%s/" % slug
-                return "pre-aidlc:.claude/projects/%s/%s" % (name, rest)
-            ln = re.sub(r"(?<!pre-aidlc:)\.claude/projects/([A-Za-z0-9_-]+)/([^\s`|)]*)", proj, ln)
-        out.append(ln)
-    t = "\n".join(out) + ("\n" if text.endswith("\n") else "")
-    for a, b in MIG_PATHS:
-        t = t.replace(a, b)
-    t = re.sub(r"\.claude/commands/([a-z-]+)\.md", lambda m: "engine/%s/%s.md" % (
-        "stages" if m.group(1) in stages().by_slug else "commands", m.group(1)), t)
-    for a, b in MIG_PROTECT:
-        t = t.replace(a, b)
-    t = t.replace("giữ tên Unit, tương đương Proto-Unit", "giữ tên Unit, đúng thuật ngữ hiện hành")
-    t = t.replace("Proto-Units", "Units").replace("Proto-Unit", "Unit")
-    t = re.sub(r"(?<![\w-])PU(\d+)\b", r"U\1", t)
-    t = t.replace("❓BA", "❓PO").replace("product-lead", "ai-reviewer").replace("Product Lead", "AI Reviewer")
-    for a, b in (("Lead Design, Dev, QA", "Design PIC, Tech PIC, QA PIC"), ("lead Design, Dev, QA", "Design PIC, Tech PIC, QA PIC"),
-                 ("lead Design, Tech, QA", "Design PIC, Tech PIC, QA PIC"), ("lead các team", "các PIC"), ("ba lead", "ba PIC"),
-                 ("Tech lead", "Tech PIC"), ("Design lead", "Design PIC"), ("QA lead", "QA PIC")):
-        t = t.replace(a, b)
-    t = re.sub(r"(?<![\w-])lead(?![\w-])", "PIC", t)
-    t = re.sub(r"(?<![\w-])Lead(?![\w-])", "PIC", t)
-    for a, b in MIG_PROTECT:
-        t = t.replace(b, a)
-    return t
-
-
-def mig_live_part(text, name):
-    """memory.md: dòng mô tả đầu file lấy theo template. state.md: chuẩn hoá dòng stage chưa duyệt và hai mục
-    Current, Versions; giữ nguyên Log và dòng stage đã duyệt hoặc bỏ qua vì đó là lịch sử."""
-    lines = text.splitlines()
-    if name == "memory.md":
-        tpl = (read(REPO / "engine" / "templates" / "memory.md") or "").splitlines()
-        head = next((x for x in tpl if x.startswith("Nhật ký quan sát")), None)
-        for i, ln in enumerate(lines[:5]):
-            if head and ln.startswith("Nhật ký quan sát") and ln != head:
-                lines[i] = head
-    else:
-        sec = ""
-        for i, ln in enumerate(lines):
-            if ln.startswith("## "):
-                sec = ln[3:].strip()
-                continue
-            live = sec in ("Current", "Versions") or (sec == "Stages" and re.match(r"^- \[[ ?R-]\]", ln))
-            if live:
-                lines[i] = mig_text(ln).rstrip("\n")
-    return "\n".join(lines) + ("\n" if text.endswith("\n") else "")
-
-
-def mig_alignment(intent, text):
-    """Luồng 2.43: bỏ dòng 2.41 hld-brief và dòng hld-brief ở Versions; profile M, L thêm 2.43 design-alignment ngay sau 2.42.
-    Intent đã có Epic trên Jira và PRD đã duyệt thì 2.43 ghi [S], vì đã bàn giao cho Dev trước khi có stage này.
-    2.41 đang dở thì Current chuyển sang 2.43. Trả (text mới, việc, [(file HLD Brief, đích trong archive)])."""
-    lines = (text or "").splitlines()
-    plan, moves = [], []
-    hld = [i for i, ln in enumerate(lines) if re.match(r"^- \[.\] 2\.41 hld-brief\b", ln)]
-    was_open = any(re.match(r"^- \[[-?R]\]", lines[i]) for i in hld)
-    for i in reversed(hld):
-        plan.append(("bỏ stage 2.41 hld-brief", "state.md", lines[i][:6]))
-        del lines[i]
-    vrows = [i for i, ln in enumerate(lines) if re.match(r"^\|\s*hld-brief\s*\|", ln)]
-    for i in reversed(vrows):
-        del lines[i]
-    prof = clean(frontmatter(text).get("profile", "")).upper()[:1]
-    if prof in ("M", "L") and not any(re.match(r"^- \[.\] 2\.43 design-alignment\b", ln) for ln in lines):
-        k = next((i for i, ln in enumerate(lines) if re.match(r"^- \[.\] 2\.42 prd-generation\b", ln)), None)
-        if k is not None:
-            handed = lines[k].startswith("- [x]") and bool(JIRA_KEY.search(intent_row(read(Path(intent) / "intent.md") or "", "Jira Epic")))
-            new = ("- [S] 2.43 design-alignment · intent đã có Epic trên Jira và đã bàn giao cho Dev trước khi có stage này" if handed
-                   else "- [ ] 2.43 design-alignment")
-            lines.insert(k + 1, new)
-            plan.append(("thêm stage 2.43 design-alignment", "state.md", "bỏ qua, đã bàn giao cho Dev" if handed else "chưa làm"))
-    if was_open:
-        set_current(lines, "Stage", "2.43 design-alignment: chờ Design PIC, Tech PIC, QA PIC viết file thiết kế từ PRD đã duyệt")
-        set_current(lines, "Next action", "Tạo ux-design.md, tech-design.md, test-design.md từ template theo engine/stages/design-alignment.md; "
-                                          "gửi ba PIC đường dẫn PRD đã duyệt kèm hạn")
-        plan.append(("đổi Current sang 2.43", "state.md", ""))
-    d = Path(intent) / "inception" / "hld-brief"
-    if hld and d.is_dir():
-        for f in sorted(d.glob("*.md")):
-            moves.append((f, Path(intent) / "archive" / "hld-brief" / ("%s-luong-cu-%s.md" % (f.stem, today().strftime("%Y%m%d")))))
-    out = "\n".join(lines) + ("\n" if (text or "").endswith("\n") else "")
-    return out, plan, moves
-
-
-def mig_questions_v1(text, intent_name, code):
-    """File câu hỏi luồng v1 (### `OQ-NN` — tiêu đề ... **Blocks:** Yes, bảng nhóm không chặn) sang dạng ## Q<n>.
-    Giữ nguyên nội dung từng câu; mã cũ OQ-NN đứng trong tiêu đề. Trả về None nếu không nhận ra định dạng."""
-    if re.search(r"^##\s+Q\d+\b", text, re.M) or not re.search(r"^###\s+`?OQ-\d+", text, re.M):
-        return None
-    lines = text.splitlines()
-    owners = {}
-    for t in parse_tables(lines):
-        h = t["header"]
-        oc = col(h, "Owner")
-        if oc is None:
-            continue
-        for cells, _ in t["rows"]:
-            m = re.search(r"OQ-\d+", cell(cells, 0))
-            if m:
-                owners[m.group(0)] = clean(cell(cells, oc)) or "PO"
-    out, k, i = [], 0, 0
-    total = 0
-    while i < len(lines):
-        ln = lines[i]
-        m = re.match(r"^###\s+`?(OQ-\d+)`?\s*[—-]\s*(.+)$", ln)
-        if m:
-            k += 1
-            oq, title = m.group(1), m.group(2).strip()
-            out.append("## Q%d. [%s] %s · %s" % (k, owners.get(oq, "PO"), oq, title))
-            j = i + 1
-            body = []
-            while j < len(lines) and not re.match(r"^#{2,3}\s", lines[j]):
-                body.append(lines[j])
-                j += 1
-            while body and (not body[-1].strip() or body[-1].strip() == "---"):
-                body.pop()
-            blocking = any(re.match(r"^\*\*Blocks:?\*\*:?\s*Yes", b.strip(), re.I) for b in body)
-            body = [b for b in body if not re.match(r"^\*\*Blocks:?\*\*", b.strip(), re.I)]
-            out.extend(body)
-            out += ["Chặn: %s" % ("có" if blocking else "không"), "[Answer]:", ""]
-            total += 1
-            i = j
-            continue
-        # bảng câu không chặn ở luồng v1: mỗi dòng OQ thành một câu
-        if ln.strip().startswith("|") and i + 1 < len(lines) and is_sep_row(split_cells(lines[i + 1].strip())):
-            h = split_cells(ln.strip())
-            qc, wc, pc, oc, bc = col(h, "Câu hỏi"), col(h, "Vì sao"), col(h, "Đề xuất"), col(h, "Owner"), col(h, "Blocks")
-            j = i + 2
-            rows = []
-            while j < len(lines) and lines[j].strip().startswith("|"):
-                rows.append(split_cells(lines[j].strip()))
-                j += 1
-            if qc is not None and rows and all(re.search(r"OQ-\d+", cell(r, 0)) for r in rows):
-                # bảng tổng có chi tiết từng câu ở dưới thì giữ làm bảng tóm tắt; bảng không có chi tiết thì tách thành câu
-                if any(re.search(r"^###\s+`?%s`?" % re.search(r"OQ-\d+", cell(r, 0)).group(0), text, re.M) for r in rows):
-                    out.extend(lines[i:j])
-                    i = j
-                    continue
-                for r in rows:
-                    k += 1
-                    oq = re.search(r"OQ-\d+", cell(r, 0)).group(0)
-                    owner = (clean(cell(r, oc)) or "PO") if oc is not None else "PO"
-                    out.append("## Q%d. [%s] %s · %s" % (k, owner, oq, clean(cell(r, qc))))
-                    if wc is not None and clean(cell(r, wc)):
-                        out.append("Vì sao hỏi: %s" % clean(cell(r, wc)))
-                    if pc is not None and clean(cell(r, pc)):
-                        out.append("Đề xuất: %s" % clean(cell(r, pc)))
-                    blk = bc is not None and clean(cell(r, bc)).lower().startswith(("yes", "có"))
-                    out += ["Chặn: %s" % ("có" if blk else "không"), "[Answer]:", ""]
-                    total += 1
-                i = j
-                continue
-            out.extend(lines[i:j])
-            i = j
-            continue
-        out.append(ln)
-        i += 1
-    if not total:
-        return None
-    head = "Intent: %s · Cách trả lời: chưa chọn · Đã trả lời: 0/%d · Chuyển từ định dạng luồng v1 ngày %s; mã cũ OQ-NN giữ trong tiêu đề từng câu" % (
-        intent_name, total, today().isoformat())
-    at = next((n for n, l in enumerate(out) if l.startswith("# ")), -1)
-    out.insert(at + 1, "")
-    out.insert(at + 2, head)
-    return "\n".join(out) + "\n"
-
-
-def migrate(intent, words, feature=None, write_out=False):
-    intent = resolve_intent(intent)
-    so = load_state(intent)
-    if so is None:
-        print("Không thấy state.md trong %s." % intent)
-        return 2
-    day0 = today().isoformat()
-    t_now = now().strftime("%Y-%m-%d %H:%M")
-    who = git_user() or "PO"
-    S = stages()
-    plan, writes = [], {}
-    # 1. file sống: đường dẫn, thuật ngữ
-    for f in sorted(intent.rglob("*.md")):
-        r = rel(f, intent)
-        if r.startswith(MIG_HISTORY) or r in MIG_HISTORY_FILES:
-            continue
-        old = read(f)
-        new = mig_text(old)
-        if new != old:
-            writes[f] = new
-            plan.append(("chuẩn hoá", r, sum(1 for a, b in zip(old.splitlines(), new.splitlines()) if a != b)))
-    # 1b. phần sống của file lịch sử: dòng mô tả memory.md; stage chưa duyệt, Current, Versions của state.md
-    for name in ("memory.md", "state.md"):
-        f = intent / name
-        old = read(f)
-        if old is None:
-            continue
-        new = mig_live_part(old, name)
-        if new != old:
-            writes[f] = new
-            plan.append(("chuẩn hoá phần sống", name, sum(1 for a, b in zip(old.splitlines(), new.splitlines()) if a != b)))
-    # 1c. luồng 2.43 thay 2.41 HLD Brief
-    sp = intent / "state.md"
-    old = writes.get(sp, read(sp))
-    new, aplan, moves = mig_alignment(intent, old)
-    if new != old:
-        writes[sp] = new
-    plan += aplan
-    for src, dst in moves:
-        plan.append(("chuyển HLD Brief của luồng cũ vào archive", rel(src, intent), rel(dst, intent)))
-    # 2. file câu hỏi luồng v1 của stage chưa duyệt
-    for e in so.stages:
-        st = S.by_slug.get(e["slug"])
-        if st is None or e["mark"] in "xS":
-            continue
-        qf = intent / st.dir / st.questions
-        cur = writes.get(qf, read(qf))
-        if cur is None:
-            continue
-        conv = mig_questions_v1(cur, intent.name, domain_code())
-        if conv is not None:
-            writes[qf] = conv
-            n = len(parse_questions(conv)[0])
-            plan.append(("đổi định dạng câu hỏi", rel(qf, intent), n))
-    # 3. mã tính năng
-    imd = intent / "intent.md"
-    itext = writes.get(imd, read(imd)) or ""
-    fid = clean(frontmatter(itext).get("feature", ""))
-    if not fid or fid.startswith("<"):
-        code = domain_code()
-        fid = feature or (next_feature(code, [INTENTS]) if code else "")
-        if fid:
-            if not valid_feature(fid):
-                print("Mã tính năng %s sai dạng <mã sản phẩm>-F<NNN>." % fid)
-                return 2
-            dup = [n for f, its in feature_map([INTENTS]).items() if f == fid for n in its if n != intent.name]
-            if dup:
-                print("Mã %s đã thuộc intent %s." % (fid, ", ".join(dup)))
-                return 2
-            writes[imd] = insert_feature(itext, fid)
-            plan.append(("cấp mã tính năng", "intent.md", fid))
-    prd = stage_file(intent, "prd-generation")
-    if fid and prd.exists():
-        ptext = writes.get(prd, read(prd))
-        if clean(frontmatter(ptext).get("feature", "")) != fid:
-            writes[prd] = insert_feature(ptext, fid)
-            plan.append(("ghi mã tính năng", rel(prd, intent), fid))
-    # 4. .gitkeep thừa
-    keeps = [g for g in intent.rglob(".gitkeep") if any(x.name != ".gitkeep" for x in g.parent.iterdir())]
-    for g in keeps:
-        plan.append(("xoá .gitkeep thừa", rel(g, intent), ""))
-    # 5. artifact đã duyệt khác bản chụp sau khi chuẩn hoá: chụp lại
-    snaps = []
-    for e in so.stages:
-        if e["mark"] != "x":
-            continue
-        st = S.by_slug.get(e["slug"])
-        if st is None:
-            continue
-        lp = legacy_pointer(intent, e["rest"])
-        af = lp if lp is not None else (intent / st.dir / st.main)
-        if not af.exists():
-            continue
-        arch, av = latest_archive(intent, e["slug"], af.stem)
-        if arch is None:
-            continue
-        cur = writes.get(af, read(af))
-        if norm_body(cur) != norm_body(read(arch)):
-            changed = sum(1 for a, b in zip(norm_body(read(arch)).splitlines(), norm_body(cur).splitlines()) if a != b)
-            snaps.append((e, af, arch, changed))
-            plan.append(("chụp lại bản duyệt", "%s %s" % (e["code"], rel(af, intent)), "khác %s ở %d dòng" % (rel(arch, intent), changed)))
-    print("# Migrate %s lên engine %s\n" % (intent.name, (read(REPO / "VERSION") or "?").strip()))
-    print(md_table(["Việc", "File", "Chi tiết"], [(a, b, c) for a, b, c in plan]) if plan else "Không có gì cần đổi.")
-    if not write_out:
-        print("\nChạy thử, chưa ghi gì. Xem từng file đổi bằng cách so với git sau khi chạy --write; chạy lại với --write để ghi.")
-        return 0
-    if not plan:
-        return 0
-    for f, t in writes.items():
-        write(f, t)
-    for src, dst in moves:
-        if src.exists() and not dst.exists():
-            dst.parent.mkdir(parents=True, exist_ok=True)
-            shutil.move(str(src), str(dst))
-    if moves and (intent / "inception" / "hld-brief").is_dir() and not any((intent / "inception" / "hld-brief").iterdir()):
-        (intent / "inception" / "hld-brief").rmdir()
-    for g in keeps:
-        g.unlink()
-    snap_names = []
-    for e, af, arch, _ in snaps:
-        fm = frontmatter(read(af))
-        tag = "v" + (clean(fm.get("version", "")) or "0")
-        dst = archive_dst(intent, e["slug"], af, tag)
-        if dst.exists():
-            dst = archive_dst(intent, e["slug"], af, tag + "-migrate")
-        dst.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(str(af), str(dst))
-        snap_names.append(rel(dst, intent))
-    dtext = read(intent / "decisions.md") or ""
-    dec = next_dec(dtext)
-    summary = "Chuẩn hoá dữ liệu lên engine %s: đường dẫn mới, Unit, PIC, AI Reviewer%s%s%s. Không đổi nội dung nghiệp vụ" % (
-        (read(REPO / "VERSION") or "").strip(), ", mã tính năng %s" % fid if fid else "",
-        "; luồng 2.43 thay 2.41 HLD Brief" if aplan else "",
-        "; chụp lại bản duyệt " + " · ".join(snap_names) if snap_names else "")
-    dtext, _ = add_decision(dtext, {"DEC": dec, "Ngày": t_now, "Stage": "migrate", "Quyết định": summary,
-                                     "Nguyên văn": '"%s"' % words, "Người quyết": who, "Read when": "migrate, phiên bản, mã tính năng"})
-    write(intent / "decisions.md", dtext)
-    lines = (read(intent / "state.md") or "").splitlines()
-    append_log(lines, "- %s migrate lên engine %s bởi %s, %s" % (t_now, (read(REPO / "VERSION") or "").strip(), who, dec))
-    write(intent / "state.md", "\n".join(lines) + "\n")
-    print("\nĐã ghi %d file, %s, nhật ký trong state.md. Chạy po-tools.py status để kiểm." % (len(writes) + len(snap_names), dec))
-    return 0
-
-
 # ================================================================ main
 def main(argv):
     try:
@@ -5764,8 +4498,6 @@ def main(argv):
         if cmd == "reopen" and len(args) >= 2:
             pos, kv = parse_opts(args, opts=("--words", "--reason", "--who"))
             return reopen_cmd(pos[0], pos[1], kv.get("--words"), kv.get("--reason"), kv.get("--who"))
-        if cmd == "sign-start" and args:
-            return sign_start(args[0])
         if cmd == "review-start" and len(args) >= 2:
             return review_start(args[0], args[1])
         if cmd == "replay" and args:
@@ -5774,9 +4506,9 @@ def main(argv):
             pos, kv = parse_opts(args, flags=("--next", "--dry-run"), opts=("--assign",))
             return feature_id(pos[0] if pos else None, kv.get("--assign"), kv.get("--dry-run", False))
         if cmd == "stories" and args:
-            pos, kv = parse_opts(args, flags=("--write",), opts=("--us",))
+            pos, kv = parse_opts(args, flags=("--write",), opts=("--story",))
             if pos:
-                return stories_cmd(pos[0], kv.get("--write", False), kv.get("--us"))
+                return stories_cmd(pos[0], kv.get("--write", False), kv.get("--story"))
         if cmd == "jira-sync" and args:
             pos, kv = parse_opts(args, opts=("--remote", "--overwrite", "--record", "--words", "--who"))
             if pos:
@@ -5785,10 +4517,6 @@ def main(argv):
             pos, kv = parse_opts(args, opts=("--story",))
             if pos:
                 return dor(pos[0], kv.get("--story"))
-        if cmd == "migrate" and args:
-            pos, kv = parse_opts(args, flags=("--write",), opts=("--words", "--feature"))
-            if pos:
-                return migrate(pos[0], kv.get("--words") or "chuẩn hoá theo engine mới", kv.get("--feature"), kv.get("--write", False))
         if cmd == "index":
             return index("--write" in args)
         if cmd == "manifest":

@@ -1,51 +1,35 @@
-# Chuỗi truy vết đầy đủ: mục tiêu O (intent-statement) → hạng mục In scope S → Unit U (scope-document) → FR (cột Phục vụ)
-# → US → BR → AC (PRD) → kế hoạch kiểm thử (test-design). Lỗi gài sẵn: O3 không có Unit và tiêu chí thành công; S3 chưa có Unit;
-# S4 ghi U9 không có; U2, U4 không có FR; U3 Won't không có FR (N/A) và không ghi mục tiêu; U4 phục vụ O9 không có;
-# FR1.1 theo Unit của FR1; FR3 chưa ghi Unit; SC3 phục vụ O7 không có; AC3.2 chưa có trong test-design; US2 thuộc U2 mà FR2 phục vụ U1.
+# Chuỗi truy vết mục tiêu O → hạng mục In scope S → story ST, rule mới BR → các story dùng, có gài lỗi ở từng mắt xích:
+# O3 không có story; S3 không có story, S4 chỉ trỏ story nháp ST9; ST3 gộp vào ST2 nên không tính; ST4 phục vụ O9 và ghi S9
+# không có thật, dùng BR2 mà không phụ thuộc story gốc ST2; ST5 không phục vụ mục tiêu, không có hạng mục, phụ thuộc ST8
+# không có; BR3 không có story gốc; BR4 ghi bỏ nên không xét.
 [trace]
 mã thoát: 1
-có: | O1 | S1 | U1 | FR1, FR1.1 | US1 | BR1.1, BR1.2 | AC1.1, AC1.2 | 2/2 |
-có: | O1, O2 | S2 | U2 | FR3 | US3 | BR3.1 | AC3.1, AC3.2 | 1/2 |
-có: | O1 | U1, U2 | SC1 | OK |
-có: | O3 | - | - | GAP |
-có: | S3 | - | GAP |
-có: | S4 | U9 | ORPHAN |
-có: | U1 | FR1, FR1.1, FR2 | OK |
-có: | U3 | - | N/A, Won't |
-có: | AC3.2 | - | GAP |
-có: Không đạt. GAP: 7. ORPHAN: 5.
-có: GAP: O3 chưa có Unit nào phục vụ
-có: GAP: O3 chưa có tiêu chí thành công ở prd.md mục 2
-có: GAP: U2 chưa có FR nào phục vụ
-có: GAP: U4 chưa có FR nào phục vụ
-có: ORPHAN: SC3 phục vụ O7 không có trong intent-statement.md
-có: ORPHAN: U3 không phục vụ mục tiêu nào
-có: ORPHAN: U4 phục vụ O9 không có trong intent-statement.md
-có: ORPHAN: FR3 chưa ghi Unit ở cột Phục vụ
-có: Lưu ý: US2 thuộc U2, FR2 phục vụ U1
-không có: FR1.1 chưa ghi Unit
-không có: U3 chưa có FR
+có: | ST2 | O1, O2 | S2 | BR1, BR2 | ST1 |
+có: | O3 | - | GAP |
+có: | S4 | - | GAP |
+có: | BR1 | ST1 | ST2 | OK |
+có: | BR2 | ST2 | ST4 | GAP |
+có: | BR3 | - | ST1 | ORPHAN |
+có: Không đạt. GAP: 4. ORPHAN: 6.
+có: GAP: ST4 dùng BR2 mà không phụ thuộc story gốc ST2: story gốc phải merge trước
+có: ORPHAN: ST4 phục vụ O9 không có trong intent-statement.md
+có: ORPHAN: ST4 ghi S9 không có trong bảng In scope của scope-document.md
+có: ORPHAN: ST5 phụ thuộc ST8 không có hoặc đã bỏ
+không có: | ST3 |
+không có: BR4
 
 [trace --write]
 mã thoát: 1
-tệp inception/prd/traceability.md có: ## Chuỗi theo user story
-tệp inception/prd/traceability.md có: ## Hạng mục In scope sang Unit
-tệp inception/prd/traceability.md có: ## AC sang kế hoạch kiểm thử
-tệp verification/phase-check-inception.md có: | 10 | Mọi hạng mục In scope thuộc một Unit; mọi Unit có FR phục vụ, trừ Won't; mọi FR thuộc một Unit | Không đạt |
-tệp verification/phase-check-inception.md có: | 11 | Mọi mục tiêu có Unit phục vụ và tiêu chí thành công ở PRD mục 2 | Không đạt |
+tệp inception/story-breakdown/traceability.md có: artifact: traceability
+tệp inception/story-breakdown/traceability.md có: Không đạt. GAP: 4. ORPHAN: 6.
+tệp verification/phase-check-inception.md có: result: Không đạt
+tệp verification/phase-check-inception.md có: | 1 | Mọi mục tiêu có story phục vụ | Không đạt |
+tệp verification/phase-check-inception.md có: | 4 | Rule mới có story gốc đứng trước mọi story dùng nó | Không đạt |
 
 [check scope-definition]
 mã thoát: 0
-có: S3 chưa ghi Unit
-có: S4 ghi U9 không có trong bảng Units
-có: U3 chưa ghi mục tiêu O<n> ở cột Phục vụ
-có: U4 phục vụ O9 không có trong intent-statement.md
-có: O3 chưa có Unit nào phục vụ
-không có: Bảng In scope chưa có mã S<n>
-
-[check requirements-analysis]
-mã thoát: 0
-có: FR3 chưa ghi Unit ở cột Phục vụ
-có: U2 chưa có FR nào phục vụ
-không có: FR1.1 chưa ghi Unit
-không có: U3 chưa có FR
+có: S3 chưa ghi story nháp ở cột Story
+có: S4 ghi ST9 không có trong bảng story nháp
+có: ST3 chưa ghi mục tiêu O<n> ở cột Phục vụ
+có: ST4 phục vụ O9 không có trong intent-statement.md
+có: O3 chưa có story nháp nào phục vụ

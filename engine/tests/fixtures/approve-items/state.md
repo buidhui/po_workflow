@@ -13,20 +13,17 @@ status: Running
 
 ## Stages
 ### IDEATION
-- [S] 1.1 intent-capture · fixture chỉ kiểm gate 2.42
-- [S] 1.4 scope-definition · fixture chỉ kiểm gate 2.42
+- [S] 1.1 intent-capture · fixture chỉ kiểm gate 2.4
+- [S] 1.4 scope-definition · fixture chỉ kiểm gate 2.4
 ### INCEPTION
-- [x] 2.3 requirements-analysis
 - [S] 2.31 impact-analysis · fixture
-- [x] 2.4 user-stories
-- [?] 2.42 prd-generation · mở lại theo CR1
-- [ ] 2.43 design-alignment
+- [?] 2.4 story-breakdown · mở lại theo CR1
 
 ## Current
 | | |
 |---|---|
-| Stage | 2.42 prd-generation |
-| Next action | PO duyệt lại PRD |
+| Stage | 2.4 story-breakdown |
+| Next action | PO duyệt lại danh sách story |
 | Open CR | CR1 |
 
 ## Log

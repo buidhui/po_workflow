@@ -1,4 +1,4 @@
-> Nguồn: AWS AI-DLC Workflows, commit `0488aff` sau bản 2.11.0, `core/knowledge/aidlc-product-agent/functional-design-guide.md`, giấy phép MIT-0 (Amazon.com, Inc. or its affiliates). Chép nguyên văn ngày 2026-10-20. PO-Workflow chỉ dùng phần nghiệp vụ: business rule, quy tắc tính toán, phân quyền, luồng, máy trạng thái. Thiết kế thực thể và kiểu dữ liệu là việc của Tech PIC. Stage đọc: 2.42 PRD Generation (Vòng đời trạng thái, Quy tắc tính toán, Quyền theo vai).
+> Nguồn: AWS AI-DLC Workflows, bản 2.11.5, commit `30d674e`, `core/knowledge/aidlc-product-agent/functional-design-guide.md`, giấy phép MIT-0 (Amazon.com, Inc. or its affiliates). Chép nguyên văn ngày 2026-10-20, đối chiếu lại ngày 2026-12-01. PO-Workflow chỉ dùng phần nghiệp vụ: business rule, quy tắc tính toán, phân quyền, luồng, máy trạng thái. Thiết kế thực thể và kiểu dữ liệu là việc của Tech PIC. Stage đọc: 2.42 PRD Generation (Vòng đời trạng thái, Quy tắc tính toán, Quyền theo vai).
 
 # Functional Design Guide
 
@@ -126,4 +126,4 @@ Organize each functional design specification as:
 6. **Interfaces**: Input/output specifications for each operation
 7. **Validation**: Field-level and cross-field validation rules
 8. **Error Catalog**: All error conditions with codes and messages
-9. **Traceability**: Mapping back to requirements (FR-NNN references)
+9. **Traceability**: Mapping back to requirements

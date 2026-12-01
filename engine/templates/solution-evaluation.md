@@ -2,7 +2,7 @@
 intent: <slug>
 artifact: solution-evaluation
 feature: <SP-FNNN>
-inputs: <prd@version>
+inputs: <intent-statement@version, stories@version>
 date: <YYYY-MM-DD>
 ---
 # Đánh giá giải pháp: <Tên tính năng>
@@ -11,22 +11,22 @@ date: <YYYY-MM-DD>
 
 ## 1. Kết quả theo tiêu chí thành công
 
-| SC | Chỉ số | Hiện tại trước phát hành | Mục tiêu | Thực tế | Ngày đo | Nguồn, người cung cấp | Kết quả |
+| Mục tiêu | Chỉ số | Hiện tại trước phát hành | Mục tiêu | Thực tế | Ngày đo | Nguồn, người cung cấp | Kết quả |
 |---|---|---|---|---|---|---|---|
-| SC1 | | | | | | | Đạt, Chưa đạt, Chưa đo được |
+| O1 | | | | | | | Đạt, Chưa đạt, Chưa đo được |
 
 ## 2. Hạn chế của giải pháp
 
-<BABOK 8.3: lỗi, chức năng thiếu, chỗ Dev làm khác PRD.>
+<BABOK 8.3: lỗi, chức năng thiếu, chỗ story làm khác brief.>
 
-| # | Hạn chế | Ảnh hưởng tới SC | Bằng chứng |
+| # | Hạn chế | Ảnh hưởng tới mục tiêu | Bằng chứng |
 |---|---|---|---|
 
 ## 3. Hạn chế từ tổ chức
 
 <BABOK 8.4: quy trình chưa đổi, đào tạo, chính sách, người dùng chưa chuyển sang cách mới.>
 
-| # | Hạn chế | Ảnh hưởng tới SC | Bằng chứng |
+| # | Hạn chế | Ảnh hưởng tới mục tiêu | Bằng chứng |
 |---|---|---|---|
 
 ## 4. Rủi ro

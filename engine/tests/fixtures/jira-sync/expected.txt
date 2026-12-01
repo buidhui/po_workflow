@@ -1,34 +1,32 @@
-# Cùng PRD v1.0 với fixture story-list: U1 gồm US1, U2 gồm US2 và US3. Mỗi Unit là một story trên Jira.
-# stories/jira-map.json ghi lần đẩy cũ theo từng US: US1 thành APP-11, US4 thành APP-14; US4 không còn trong PRD.
-# Issue của US1 trở thành story của U1 (cập nhật, không tạo mới). U2 tạo mới, chưa đạt điều kiện sẵn sàng, mang nhãn not-ready.
+# stories.md đã duyệt bản 1.0: ST1, ST2 phụ thuộc ST1 và còn ❓PO. stories/jira-map.json ghi lần đẩy ở bản 0.9: ST1 thành APP-11,
+# ST9 thành APP-14; ST9 không còn trong danh sách. ST1 cập nhật, ST2 tạo mới mang nhãn not-ready, ST9 gắn nhãn removed-from-stories.
 [jira-sync]
 mã thoát: 0
-có: | LMS-F903-U1 | APP-11 | cập nhật | - | - |
-có: | LMS-F903-U2 | - | tạo | LMS-F903 LMS-F903-U2 US-LMS-F903-02 US-LMS-F903-03 not-ready | US2 chưa có AC;
-có: | US-LMS-F903-04 | APP-14 | gắn nhãn removed-from-prd | +removed-from-prd | - |
+có: | LMS-F903-ST1 | APP-11 | cập nhật | - | - |
+có: | LMS-F903-ST2 | - | tạo | LMS-F903 LMS-F903-ST2 not-ready | còn ❓PO |
+có: | LMS-F903-ST9 | APP-14 | gắn nhãn removed-from-stories | +removed-from-stories | - |
 có: Tạo 1, cập nhật 1, giữ nguyên 0, gắn nhãn bỏ 1, chờ PO 0.
 có: Chưa đối chiếu bản trên Jira
-tệp stories/jira-plan.json có: Issue của US-LMS-F903-01 nay là story của U1, gồm US-LMS-F903-01. Mã thêm: AC-LMS-F903-01.2, BR-LMS-F903-01.1, BR-LMS-F903-01.2, SCR-LMS-F903-01. Mã bỏ: AC-LMS-F903-01.9.
-tệp stories/jira-plan.json có: "adopt": "US-LMS-F903-01"
-tệp stories/jira-plan.json có: "jql": "project = APP AND labels = \"LMS-F903-U2\" AND key not in (APP-11, APP-14)"
-tệp stories/jira-plan.json có: Chưa đạt điều kiện sẵn sàng: US2 chưa có AC
-tệp stories/jira-plan.json có: "LMS-F903-U1"
-tệp stories/jira-plan.json có: # US-LMS-F903-03 Chia sẻ đường dẫn chứng chỉ
-tệp stories/jira-plan.json có: ## TIÊU CHÍ CHẤP NHẬN
+tệp stories/jira-plan.json có: Cập nhật theo danh sách story v1.0, tag jira-sync/stories-v1.0. Mã thêm: BR-LMS-F903-1, LMS-F903-ST2. Mã bỏ: BR-LMS-F903-9.
+tệp stories/jira-plan.json có: "jql": "project = APP AND labels = \"LMS-F903-ST2\" AND key not in (APP-11, APP-14)"
+tệp stories/jira-plan.json có: Chưa đạt điều kiện sẵn sàng: còn ❓PO
+tệp stories/jira-plan.json có: "blocked_by": [\n    "LMS-F903-ST1"\n   ]
+tệp stories/jira-plan.json có: - BR-LMS-F903-1 (từ LMS-F903-ST1): Chứng chỉ chỉ cấp khi học viên hoàn thành mọi bài bắt buộc.
+tệp stories/jira-plan.json có: "epic": "APP-8"
 tệp stories/jira-plan.json có: "epic_mode": "parent"
 
 [jira-sync {intent} --remote {intent}/remote.json]
 mã thoát: 0
-có: | LMS-F903-U1 | APP-11 | đã sửa trên Jira, chờ PO | - | Description khác bản đẩy lần trước
+có: | LMS-F903-ST1 | APP-11 | đã sửa trên Jira, chờ PO | - | Description khác bản đẩy lần trước
 có: chạy lại với --overwrite <mã story>
 
 [jira-sync {intent} --remote {intent}/remote-same.json]
 mã thoát: 0
-có: | LMS-F903-U1 | APP-11 | cập nhật | - | - |
+có: | LMS-F903-ST1 | APP-11 | cập nhật | - | - |
 
-[jira-sync {intent} --remote {intent}/remote.json --overwrite LMS-F903-U1]
+[jira-sync {intent} --remote {intent}/remote.json --overwrite LMS-F903-ST1]
 mã thoát: 0
-có: | LMS-F903-U1 | APP-11 | cập nhật | - | - |
+có: | LMS-F903-ST1 | APP-11 | cập nhật | - | - |
 
 [jira-sync {intent} --record {intent}/results.json --words "đẩy lên Jira"]
 mã thoát: 2
@@ -39,28 +37,31 @@ mã thoát: 0
 
 [jira-sync {intent} --record {intent}/results-bad.json --words "đẩy lên Jira"]
 mã thoát: 2
-có: không có trong kế hoạch: US-LMS-F903-09
-có: thiếu mã issue: LMS-F903-U2
+có: không có trong kế hoạch: LMS-F903-ST7
+có: thiếu mã issue: LMS-F903-ST2
 
 [jira-sync {intent} --record {intent}/results.json --words "đẩy lên Jira" --who "Người thử"]
 mã thoát: 0
-có: Đã ghi Đẩy story PRD v1.0 lên Jira APP: tạo 1, cập nhật 1, gắn nhãn removed-from-prd 1
+có: Đã ghi Đẩy story của danh sách story v1.0 lên Jira APP: tạo 1, cập nhật 1, gắn nhãn removed-from-stories 1
 tệp stories/jira-map.json có: "key": "APP-21"
-tệp stories/jira-map.json có: "LMS-F903-U1"
-tệp stories/jira-map.json không có: "US-LMS-F903-01": {
 tệp stories/jira-map.json có: "removed": true
-tệp decisions.md có: | Đẩy story PRD v1.0 lên Jira APP: tạo 1, cập nhật 1, gắn nhãn removed-from-prd 1 | "đẩy lên Jira" | Người thử |
+tệp decisions.md có: | Đẩy story của danh sách story v1.0 lên Jira APP: tạo 1, cập nhật 1, gắn nhãn removed-from-stories 1 | "đẩy lên Jira" | Người thử |
 
 [jira-sync]
 mã thoát: 0
-có: | LMS-F903-U1 | APP-11 | giữ nguyên | - | - |
-có: | LMS-F903-U2 | APP-21 | giữ nguyên | - | US2 chưa có AC;
-không có: US-LMS-F903-04
+có: | LMS-F903-ST1 | APP-11 | giữ nguyên | - | - |
+có: | LMS-F903-ST2 | APP-21 | giữ nguyên | - | còn ❓PO |
+không có: LMS-F903-ST9
 có: Tạo 0, cập nhật 0, giữ nguyên 2, gắn nhãn bỏ 0, chờ PO 0.
 
 [stories]
 mã thoát: 0
-có: | LMS-F903-U2 | Xem lại chứng chỉ đã cấp; Chia sẻ đường dẫn chứng chỉ | Should | US2, US3 | APP-9 | chưa đạt | US2 chưa có AC; US2 câu chặn còn mở ở Câu hỏi mở: #1; US2 giao diện chưa có màn trong ux-design | APP-21 |
+có: | LMS-F903-ST2 | Chia sẻ đường dẫn chứng chỉ | Should | LMS-F903-ST1 | APP-8 | chưa đạt | còn ❓PO | APP-21 |
+
+[dor --story ST2]
+mã thoát: 1
+có: | LMS-F903-ST2 | Chia sẻ đường dẫn chứng chỉ | Chưa đạt | còn ❓PO |
+không có: LMS-F903-ST1
 
 [@hook hooks/e-map.json]
 mã thoát: 2

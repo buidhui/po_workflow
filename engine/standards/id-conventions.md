@@ -1,6 +1,6 @@
 # Quy ước mã
 
-Mã dùng chung cho mọi team nhận việc từ PO: Design, Tech, QA. Mã đi từ PRD sang story trên Jira, test case, nhánh code và commit, nên phải duy nhất trong toàn công ty và không bao giờ đánh lại. Cách mã xuất hiện ở tên file, Figma, nhánh, commit, test, API và file truy vết ở `naming-conventions.md`.
+Mã PO cấp đi từ danh sách story sang story trên Jira và intent AWS AI-DLC của từng story, nên phải duy nhất trong toàn công ty và không bao giờ đánh lại. Bên trong mỗi intent, AWS tự đánh mã của nó cho yêu cầu, user story, tiêu chí chấp nhận, Unit; repo này không cấp các mã đó, theo ADR 0005. Cách mã xuất hiện ở tên file, nhánh, commit và artifact AWS ở `naming-conventions.md`.
 
 ## Mã sản phẩm
 
@@ -10,70 +10,54 @@ Mã dùng chung cho mọi team nhận việc từ PO: Design, Tech, QA. Mã đi 
 
 | Đối tượng | Mẫu | Ví dụ | Ai cấp | Ở đâu |
 |---|---|---|---|---|
-| Tính năng | `<SP>-F<NNN>` | `APP-F012` | PO, khi tạo intent, bằng `po-tools.py feature-id` | `intent.md`, đầu PRD, nhãn của mọi story trên Jira |
-| Unit, cũng là story trên Jira | `<tính năng>-U<n>` | `APP-F012-U1` | PO, ở 1.4; xác nhận ở 2.43 | Mã và nhãn của story trên Jira; PRD mục 5 |
-| User story | `US-<tính năng>-<NN>` | `US-APP-F012-01` | PO, ở 2.4 | Nhãn của story trên Jira chứa US; tiêu đề khối US trong Description |
-| Acceptance criteria | `AC-<tính năng>-<NN>.<n>` | `AC-APP-F012-01.1` | PO, ở 2.42 | Description của story trên Jira |
-| Business rule | `BR-<tính năng>-<NN>.<n>` | `BR-APP-F012-01.2` | PO, ở 2.42 | Description của story trên Jira |
-| Business rule dùng chung | `BR-<tính năng>-00.<n>` | `BR-APP-F012-00.1` | PO, ở 2.42, PRD mục 4 | Description của mọi story trỏ tới nó |
-| Câu hỏi mở | `Q-<tính năng>-<NN>.<n>` | `Q-APP-F012-01.3` | Người hỏi, bất kỳ team nào | Comment trên story Jira |
-| Màn hình | `SCR-<tính năng>-<NN>` | `SCR-APP-F012-02` | Design PIC, ở `ux-design.md` tại 2.43 | Story trên Jira, lấy từ bảng Danh sách màn |
-| Yêu cầu phi chức năng | `NFR-<tính năng>-<NN>` | `NFR-APP-F012-03` | PO, ở 2.3, PRD mục 7 | Description của story trên Jira |
-| Yêu cầu chuyển đổi | `TR-<tính năng>-<NN>` | `TR-APP-F012-01` | PO, ở 2.31, PRD mục 8 | PRD; test-design khi kiểm được |
-| Test case | `TC-<tính năng>-<NNN>` | `TC-APP-F012-001` | QA PIC | Test case trên Jira, tag của test tự động |
-| Nhánh code | `<loại>/<key Jira>-<mô tả>` | `feat/APP-123-lam-lai-bai-kiem-tra` | Dev | Git, theo `naming-conventions.md` mục 7 |
-| Commit | Trailer `Refs`, `Feature`, `Story`, `Implements` | `Implements: AC-APP-F012-01.1` | Dev | Git, theo `naming-conventions.md` mục 7 |
-
-`<NNN>` ba chữ số, `<NN>` hai chữ số, đều có số 0 ở đầu. `<n>` là số thứ tự trong story, bắt đầu từ 1.
+| Tính năng | `<SP>-F<NNN>` | `APP-F012` | PO, khi tạo intent, bằng `po-tools.py feature-id` | `intent.md`, `stories.md`, nhãn của mọi story trên Jira |
+| Story | `<tính năng>-ST<n>` | `APP-F012-ST1` | PO, nháp ở 1.4, chốt ở 2.4 | Mã và nhãn của story trên Jira; tên file brief; intent AWS của story |
+| Rule mới của yêu cầu | `BR-<tính năng>-<n>` | `BR-APP-F012-1` | PO, ở 2.4 | Brief của mọi story dùng rule; KB sau khi story gốc merge, khi đó nhận thêm mã `BR-<MODULE>-NN` |
+| Rule đã có trong hệ thống | `BR-<MODULE>-NN` | `BR-AUTH-03` | Người giữ KB, theo `domain-kb.md` | KB; brief trích nguyên văn kèm mã |
+| Nhánh code | `<loại>/<key Jira>-<mô tả>` | `feat/APP-123-khoa-tai-khoan` | Phía phát triển | Git, theo `naming-conventions.md` |
 
 ## Mã ngắn trong tài liệu của intent
 
-Artifact nội bộ và PRD dùng mã ngắn cho dễ đọc: `US1`, `AC1.1`, `BR1.2`. Đầu PRD ghi mã tính năng. Quy đổi là cơ học:
+Artifact của intent dùng mã ngắn cho dễ đọc. Đầu `stories.md` ghi mã tính năng. Quy đổi là cơ học:
 
 | Mã ngắn trong tài liệu của `APP-F012` | Mã đầy đủ |
 |---|---|
-| `US1` | `US-APP-F012-01` |
-| `AC1.1` | `AC-APP-F012-01.1` |
-| `BR1.2`, hoặc `BR-1.2` ở PRD cũ | `BR-APP-F012-01.2` |
-| `BR0.1` | `BR-APP-F012-00.1` |
-| `SCR2` | `SCR-APP-F012-02` |
-| `NFR3` | `NFR-APP-F012-03` |
-| `TR1` | `TR-APP-F012-01` |
+| `ST1` | `APP-F012-ST1` |
+| `BR1` | `BR-APP-F012-1` |
 
-`po-tools.py stories` đổi mã khi sinh Story List. Không đổi tay. Từ story trên Jira trở đi, mọi team chỉ dùng mã đầy đủ.
+`po-tools.py stories --write` đổi mã khi sinh file brief, Story List và kế hoạch Jira. Không đổi tay. Từ file brief trở đi, mọi bên chỉ dùng mã đầy đủ.
 
-Mã nội bộ của PO như `FR1`, `OQ3`, `DEC5` không đi ra ngoài. Mã Unit `U1` dùng trong PRD để nhóm user story; trên Jira, mã đầy đủ `<tính năng>-U<n>` là mã của story, không dùng ở test case. Test case và commit dẫn chiếu tới mã US, AC, BR.
+Mã nội bộ của PO không đi ra ngoài: `O<n>` mục tiêu, `S<n>` hạng mục In scope, `OQ<n>`, `DEC<n>`, `RK<n>`, `CR<n>`, `Q<n>`. Brief viết nội dung của mục tiêu và phạm vi bằng lời, không dùng các mã này.
 
 ## Luật không đánh lại
 
-- Mã đã cấp không đổi, không dùng lại, kể cả khi mục bị xoá. Bỏ một mục thì giữ dòng và ghi 'bỏ', kèm CR. `po-tools.py check` và `approve` so mã với bản duyệt gần nhất trong `archive/`: mã của bản trước không còn trong bản mới thì approve chặn, trừ khi PO quyết riêng từng mã; US giữ mã mà đổi tên hẳn thì check cảnh báo có thể đã dùng lại mã.
-- Tách một story: story cũ giữ mã; phần tách ra nhận số story mới. AC chuyển sang story mới nhận mã mới; AC cũ ghi "chuyển sang `AC-...`", không xoá dòng. Test case trỏ mã cũ vì vậy vẫn tìm được đường đi.
-- Gộp hai story: story còn lại giữ mã; story bị gộp ghi "gộp vào `US-...`" và giữ file.
-- Tách một Unit: Unit cũ giữ mã; phần tách ra nhận số Unit mới. Gộp hai Unit: Unit còn lại giữ mã; Unit bị gộp giữ dòng trong bảng Units, ghi "gộp vào U<n>". Chuyển US sang Unit khác không đổi mã US.
+- Mã đã cấp không đổi, không dùng lại, kể cả khi mục bị xoá. Bỏ một story thì giữ dòng ở bảng Danh sách story và ghi 'bỏ', kèm CR. `po-tools.py check` và `approve` so mã với bản duyệt gần nhất trong `archive/`: mã của bản trước không còn trong bản mới thì approve chặn, trừ khi PO quyết riêng từng mã; story giữ mã mà đổi tên hẳn thì check cảnh báo có thể đã dùng lại mã.
+- Tách một story: story cũ giữ mã; phần tách ra nhận số mới. Story đang chạy trong AWS khi bị tách thì intent đang chạy giữ mã cũ.
+- Gộp hai story: story còn lại giữ mã; story bị gộp giữ dòng, ghi "gộp vào ST<n>".
+- Rule mới bỏ thì giữ dòng ở mục Rule mới, ghi 'bỏ'.
 - Cấp số tính năng: script lấy số lớn nhất đã có cộng một. Hai PO cấp cùng lúc trên hai nhánh có thể trùng số; `po-tools.py status` và `doctor` báo trùng ngay sau khi gộp nhánh, PO đến sau đổi số trước khi bàn giao.
 
 ## Mã trong tài liệu của PO, theo loại yêu cầu của BABOK 2.3
 
 | Loại | Mã ngắn | Ở đâu | Đi ra ngoài PO? |
 |---|---|---|---|
-| Nghiệp vụ | `O<n>` mục tiêu, `SC<n>` tiêu chí thành công | intent-statement, PRD mục 1, 2 | Có, trong PRD |
-| Phạm vi | `S<n>` hạng mục In scope, `U<n>` Unit | scope-document; Unit ở PRD mục 5 | `S` không; `U` là mã story trên Jira |
-| Của các bên | `US<n>` | stories, PRD mục 6 | Có, mã đầy đủ trên Jira |
-| Giải pháp, chức năng | `FR<n>`, `BR<n>.<m>`, `BR0.<n>`, `AC<n>.<m>` | requirements, PRD | BR và AC có, FR nằm trong PRD mục 11 |
-| Giải pháp, phi chức năng | `NFR<n>` | requirements, PRD mục 7 | Có, trong PRD |
-| Chuyển đổi | `TR<n>` | Impact Matrix mục 8, PRD mục 8 | Có, trong PRD |
-| Rủi ro | `RK<n>` | `decisions.md` mục Rủi ro | Có, trong Decision Brief |
+| Nghiệp vụ | `O<n>` mục tiêu | intent-statement | Không; brief viết nội dung |
+| Phạm vi | `S<n>` hạng mục In scope | scope-document | Không |
+| Phạm vi, đơn vị giao | `ST<n>` story | scope-document nháp, stories | Có, mã đầy đủ |
+| Rule nghiệp vụ mới | `BR<n>` | stories mục Rule mới và brief | Có, mã đầy đủ |
+| Rủi ro | `RK<n>` | `decisions.md` mục Rủi ro | Không |
+
+Yêu cầu của các bên, yêu cầu chức năng, phi chức năng và tiêu chí chấp nhận do AWS viết trong từng intent.
 
 ## Truy vết
 
 ```
-FR (nội bộ PO) → US → AC → TC
-                      BR → AC
-                      SCR → AC
+O (mục tiêu) → S (hạng mục In scope) → ST (story) → intent AWS của story
+                                       BR (rule mới) → các story dùng rule
 ```
 
-Mọi BR có ít nhất một AC. Mọi AC có ít nhất một TC; QA viết TC sau khi story lên Jira và theo dõi độ phủ trên Jira, điều kiện sẵn sàng không chờ TC. Nhánh và commit truy về tính năng và story qua trailer.
+Trong repo này `po-tools.py trace` kiểm chuỗi trên. Từ intent AWS trở đi, truy vết theo mã đầy đủ của story: AWS đánh mã yêu cầu và tiêu chí chấp nhận của nó, và ghi mã story ở đầu artifact theo `naming-conventions.md`.
 
 ## Khi team dùng AWS AI-DLC hoặc công cụ spec khác
 
-AI-DLC, Spec Kit, Kiro, OpenSpec đánh mã riêng trong từng intent hoặc spec, ví dụ `BR1.1` trong `rules.md` của AI-DLC, cùng dạng với mã ngắn trong PRD nhưng khác nghĩa, và không đọc được mã đầy đủ. Dòng nào có mã riêng của công cụ mà bắt nguồn từ yêu cầu của PO thì ghi mã đầy đủ trong ngoặc ngay sau, như `AC1.1.1 (AC-APP-F012-01.1)`. Bảng đối chiếu từng công cụ ở `naming-conventions.md` mục 12.
+AI-DLC, Spec Kit, Kiro, OpenSpec đánh mã riêng trong từng intent hoặc spec, ví dụ `BR1.1` trong `rules.md` của AI-DLC, cùng dạng với mã ngắn `BR1` ở đây nhưng khác nghĩa. Dòng nào có mã riêng của công cụ mà bắt nguồn từ rule mới của PO thì ghi mã đầy đủ trong ngoặc ngay sau, như `BR1.1 (BR-APP-F012-1)`.

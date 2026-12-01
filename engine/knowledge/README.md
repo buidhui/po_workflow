@@ -7,8 +7,10 @@ Kiến thức chung cho vai Product, không phụ thuộc sản phẩm, chép t�
 | | |
 |---|---|
 | Repo | https://github.com/awslabs/aidlc-workflows |
-| Commit đối chiếu lần cuối | `0488aff`, ngày 18/10/2026, sau bản phát hành 2.11.0 |
-| Kết quả đối chiếu | 8 file dưới đây trùng nội dung bản đó, chỉ khác dòng ghi nguồn. Nhãn "v2.10" ghi trước đây là sai: nội dung đã là bản 2.11 |
+| Commit đối chiếu lần cuối | `30d674e`, bản phát hành 2.11.5 ngày 25/11/2026; đối chiếu ngày 01/12/2026. Lần trước: `0488aff`, sau bản 2.11.0 |
+| Kết quả đối chiếu | 8 file dưới đây trùng nội dung bản đó, chỉ khác dòng ghi nguồn. Từ 2.11.0 tới 2.11.5 chỉ ba file đổi chữ: mã ví dụ viết gọn `FR1`, `U7`, `US1.4`; mục Workflow Planning Structure đổi tên thành Delivery Planning Structure |
+| Thay đổi protocol đã nhận ở lần này | Câu hỏi bài học chỉ hỏi khi PO đã sửa AI (2.11.2); câu hỏi tài liệu đã trả lời gom thành Q1 để xác nhận, ở đây là KB (2.11.3); thêm stage đã bỏ đi cùng lời duyệt (2.11.2); bỏ Reject Initiative ở 1.7, PO dừng intent bằng lời (2.11.3) |
+| Chưa nhận, có lý do | Duyệt kèm yêu cầu sửa được ghi một lần sau khi sửa (2.11.5): ở đây vẫn hỏi lại vì `approve` chỉ nhận lời duyệt đến sau lần sửa artifact cuối. Danh sách từ mơ hồ bỏ "probably", "maybe": ở đây giữ "chắc là", "có thể". Danh sách mã `traceability.json` ở 2.3: ở đây `po-tools.py trace` đọc mã thẳng từ artifact |
 | Lần đối chiếu sau | Khi AWS ra bản mới: so từng file ở đây, sau đó so dòng "Lệch so với AWS" trong bảng đầu mỗi file `engine/stages/` với stage cùng số của AWS |
 
 Protocol stage, gate và review của quy trình cũng bám bản này. Knowledge base của sản phẩm nằm riêng ở `domain/` tại gốc repo. File stage trong `engine/stages/` ghi file nào cần đọc.

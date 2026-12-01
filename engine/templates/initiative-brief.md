@@ -3,7 +3,7 @@ intent: <slug>
 artifact: initiative-brief
 version: 0.1
 status: draft
-inputs: <artifact đầu vào@version, ví dụ requirements@1.0; stage đầu tiên ghi none>
+inputs: <artifact đầu vào@version, ví dụ scope-document@1.0>
 ---
 # [Brief] <Tên tính năng>
 
@@ -27,7 +27,7 @@ inputs: <artifact đầu vào@version, ví dụ requirements@1.0; stage đầu t
 |---|---|---|
 
 ## 3. Hạng mục và ưu tiên
-| Unit | Tên | MoSCoW | Phụ thuộc |
+| Story | Tên | MoSCoW | Phụ thuộc |
 |---|---|---|---|
 
 ## 4. Rủi ro và giả định lớn

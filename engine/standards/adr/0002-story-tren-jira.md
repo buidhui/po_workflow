@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Trạng thái | Đã quyết định, thay ADR 0001. Phần checkpoint trên HLD Brief và thời điểm sinh Story List với profile M, L đã thay bằng ADR 0003. Bổ sung ngày 2026-10-23: đẩy story qua Jira MCP. Bổ sung ngày 2026-10-29: mỗi Unit là một story trên Jira. Xem hai mục cuối |
+| Trạng thái | Phần Unit, Story List lập từ PRD và điều kiện sẵn sàng theo PRD đã thay bằng ADR 0005 ngày 2026-12-01; phần đẩy story qua Jira MCP còn hiệu lực. Đã quyết định, thay ADR 0001. Phần checkpoint trên HLD Brief và thời điểm sinh Story List với profile M, L đã thay bằng ADR 0003. Bổ sung ngày 2026-10-23: đẩy story qua Jira MCP. Bổ sung ngày 2026-10-29: mỗi Unit là một story trên Jira. Xem hai mục cuối |
 | Ngày | 2026-10-19 |
 | Người quyết định | PO phụ trách PO-Workflow |
 

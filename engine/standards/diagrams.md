@@ -1,6 +1,6 @@
 # Chuẩn sơ đồ trong artifact
 
-Áp cho mọi artifact của PO, ba file thiết kế ở 2.43 và knowledge base của domain. Mục đích: phần nào có trạng thái, luồng rẽ nhánh, phạm vi hay phụ thuộc thì người đọc thấy được bằng hình, còn máy và agent của Dev vẫn đọc được bằng bảng.
+Áp cho mọi artifact của PO và knowledge base của domain. Mục đích: phần nào có trạng thái, luồng rẽ nhánh, phạm vi hay phụ thuộc thì người đọc thấy được bằng hình, còn máy và agent của Dev vẫn đọc được bằng bảng.
 
 ## 1. Nguyên tắc
 
@@ -16,21 +16,16 @@ BABOK v3 coi sơ đồ là một cách đặc tả yêu cầu: mục 7.1 Specify
 
 | Artifact | Mục | Sơ đồ | Khi nào | Kỹ thuật BABOK | Cơ sở AWS |
 |---|---|---|---|---|---|
-| PRD | 4. Vòng đời trạng thái | Sơ đồ trạng thái | Bắt buộc khi tính năng có đối tượng đổi trạng thái mà người dùng thấy, như đơn, lớp, chứng chỉ, yêu cầu duyệt | 10.44 State Modelling | Máy trạng thái trong `functional-spec.md`; `functional-design-guide.md` mục State Machine |
-| PRD | 4. Mô tả giải pháp | Sơ đồ luồng nghiệp vụ | Tuỳ chọn, khi giải pháp có nhiều bước hoặc nhiều vai nối tiếp | 10.35 Process Modelling | Workflows trong functional design |
-| PRD | 5. Units | Sơ đồ phụ thuộc Unit | Khi có từ ba Unit | | `unit-of-work-dependency.md` ở 2.7 |
-| PRD | 6. Luồng chính của US | Sơ đồ luồng | Khi luồng có từ hai điểm rẽ nhánh | 10.47 Use Cases and Scenarios | Luồng có điểm quyết định trong functional design |
-| `stories.md` | Units | Sơ đồ phụ thuộc Unit | Khi có từ ba Unit | | Như trên |
-| `scope-document.md` | Intent backlog, Units | Sơ đồ phạm vi hoặc luồng giá trị: các bước từ nhu cầu tới kết quả, Unit nào phục vụ bước nào | Tuỳ chọn, khi có từ hai Unit | 10.41 Scope Modelling | Value stream map ở 1.4 Scope Definition |
+| `stories.md` | 1. Danh sách story | Sơ đồ phụ thuộc story | Khi có từ ba story | | `unit-of-work-dependency.md` ở 2.7 |
+| `stories.md` | Luồng nghiệp vụ của một Story Brief | Sơ đồ luồng | Tuỳ chọn, khi luồng có từ hai điểm rẽ nhánh | 10.47 Use Cases and Scenarios | Luồng có điểm quyết định trong functional design |
+| `stories.md` | Business rule của một Story Brief | Sơ đồ trạng thái | Khi story dựng hoặc đổi vòng đời trạng thái mà người dùng thấy, như đơn, yêu cầu duyệt | 10.44 State Modelling | Máy trạng thái trong `functional-design-guide.md` mục State Machine |
+| `scope-document.md` | Intent backlog, story nháp | Sơ đồ phạm vi hoặc luồng giá trị: các bước từ nhu cầu tới kết quả, story nào phục vụ bước nào | Tuỳ chọn, khi có từ hai story | 10.41 Scope Modelling | Value stream map ở 1.4 Scope Definition |
 | `related-features-map.md` | Bản đồ | Tính năng mới nối tới module, entity, sự kiện bị chạm | Tuỳ chọn, khi bảng có từ sáu dòng | 10.41 Scope Modelling | |
 | `impact-matrix.md` | 2. Current Situation | Sơ đồ phụ thuộc: thành phần bị chạm và quan hệ, vùng High tô màu | Khi có từ ba vùng bị ảnh hưởng | 6.1 Analyze Current State | Component Diagram ở 2.6 Domain Design |
 | `solution-options.md` | 2. Các option | Sơ đồ luồng cho từng option | Tuỳ chọn, khi các option khác nhau ở luồng xử lý | 10.35 Process Modelling | |
-| `ux-design.md` | 2. Luồng và tương tác | Sơ đồ luồng màn, mỗi nút là một màn có mã `SCR` | Khuyến nghị | | `user-flow.md` ở 1.6, `interaction-spec.md` ở 2.5 |
-| `tech-design.md` | 1. Thành phần bị chạm; 3. Hợp đồng giữa Frontend và Backend; 4. Backend, Dữ liệu | Sơ đồ thành phần gồm cả ứng dụng Frontend và service Backend; sơ đồ tuần tự cho tích hợp nhiều bước; sơ đồ quan hệ thực thể | Tuỳ chọn, Tech PIC quyết | 10.15 Data Modelling, 10.42 Sequence Diagrams | Component Diagram ở 2.6; sơ đồ quan hệ thực thể ở 3.1 |
-| `test-design.md` | 2. Phủ tiêu chí chấp nhận | Không vẽ thêm; mỗi chuyển trạng thái trong sơ đồ của PRD có ít nhất một ca, cộng ca chuyển trạng thái không hợp lệ | Khi PRD có vòng đời trạng thái | 10.44 State Modelling | |
 | Knowledge base của domain | File module, file mô hình dữ liệu | Sơ đồ trạng thái cho thực thể có vòng đời; sơ đồ quan hệ thực thể | Theo `engine/standards/domain-kb.md` | 10.44, 10.15 | Reverse engineering ở 2.1 |
 
-Initiative Brief, Decision Brief, `decisions.md`, `traceability.md`, `state.md` không có sơ đồ.
+Initiative Brief, `decisions.md`, `traceability.md`, `state.md` không có sơ đồ. Sơ đồ trong `stories.md` không chép sang Jira; file brief giữ sơ đồ để AWS đọc.
 
 ## 3. Sơ đồ trạng thái
 
@@ -59,7 +54,7 @@ Quy tắc, theo mục State Machine Validation Rules trong `functional-design-gu
 2. Mọi trạng thái đi tới được từ trạng thái bắt đầu.
 3. Trạng thái không có đường ra thì có mũi tên tới `[*]`; trạng thái chưa nối là trạng thái bị bỏ quên.
 4. Mỗi sự kiện có người hoặc hệ thống kích hoạt rõ; điều kiện kiểm được.
-5. Mỗi chuyển trạng thái có ít nhất một tiêu chí chấp nhận trong US liên quan; chuyển trạng thái bị cấm là một tiêu chí cho nhánh lỗi.
+5. Mỗi chuyển trạng thái được nêu trong Business rule hoặc Luồng nghiệp vụ của brief; chuyển trạng thái bị cấm ghi rõ. Tiêu chí chấp nhận cho từng chuyển do AWS viết trong intent.
 
 ## 4. Sơ đồ luồng, phạm vi và phụ thuộc
 
@@ -69,7 +64,7 @@ Sơ đồ luồng dùng `flowchart TD`: nút hành động dạng chữ nhật, 
 
 - Mã nút và mã trạng thái viết không dấu, không khoảng trắng: `CHO`, `U1`. Tên tiếng Việt đặt trong ngoặc kép.
 - Mọi nút được khai báo trước khi dùng ở mũi tên, hoặc khai báo ngay trong mũi tên đầu tiên chạm tới nó.
-- Tô màu bằng `style <mã> fill:#...,stroke:#...,color:#...` khi cần đánh dấu vùng rủi ro hoặc Unit quan trọng. Có `fill` thì phải có `color`, vì nơi hiển thị ở nền tối giữ màu chữ sáng trên nền ô sáng. Không dùng màu làm cách duy nhất để phân biệt, nhãn phải nói đủ.
+- Tô màu bằng `style <mã> fill:#...,stroke:#...,color:#...` khi cần đánh dấu vùng rủi ro hoặc story quan trọng. Có `fill` thì phải có `color`, vì nơi hiển thị ở nền tối giữ màu chữ sáng trên nền ô sáng. Không dùng màu làm cách duy nhất để phân biệt, nhãn phải nói đủ.
 - Nhãn tiếng Việt có dấu ngoặc, dấu gạch đứng, dấu ngoặc kép hoặc chữ `@` thì đặt trong ngoặc kép, ở cả nút lẫn mũi tên: `A["Mở màn (SCR1)"]`, `-->|"Có (đủ)"|`.
 - Mỗi sơ đồ tối đa 20 nút. Nhiều hơn thì tách thành nhiều sơ đồ, mỗi sơ đồ một luồng hoặc một nhóm.
 - Chỉ dùng năm dòng đầu khối: `flowchart`, `graph`, `stateDiagram-v2`, `sequenceDiagram`, `erDiagram`. Không dùng khối `%%{init}%%` vì màu và giao diện do nơi hiển thị quyết định, không dùng `click` vì GitHub bỏ qua liên kết trong sơ đồ. Các loại sơ đồ có hậu tố `-beta` chưa ổn định giữa các phiên bản Mermaid.

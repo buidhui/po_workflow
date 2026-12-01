@@ -3,7 +3,7 @@
  "tool_name": "Write",
  "agent_type": "ai-reviewer",
  "tool_input": {
-  "file_path": "{intent}/reviews/review-requirements-analysis-02.md",
+  "file_path": "{intent}/reviews/review-story-breakdown-02.md",
   "content": "# Review"
  }
 }

@@ -13,8 +13,8 @@
 
 ## Chế độ sửa
 - [ ] **[BLOCK]** Chỉ sửa phần bị chạm, không viết lại cả artifact
-- [ ] Version frontmatter tăng; Lịch sử phiên bản có dòng `CR<n>`, PRD theo template cũ dùng bảng Document version
-- [ ] PRD chỉ chạm US bị ảnh hưởng; frontmatter `status` về `draft` cho tới khi duyệt lại
+- [ ] Version frontmatter tăng; Lịch sử phiên bản có dòng `CR<n>`
+- [ ] `stories.md` chỉ chạm story bị ảnh hưởng; frontmatter `status` về `draft` cho tới khi duyệt lại; story đã có intent AWS được báo phía phát triển
 - [ ] `state.md`: stage mở lại đã về `[R]` qua `--reopen` của lệnh `cr`; Open CR có mã CR
 - [ ] Reviewer đã chạy ở stage có reviewer theo profile
 

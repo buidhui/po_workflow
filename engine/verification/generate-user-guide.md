@@ -1,8 +1,8 @@
 # Checklist: Generate User Guide
 
 ## Tiền điều kiện
-- [ ] **[BLOCK]** PRD của intent có `status: approved`
-- [ ] **[BLOCK]** Tính năng đã dev xong; User Guide mô tả cái đang chạy
+- [ ] **[BLOCK]** `stories.md` của intent đã duyệt; việc của người dùng có trong cột Việc của người dùng
+- [ ] **[BLOCK]** Mọi story của việc đó đã phát hành theo bảng Story trong `state.md`; User Guide mô tả cái đang chạy
 
 ## Phân bài
 - [ ] Mỗi đối tượng người dùng một bài riêng, hậu tố theo đối tượng, không gộp
@@ -15,10 +15,10 @@
 - [ ] Mỗi bước một hành động; mỗi thao tác có dòng kết quả
 
 ## Giọng văn và nội dung
-- [ ] **[BLOCK]** Không còn tên bảng, field kỹ thuật, endpoint, mã rule
-- [ ] Business rule khớp PRD, đã dịch sang ngôn ngữ người dùng cuối
-- [ ] Out of scope của PRD không đưa vào
-- [ ] Mục 4 có lỗi thật, lấy từ validate, disable, tooltip, câu thông báo của bảng giao diện
+- [ ] **[BLOCK]** Không còn tên bảng, field kỹ thuật, endpoint, mã rule, mã story
+- [ ] Business rule khớp brief và sản phẩm thật, đã dịch sang ngôn ngữ người dùng cuối; chỗ lệch đã báo PO
+- [ ] Ngoài phạm vi của brief không đưa vào
+- [ ] Mục 4 có lỗi thật, lấy từ sản phẩm đang chạy hoặc tiêu chí chấp nhận của AWS
 
 ## Ảnh
 - [ ] Viewport 1920×1080, headless; tên file `NN-<role>-<mô-tả>.png`
@@ -27,5 +27,5 @@
 
 ## Sau khi viết
 - [ ] Đã trình PO review
-- [ ] **[BLOCK]** Đã cập nhật KB `domain/` theo `engine/standards/domain-kb.md` mục 5: trạng thái tính năng sang Active, rule, field, quan hệ module khớp sản phẩm thật, nguồn là PRD nào
+- [ ] Việc đã có bài thì bài cũ được cập nhật, không có hai bài cho một việc
 - [ ] `state.md` có dòng Log

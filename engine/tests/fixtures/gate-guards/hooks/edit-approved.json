@@ -2,8 +2,8 @@
  "hook_event_name": "PreToolUse",
  "tool_name": "Edit",
  "tool_input": {
-  "file_path": "{intent}/inception/requirements-analysis/requirements.md",
-  "old_string": "# Requirements",
-  "new_string": "# Requirements đã sửa"
+  "file_path": "{intent}/inception/story-breakdown/stories.md",
+  "old_string": "# Danh sách story",
+  "new_string": "# Danh sách story đã sửa"
  }
 }

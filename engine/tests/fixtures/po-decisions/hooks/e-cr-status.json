@@ -3,7 +3,7 @@
  "tool_name": "Edit",
  "tool_input": {
   "file_path": "{intent}/decisions.md",
-  "old_string": "| FR3 | Chờ quyết |",
-  "new_string": "| FR3 | Nhận |"
+  "old_string": "| S3 | Chờ quyết |",
+  "new_string": "| S3 | Nhận |"
  }
 }

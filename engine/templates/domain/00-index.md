@@ -12,7 +12,7 @@ Mục lục và trạng thái. Nguồn và ngày đối chiếu ghi ở `domain.
 
 | Tính năng | Module | Trạng thái | Ghi chú |
 |---|---|---|---|
-| | | Active, Hidden, Planned hoặc Deprecated | <Planned ghi mã tính năng và phiên bản PRD> |
+| | | Active, Hidden, Planned hoặc Deprecated | <Planned ghi mã tính năng và phiên bản danh sách story> |
 
 Hidden là tính năng đã có code nhưng đang ẩn; vẫn phải xét khi phân tích ảnh hưởng.
 

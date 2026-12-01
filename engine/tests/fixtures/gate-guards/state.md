@@ -16,17 +16,14 @@ status: Running
 - [S] 1.1 intent-capture · fixture chỉ kiểm gate
 - [S] 1.4 scope-definition · fixture chỉ kiểm gate
 ### INCEPTION
-- [?] 2.3 requirements-analysis
 - [ ] 2.31 impact-analysis
-- [ ] 2.4 user-stories
-- [ ] 2.42 prd-generation
-- [ ] 2.43 design-alignment
+- [?] 2.4 story-breakdown
 
 ## Current
 | | |
 |---|---|
-| Stage | 2.3 requirements-analysis |
-| Next action | PO duyệt Requirements |
+| Stage | 2.4 story-breakdown |
+| Next action | PO duyệt danh sách story |
 | Blocking questions open | 0 |
 | Open CR | none |
 | Parked | no |
@@ -34,7 +31,7 @@ status: Running
 ## Versions
 | Artifact | Version | Status | Approved | Bản đăng |
 |---|---|---|---|---|
-| requirements | v0.3 | draft | - | - |
+| stories | v0.3 | draft | - | - |
 
 ## Log
 - 2026-10-01 created, profile M

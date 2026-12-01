@@ -6,12 +6,13 @@
 - [ ] Hạng mục trùng tính năng có sẵn đã tra KB, nêu mã, quyết định mở rộng hay làm mới
 - [ ] Vùng KB chưa phủ ghi `❓PO`, không kết luận
 
-## Units
-- [ ] **[BLOCK]** Mọi hạng mục In scope có mã `S<n>` và thuộc một Unit ở cột Unit. Định nghĩa cả Won't
-- [ ] **[BLOCK]** Mỗi Unit ghi mục tiêu `O<n>` ở cột Phục vụ; mọi mục tiêu có ít nhất một Unit phục vụ; `po-tools.py check` không còn cảnh báo nhóm Phạm vi và Unit
-- [ ] Chia theo cơ chế, không theo màn hình. Có hạng mục nền. Hạng mục chạm mọi thứ tách riêng
+## Story nháp
+- [ ] **[BLOCK]** Mọi hạng mục In scope có mã `S<n>` và thuộc ít nhất một story nháp ở cột Story. Định nghĩa cả Won't
+- [ ] **[BLOCK]** Mỗi story nháp ghi mục tiêu `O<n>` ở cột Phục vụ; mọi mục tiêu có ít nhất một story phục vụ; `po-tools.py check` không còn cảnh báo nhóm Phạm vi và story
+- [ ] Story nháp là lát cắt dọc nghiệp vụ, không theo màn hình. Có hạng mục nền. Hạng mục chạm mọi thứ tách riêng
 - [ ] Phụ thuộc một chiều, không có vòng
-- [ ] Mỗi Unit có MoSCoW, portal, nguồn
+- [ ] Mỗi story nháp có MoSCoW, portal, nguồn
+- [ ] Thời gian kế hoạch đã ghi, hoặc ghi "không có"
 - [ ] Must không kéo theo Could hoặc Won't. MVP vẫn có xử lý lỗi cơ bản và đạt NFR tối thiểu về bảo mật, toàn vẹn dữ liệu
 - [ ] Có mốc cứng thì phạm vi Must làm kịp mốc theo ước lượng thô, hoặc đã nêu rủi ro trễ mốc; AWS gọi là scope-vs-timeline validation
 

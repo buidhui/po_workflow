@@ -8,7 +8,9 @@ Intent: <slug> · Stage: <mã> · Cách trả lời: <Guide me | Edit file | Cha
 |---|---|---|
 | <chủ đề> | <[desc], [DEC5], [KB-...] hoặc trống> | <Q1, Q2 hoặc trống> |
 
-## Q1. [<PO | Người yêu cầu | Design | Tech | QA>] <câu hỏi, một câu, tự giải thích>
+<Có câu KB đã trả lời thì Q1 là câu "Những điều KB đã trả lời" theo `engine/protocol/question-format.md`, các câu dưới đánh số từ Q2. Không có thì xoá dòng này.>
+
+## Q1. [<PO | Người yêu cầu | vai nghiệp vụ khác>] <câu hỏi, một câu, tự giải thích>
 Vì sao hỏi: <một dòng>
 A. <lựa chọn>  [đề xuất, theo <nguồn>]
 B. <lựa chọn>

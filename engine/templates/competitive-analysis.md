@@ -3,7 +3,7 @@ intent: <slug>
 artifact: competitive-analysis
 version: 0.1
 status: draft
-inputs: <artifact đầu vào@version, ví dụ requirements@1.0; stage đầu tiên ghi none>
+inputs: <artifact đầu vào@version, ví dụ intent-statement@1.0>
 ---
 # Competitive Analysis: <chủ đề>
 
@@ -36,7 +36,7 @@ inputs: <artifact đầu vào@version, ví dụ requirements@1.0; stage đầu t
 |---|---|---|
 
 ## Đối chiếu với yêu cầu hiện tại
-<Khác biệt nào làm đổi phạm vi hay rule. Trỏ về Unit hoặc FR nếu đã có.>
+<Khác biệt nào làm đổi phạm vi hay rule. Trỏ về hạng mục In scope hoặc story nháp nếu đã có.>
 
 ## Assumptions & Open Questions
 <"None" nếu không có.>

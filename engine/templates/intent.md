@@ -17,10 +17,7 @@ created: <YYYY-MM-DD>
 |---|---|
 | PO | |
 | Người phê duyệt | |
-| Design PIC | |
-| Tech PIC | |
-| Phụ trách Backend, Frontend | <nếu khác Tech PIC; Tech PIC vẫn là người duyệt Decision Brief> |
-| QA PIC | |
+| Đầu mối phía phát triển | <người mở intent AWS cho các story> |
 
 ## Related intents
 | Intent liên quan | Liên quan ở đâu |
@@ -29,8 +26,7 @@ created: <YYYY-MM-DD>
 ## References
 | Loại | Nguồn |
 |---|---|
-| Figma | |
-| Jira Epic / Story | <mã Epic, ví dụ ABC-12. Nhiều Epic thì ghi thêm U2: ABC-13 để gán theo Unit> |
+| Jira Epic | <mã Epic, ví dụ ABC-12> |
 | KB cần đọc | |
-| Thiết kế và Decision Brief | <sau 2.43: link Figma hoặc tài liệu của từng team, nếu có ngoài repo> |
+| Thời gian kế hoạch | <ví dụ 1 tháng theo kế hoạch năm, hoặc "không có"> |
 

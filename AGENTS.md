@@ -1,6 +1,6 @@
 # PO-Workflow
 
-Repo này dùng để nhận yêu cầu, phân tích, viết PRD theo template PRD chuẩn làm đầu vào cho Design, Tech và QA, sinh Story List để import lên Jira, và viết User Guide sau khi Dev làm xong. Repo chỉ phân tích yêu cầu và viết tài liệu. Engine không phụ thuộc sản phẩm; dữ kiện sản phẩm nằm trong domain pack.
+Repo này dùng để nhận yêu cầu, phân tích nghiệp vụ, chia yêu cầu thành story và viết Story Brief cho từng story; mỗi story là một intent của AWS AI-DLC, chạy trong một sprint ở phía phát triển, theo ADR 0005. Repo còn đẩy story lên Jira, cập nhật knowledge base khi story merge, và viết User Guide khi một việc của người dùng đã phát hành. Repo chỉ phân tích nghiệp vụ và viết tài liệu, không có bước nào của Design hay Tech. Yêu cầu chỉ là một story thì không vào repo này, PO đưa thẳng vào AWS AI-DLC. Engine không phụ thuộc sản phẩm; dữ kiện sản phẩm nằm trong domain pack.
 
 File này là luật chung cho mọi công cụ AI làm việc trên repo; `CLAUDE.md` chỉ nhập lại file này cho Claude Code. Quy tắc chi tiết nằm trong `engine/protocol/` và từng file stage, không lặp lại ở đây. Tài liệu liên quan:
 
@@ -15,7 +15,7 @@ File này là luật chung cho mọi công cụ AI làm việc trên repo; `CLAU
 | Thư mục | Nội dung | Thuộc về |
 |---|---|---|
 | `engine/` | Stage, lệnh, protocol, template, checklist, agent, script, kiến thức vai PO. Không phụ thuộc sản phẩm, không phụ thuộc công cụ | Engine |
-| `engine/standards/` | Chuẩn bàn giao chung với Design, Tech, QA: nguyên tắc chia story, quy ước mã, quy ước đặt tên và liên kết, quy tắc bàn giao, ADR | Engine |
+| `engine/standards/` | Chuẩn bàn giao cho phía phát triển: nguyên tắc chia story, quy ước mã, quy ước đặt tên và liên kết, quy tắc bàn giao, ADR | Engine |
 | `domain/` | Domain pack của sản phẩm đang cài | Sản phẩm |
 | `intents/` | Hồ sơ từng yêu cầu | Sản phẩm |
 | `memory/` | `team.md` bài học dùng chung, gộp theo dòng khi nâng cấp engine; `project.md` bài học của sản phẩm | Cả hai |
@@ -29,9 +29,9 @@ Công cụ AI khác: đọc file này, sau đó chạy lệnh bằng cách đọ
 
 Một luồng duy nhất theo AWS AI-DLC Workflows, phiên bản ghi trong `engine/knowledge/README.md`. Mỗi yêu cầu là một intent trong `intents/`.
 
-- Lệnh: `/new-intent` tạo intent, `/po` chạy stage kế tiếp, `/po-status` xem trạng thái, `/po-review` review độc lập, `/po-replay` tóm lược diễn biến của intent khi bàn giao cho người khác, `/po-stories` đẩy story lên Jira qua MCP hoặc sinh Story List để import, sau gate 2.43, profile S thì sau gate 2.42.
-- Đầu ra của PO là đầu vào của Design, Tech và QA, nên theo chuẩn trong `engine/standards/`: mã tính năng cấp khi tạo intent, tiêu chí chấp nhận có mã trong PRD, mỗi Unit ở PRD mục 5 là một story trên Jira gồm các US của Unit, theo `engine/standards/handoff-rules.md`. Ngoài repo PO chỉ dùng mã đầy đủ; cách mã xuất hiện ở frontmatter, Figma, git, test, API theo `engine/standards/naming-conventions.md`.
-- Script: `python3 engine/scripts/po-tools.py` với `next`, `check`, `review-start`, `approve`, `trace`, `status`, `doctor`, `index`, `replay`, `feature-id`, `stories`, `dor`, `migrate`. Số liệu, tiến độ và stage kế lấy từ script, không tự đếm.
+- Lệnh: `/new-intent` tạo intent, `/po` chạy stage kế tiếp, `/po-status` xem trạng thái, `/po-review` review độc lập, `/po-replay` tóm lược diễn biến của intent khi bàn giao cho người khác, `/po-stories` sinh file Story Brief và đẩy story lên Jira qua MCP hoặc sinh Story List để import, sau gate 2.4, `/story-done` ghi nhận story đã merge hoặc phát hành để cập nhật knowledge base.
+- Đầu ra của PO là đầu vào của AWS AI-DLC, nên theo chuẩn trong `engine/standards/`: mã tính năng cấp khi tạo intent; story chia theo `engine/standards/story-splitting.md`; mỗi story một Story Brief tự đứng được, là một story trên Jira và một intent AWS, theo `engine/standards/handoff-rules.md`. Ngoài repo PO chỉ dùng mã đầy đủ; cách mã xuất hiện ở file brief, intent AWS, git theo `engine/standards/naming-conventions.md`.
+- Script: `python3 engine/scripts/po-tools.py` với `next`, `check`, `review-start`, `approve`, `trace`, `status`, `doctor`, `index`, `replay`, `feature-id`, `stories`, `dor`, `jira-sync`. Số liệu, tiến độ và stage kế lấy từ script, không tự đếm.
 - Nghi thức ở `engine/protocol/*.md`, thuật ngữ ở `GLOSSARY.md`, bài học ở `memory/team.md` và `memory/project.md`.
 - Tên file artifact ổn định, phiên bản ở frontmatter, bản duyệt chụp vào `archive/` của intent theo `gate-protocol.md`. Không tạo file `v0.x`.
 - Intent chuyển từ luồng cũ giữ họ mã cũ trong tài liệu của chúng, ghi ở `intent.md` của từng intent.
@@ -72,9 +72,9 @@ KB là bản chụp. Nguồn sống là nguồn còn bản gốc bên ngoài, nh
 - Gate: đánh `[?]`, trình, kết thúc lượt và chờ PO. Chỉ `po-tools.py approve` được đánh `[x]`, và lệnh này chỉ ghi khi `--words` có nguyên văn trong một lượt PO gõ hoặc chọn sau lần sửa artifact cuối. Không tự duyệt, không chép lời duyệt từ lượt cũ. Công cụ không có hook thì PO tự chạy approve trong terminal.
 - Approve không cho qua câu chặn chưa trả lời, GAP, ORPHAN và mã biến mất so với bản duyệt trước bằng một lời chấp nhận chung. Trình danh sách mã cho PO; PO giữ nguyên mục nào thì lời PO phải nêu mã đó, đưa vào `--accept-items` và `--item-words`.
 - Bỏ qua stage, đổi profile, bật tắt reviewer và nghi thức khác, quyết change request, mở lại stage đã duyệt: hỏi PO, sau đó chạy `po-tools.py skip`, `profile`, `switch`, `cr`, `reopen` với lời PO. Không sửa tay các dòng đó trong `state.md` hay trạng thái CR trong `decisions.md`; hook chặn.
-- Sửa artifact đã duyệt phải qua `/change-request`; `decisions.md` chỉ thêm dòng; file review chỉ AI Reviewer ghi; ba file thiết kế `ux-design.md`, `tech-design.md`, `test-design.md` chỉ các team ghi, AI của PO đọc để đối chiếu và viết Decision Brief. Hook của Claude Code chặn các việc trái quy tắc này, trừ việc sửa ba file thiết kế: hook không phân biệt được phiên của PO với phiên của PIC, nên quy tắc đó AI tự giữ. Hook chỉ chặn lỗi vô ý, nên AI không tìm cách đi vòng qua lệnh shell.
-- Không thiết kế kỹ thuật chi tiết. Ghi điều phải đúng, để Dev quyết cách làm. Không hỏi câu kỹ thuật thay Dev; chỉ hỏi câu mà đáp án làm đổi phạm vi hoặc business rule. Cần biết một cơ chế kỹ thuật có tồn tại không thì hỏi PO; có endpoint không có nghĩa là có tính năng.
-- Tài liệu bàn giao, gồm Initiative Brief, PRD, Decision Brief, Story List và User Guide: không để lại dấu vết quy trình, không viết tắt, mã nào cũng kèm nội dung, các mã đứng cạnh nhau ngăn bằng dấu `·`. Trạng thái duyệt ghi ai duyệt, không ghi số gate. Giữ `❓PO` và bảng lịch sử phiên bản viết bằng lời.
+- Sửa artifact đã duyệt phải qua `/change-request`; `decisions.md` chỉ thêm dòng; file review chỉ AI Reviewer ghi; file Story Brief trong `stories/` chỉ `po-tools.py stories --write` sinh. Hook của Claude Code chặn các việc trái quy tắc này. Hook chỉ chặn lỗi vô ý, nên AI không tìm cách đi vòng qua lệnh shell.
+- Không phân tích kỹ thuật: không API, bảng dữ liệu, cách làm; phần đó AWS AI-DLC làm trong intent của từng story. Không viết phần đặc tả mà AWS sẽ viết: user story con, tiêu chí chấp nhận Given/When/Then, field, màn hình. Chốt ở đây mọi quyết định nghiệp vụ mà nếu để trống thì AWS phải hỏi lại PO giữa sprint. Chỉ hỏi câu mà đáp án làm đổi phạm vi, business rule hoặc cách chia story. Cần biết một cơ chế kỹ thuật có tồn tại không thì hỏi PO; có endpoint không có nghĩa là có tính năng.
+- Tài liệu bàn giao, gồm Initiative Brief, danh sách story và Story Brief, Story List và User Guide: không để lại dấu vết quy trình, không viết tắt, mã nào cũng kèm nội dung, các mã đứng cạnh nhau ngăn bằng dấu `·`. Trạng thái duyệt ghi ai duyệt, không ghi số gate. Giữ `❓PO` và bảng lịch sử phiên bản viết bằng lời.
 - Trích mã trong trao đổi thì kèm nội dung một dòng. Một intent profile L sinh hàng trăm mã; buộc người đọc mở file để tra là lỗi của người viết.
 - Viết tài liệu bằng văn viết: câu đầy đủ chủ vị, không dùng khẩu ngữ, không in đậm trong đoạn văn, không dùng gạch ngang dài để nối ý.
 
@@ -88,7 +88,7 @@ Gặp điều đáng chú ý nhưng ngoài phạm vi thì ghi một dòng vào m
 
 ## Bàn giao
 
-Đích publish tài liệu và đích User Guide ghi trong `domain.md` mục 4. Bản publish dành cho người đọc. Story List để import lên Jira nằm trong `intents/<intent>/stories/`, theo `engine/standards/handoff-rules.md`. Agent của Dev đọc PRD trong repo theo tag đã gắn, qua chỉ mục `intents/INDEX.md` do `po-tools.py index` sinh. Chi tiết ở README mục 6.
+Đích publish tài liệu và đích User Guide ghi trong `domain.md` mục 4. Bản publish dành cho người đọc. File Story Brief và Story List để import lên Jira nằm trong `intents/<intent>/stories/`, theo `engine/standards/handoff-rules.md`. Phía phát triển lấy file brief theo tag đã gắn, qua chỉ mục `intents/INDEX.md` do `po-tools.py index` sinh, và nêu tên file khi mở intent AWS. Chi tiết ở README mục 6.
 
 ## Sửa engine
 

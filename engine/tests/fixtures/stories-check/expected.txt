@@ -1,0 +1,37 @@
+# stories.md gài lỗi: ST1 thiếu ưu tiên, có hai vai, tên có chữ 'và', brief thiếu mục và để trống mục; ST2 thiếu việc của
+# người dùng và dòng Kiểm cỡ, dùng mã O1 trong brief, trích BR1 lệch nguyên văn, luồng 8 bước, phụ thuộc vòng với ST5;
+# ST3 có dòng mà không có brief; ST4 có brief mà không có dòng; BR2 ghi ST1 dùng mà brief ST1 không trích;
+# frontmatter thiếu feature; questions file thiếu bảng Độ phủ và còn câu chặn trống.
+[check story-breakdown]
+mã thoát: 0
+có: ST1 chưa ghi ưu tiên Must, Should, Could
+có: ST2 chưa ghi Việc của người dùng
+có: ST2 chưa có dòng ở bảng Kiểm cỡ
+có: ST3 có ở bảng Danh sách story nhưng chưa có mục ## ST3
+có: Brief ST1 thiếu mục: Không được thay đổi
+có: Brief ST1 để trống mục: Câu hỏi còn mở
+có: Brief ST2 dùng mã O1 ở mục Vị trí trong yêu cầu
+có: Brief ST2 trích BR1 khác nguyên văn ở mục Rule mới
+có: ## ST4 không có dòng ở bảng Danh sách story
+có: BR2 ghi ST1 dùng nhưng brief ST1 không trích rule này
+có: Frontmatter thiếu feature
+có: ST1 có 2 vai ở cột Vai: xem tiêu chí T3
+có: Tên ST1 có chữ 'và'
+có: ST2 và ST5 phụ thuộc lẫn nhau
+có: Luồng nghiệp vụ của ST2 có 8 bước, quá 7: xem tiêu chí T9
+có: Chưa có bảng Độ phủ
+có: Q1 là câu chặn, chưa có câu trả lời
+không có: Brief ST5 thiếu mục
+
+[check story-breakdown --strict]
+mã thoát: 1
+
+[stories]
+mã thoát: 2
+có: Bảng Danh sách story chưa khớp các mục ## ST<n>
+có: ST3 chưa có mục ## ST3
+có: ## ST4 không có dòng ở bảng hoặc đã ghi bỏ
+
+[dor]
+mã thoát: 2
+có: chưa khớp các mục ## ST<n>

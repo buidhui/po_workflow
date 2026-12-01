@@ -1,20 +1,21 @@
 ---
 intent: drift-b
-profile: S
-depth: Minimal
+profile: M
+depth: Standard
 status: Running
 ---
 # State: drift-b
 
 ## Stages
+### IDEATION
+- [ ] 1.4 scope-definition
 ### INCEPTION
-- [ ] 2.3 requirements-analysis
-- [ ] 2.42 prd-generation
+- [ ] 2.4 story-breakdown
 
 ## Current
 | | |
 |---|---|
-| Stage | 2.3 requirements-analysis |
+| Stage | 1.4 scope-definition |
 | Next action | Fixture |
 | Open CR | none |
 

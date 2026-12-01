@@ -13,24 +13,24 @@ Hỏi: *thay đổi này làm sai lệch kết luận của stage nào?* Lấy s
 | Loại thay đổi | Re-entry từ stage | Cascade |
 |---|---|---|
 | Vấn đề, mục tiêu, stakeholder | 1.1 | mọi stage sau |
-| Phạm vi, Unit | 1.4 | 2.3 trở đi |
-| FR, NFR, rule nghiệp vụ mới | 2.3 | 2.31 trở đi |
+| Phạm vi, hạng mục In scope, thời gian kế hoạch | 1.4 | 2.31 trở đi |
 | Phát hiện ảnh hưởng mới | 2.31 | 2.32 trở đi |
-| Đổi hướng giải | 2.32 | 2.4 trở đi |
-| Danh sách US, Unit | 2.4 | 2.42, 2.43 |
-| Chi tiết US, field, rule, màn | 2.42 | chỉ US bị chạm; profile M, L sang 2.43: team xem lại phần bị chạm, duyệt lại |
-| Tách, gộp Unit hoặc chuyển US giữa các Unit, quyết định ở buổi họp 2.43 | 2.42, chỉ mục 5 Units | Không đổi US, AC, BR; 2.43: cập nhật Decision Brief, lấy lại lượt duyệt |
-| Thiết kế của các team, quyết định ở buổi họp trên Decision Brief | 2.43 | Team sửa file của mình. Phải lấy lại lượt duyệt |
+| Đổi hướng giải | 2.32 | 2.4 |
+| Rule nghiệp vụ, tách, gộp, thêm story, nội dung brief | 2.4 | chỉ story bị chạm; sinh lại brief, Story List, đẩy lại Jira |
+| AWS Units Generation cho thấy story vượt một sprint | 2.4 | tách story theo `engine/standards/story-splitting.md` mục 9; story đang chạy trong AWS giữ mã, phần tách ra nhận số mới |
+| Quyết định PO đưa ra trong một intent AWS chạm tới story chưa bắt đầu | 2.4 | sửa brief của story đó trước khi mở intent của nó |
 | Chỉ đổi User Guide | user-guide | — |
 
-Ví dụ: một rule mới như "người dùng bị khoá thì không gửi được" là business rule, nhưng nó thêm một nhánh mà Impact Matrix chưa quét, nên re-entry từ 2.3 và chảy qua 2.31; sửa riêng PRD là chưa đủ. Ví dụ của domain ở `domain.md` mục 5.
+Ví dụ: một rule mới như "người dùng bị khoá thì không gửi được" là business rule, nhưng nó thêm một nhánh mà Impact Matrix chưa quét, nên re-entry từ 2.31 và chảy qua 2.4; sửa riêng brief là chưa đủ. Ví dụ của domain ở `domain.md` mục 5.
+
+Story đã vào AWS và đang chạy: thay đổi chạm story đó là việc của intent AWS đang chạy, PO trả lời trong intent; chỉ sửa `stories.md` khi cần giữ các story khác nhất quán.
 
 ## 3. Ghi CR và chụp archive
 - Thêm `CR<n>` vào bảng Change requests của `decisions.md`, trạng thái Chờ quyết. Không có file change-requests riêng; phân tích dài thì viết vào `inputs/change-requests.md` và trỏ từ bảng. Hook không cho AI ghi trạng thái khác hay sửa trạng thái của CR đã có.
 - Trước khi sửa bất kỳ artifact nào: `python3 engine/scripts/po-tools.py archive intents/<intent> <stage-slug> <artifact> --label pre-CR<n>`.
 
 ## 3b. Đánh giá, PO quyết Nhận, Hoãn hoặc Bác
-Theo BABOK 5.4 Assess Requirements Changes và 5.5 Approve Requirements. Trước khi sửa artifact nào, AI điền các cột đánh giá của dòng CR: mã bị chạm (US, AC, BR, SCR, TR) và story nào đã lên Jira hoặc đang làm; mục tiêu hay tiêu chí thành công nào bị ảnh hưởng; effort tương đối và mốc cứng ở `scope-document.md`; độ khẩn; rủi ro mới, ghi vào sổ rủi ro với mã `RK<n>`. PO quyết:
+Theo BABOK 5.4 Assess Requirements Changes và 5.5 Approve Requirements. Trước khi sửa artifact nào, AI điền các cột đánh giá của dòng CR: mã bị chạm (story, rule, hạng mục In scope) và story nào đã lên Jira, đang chạy trong AWS hoặc đã merge; mục tiêu hay tiêu chí thành công nào bị ảnh hưởng; effort tương đối và mốc cứng ở `scope-document.md`; độ khẩn; rủi ro mới, ghi vào sổ rủi ro với mã `RK<n>`. PO quyết:
 - Nhận: chạy tiếp mục 4.
 - Hoãn: chuyển vào Potential scope của `scope-document.md` hoặc một intent mới, ghi lý do.
 - Bác: ghi lý do và báo người yêu cầu.
@@ -41,16 +41,16 @@ Trình bằng hộp chọn: stage re-entry kèm lý do, artifact sẽ đổi, ga
 
 ## 5. Chạy lại xuôi, chế độ sửa
 - Mỗi stage mở lại: hỏi Giữ, Sửa, hay Làm lại từ đầu. Stage được lệnh `cr` đặt `[R]`; stage sau bị chạm mà đã duyệt thì liệt kê luôn trong `--reopen`.
-- Chỉ sửa phần bị chạm, không viết lại cả artifact. Thêm dòng ở bảng Lịch sử phiên bản ghi `CR<n>`, PRD theo template cũ dùng bảng Document version; version chính thức tăng khi duyệt lại, theo quy tắc phiên bản ở `gate-protocol.md`: đã duyệt 1.0 thì bản duyệt sau CR là 1.1. Cập nhật `inputs:` ở frontmatter theo bản đầu vào mới. PRD chỉ chạm US bị ảnh hưởng, frontmatter `status` về `draft` cho tới khi duyệt lại.
+- Chỉ sửa phần bị chạm, không viết lại cả artifact. Thêm dòng ở bảng Lịch sử phiên bản ghi `CR<n>`; version chính thức tăng khi duyệt lại, theo quy tắc phiên bản ở `gate-protocol.md`: đã duyệt 1.0 thì bản duyệt sau CR là 1.1. Cập nhật `inputs:` ở frontmatter theo bản đầu vào mới. `stories.md` chỉ chạm story bị ảnh hưởng, frontmatter `status` về `draft` cho tới khi duyệt lại.
 - Reviewer theo profile ở stage bị chạm; finding đi vào gate, không tự sửa theo finding.
 - Trình lại gate theo `gate-protocol.md`. Nhiều stage nhỏ có thể gộp trong một thông điệp nhưng ghi rõ duyệt từng artifact.
-- 2.43 bị chạm thì ba PIC duyệt lại Decision Brief; 2.42 bị chạm thì báo các team xem lại file thiết kế theo bản PRD mới sau Approve; repo sản phẩm có đăng bản đọc ra ngoài thì đăng lại.
+- Story đã có intent AWS mà brief đổi: báo phía phát triển một dòng, story nào, đổi gì. Repo sản phẩm có đăng bản đọc ra ngoài thì đăng lại.
 
 ## 6. Tác động ngược
-Trước gate 2.42: chạy `po-tools.py trace`; kiểm business rule mồ côi (rule cũ còn US nào dùng không), mã tham chiếu gãy (`BR-2.3` bị xoá mà nơi khác còn trỏ), Out of scope lỗi thời (thứ từng ghi "không làm" nay đã làm, hoặc ngược lại).
+Trước gate 2.4: chạy `po-tools.py trace`; kiểm rule mới mồ côi (rule còn story nào dùng không), mã tham chiếu gãy (`BR3` bị xoá mà brief khác còn trích), Out of scope lỗi thời (thứ từng ghi "không làm" nay đã làm, hoặc ngược lại).
 
 ## 7. Sau khi duyệt
-Duyệt từng artifact bằng `po-tools.py approve`: script chụp archive bản mới, cập nhật Versions và Log trong `state.md`. Approve so mã với bản duyệt trước: mã bỏ phải còn dòng ghi 'bỏ', 'chuyển sang' hoặc 'gộp vào'. Mọi stage mở lại đã duyệt lại thì đóng CR bằng `po-tools.py cr <intent> CR<n> dong --words "<lời PO>"`. PRD hoặc Decision Brief duyệt lại thì gắn tag mới sau khi commit. PRD duyệt lại: profile M, L cập nhật Decision Brief nếu thay đổi chạm điểm đã thống nhất và lấy lại lượt duyệt; sau đó chạy `/po-stories`, script sinh CSV mới và in story nào đổi, story nào mới để sửa trên Jira; báo các PIC xem lại. Sau đó chạy `po-tools.py index --write`, để agent của Dev lấy đúng bản. Chạy `po-tools.py status` để chắc không còn stage nào dựa trên bản cũ.
+Duyệt từng artifact bằng `po-tools.py approve`: script chụp archive bản mới, cập nhật Versions và Log trong `state.md`. Approve so mã với bản duyệt trước: mã bỏ phải còn dòng ghi 'bỏ', 'chuyển sang' hoặc 'gộp vào'. Mọi stage mở lại đã duyệt lại thì đóng CR bằng `po-tools.py cr <intent> CR<n> dong --words "<lời PO>"`. `stories.md` duyệt lại thì gắn tag mới sau khi commit, chạy `/po-stories` để sinh lại brief, Story List và kế hoạch Jira; script in story nào đổi, story nào mới. Sau đó chạy `po-tools.py index --write`, để phía phát triển lấy đúng bản brief. Chạy `po-tools.py status` để chắc không còn stage nào dựa trên bản cũ.
 
 ## Output
 CR đã ghi; stage mở lại; artifact đã sửa và version; gate chờ duyệt lại; tác động ngược phát hiện được. Tự kiểm theo `engine/verification/change-request.md`.

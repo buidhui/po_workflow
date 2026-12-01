@@ -1,4 +1,4 @@
-> Nguồn: AWS AI-DLC Workflows, commit `0488aff` sau bản 2.11.0, `core/knowledge/aidlc-product-agent/corner-checklist.md`, giấy phép MIT-0 (Amazon.com, Inc. or its affiliates). Chép nguyên văn ngày 2026-10-09. Đây là bản gốc chung cho mọi domain; mỗi domain viết lại thành `domain/corner-checklist.md` theo nghiệp vụ của mình (xem DOMAIN-SETUP.md bước 6).
+> Nguồn: AWS AI-DLC Workflows, bản 2.11.5, commit `30d674e`, `core/knowledge/aidlc-product-agent/corner-checklist.md`, giấy phép MIT-0 (Amazon.com, Inc. or its affiliates). Chép nguyên văn ngày 2026-10-09, đối chiếu lại ngày 2026-12-01. Đây là bản gốc chung cho mọi domain; mỗi domain viết lại thành `domain/corner-checklist.md` theo nghiệp vụ của mình (xem DOMAIN-SETUP.md bước 6).
 
 # Corner Checklist
 

@@ -2,6 +2,48 @@
 
 Phiên bản của engine PO-Workflow. Số phiên bản ở file `VERSION`. Mỗi bản có dòng Tương thích với một trong ba giá trị: chỉ chép engine; chép engine và chạy migrate; phải sửa intent bằng tay. Mỗi bản có mục Nâng cấp nói rõ intent đang làm dở được xử lý như thế nào. VERSION chỉ tăng khi phát hành, kèm tag `engine-v<X.Y.Z>`; `po-tools.py selftest` kiểm VERSION khớp mục mới nhất ở đây. Repo của sản phẩm khác nhận bản mới theo 3 bước: chạy `python3 engine/scripts/po-tools.py engine-check` để biết file engine nào đã bị sửa tay; chép đè các file có trong `engine/MANIFEST.txt`; gộp `memory/team.md` theo dòng, giữ bài học của cả hai bên, không chép đè. `memory/project.md`, `domain/` và `intents/` giữ nguyên.
 
+## [3.0.0] - 2026-12-01
+
+Đổi luồng làm việc theo ADR 0005: repo chỉ phân tích nghiệp vụ và chia một yêu cầu thành các story; mỗi story có một Story Brief, là đầu vào của một intent AWS AI-DLC chạy trong một sprint ở phía phát triển. Bỏ PRD, Design Alignment và mọi bước của Design, Tech. Kèm đối chiếu với AWS AI-DLC Workflows 2.11.5.
+
+Tương thích: phải sửa intent bằng tay.
+
+### Luồng mới
+- Stage còn lại: 1.1 Intent Capture & Framing, 1.2 Market Research, 1.4 Scope Definition, 1.7 Approval & Handoff, 2.31 Impact Analysis chỉ phần nghiệp vụ, 2.32 Solution Options chỉ phương án nghiệp vụ, 2.4 Story Breakdown. Bỏ 2.3 Requirements Analysis, 2.42 PRD Generation, 2.43 Design Alignment cùng template `requirements.md`, `prd.md`, `decision-brief.md`, `ux-design.md`, `tech-design.md`, `test-design.md` và checklist đi kèm.
+- 2.4 Story Breakdown thay 2.4 User Stories: chia story theo `engine/standards/story-splitting.md` viết lại, với tiêu chí trần T1 tới T9, tiêu chí sàn S1 tới S5, tiêu chí bắt buộc; thời gian kế hoạch chỉ dùng để kiểm số story so với số sprint được cấp. Artifact `stories.md` gồm bảng Danh sách story, bảng Kiểm cỡ, bảng Rule mới và mỗi story một Story Brief mười mục, tự đứng được, không có file tổng quan dùng chung.
+- Profile còn M và L. Bỏ profile S: yêu cầu chỉ là một story thì `/new-intent` không tạo intent, PO đưa thẳng vào AWS AI-DLC. Tiêu chí chọn profile chỉ còn dấu hiệu nghiệp vụ.
+- Unit đổi thành story, mã `ST<n>`, mã đầy đủ `<tính năng>-ST<n>`; rule mới mã `BR<n>`, đầy đủ `BR-<tính năng>-<n>`. Bỏ mã FR, NFR, US, AC, SCR, TR, SC. Truy vết rút còn mục tiêu O, hạng mục In scope S, story ST, cộng kiểm rule mới có story gốc đứng trước mọi story dùng nó.
+- Impact Matrix còn 10 vùng nghiệp vụ, bỏ API, NFR kỹ thuật và câu tenant về bảng dữ liệu; phát hiện chảy vào brief thay vì FR.
+- Lệnh mới `/story-done`: story merge thì cập nhật KB theo story, trạng thái Hidden; phát hành thì Active; xét việc của người dùng nào đã đủ để viết User Guide. KB không ghi rule của story chưa merge.
+- `/generate-user-guide` viết theo việc của người dùng, khi mọi story của việc đó đã phát hành; nguồn là sản phẩm đang chạy, artifact AWS của các intent và Story Brief. `/po-evaluate` đo theo mục tiêu `O<n>` của Intent Statement.
+- `/change-request` có ba điểm vào mới ở 2.4: tách story khi AWS Units Generation cho thấy story vượt sprint; quyết định trong một intent AWS chạm story chưa bắt đầu; rule, story, nội dung brief.
+- `domain.md` có khoá `sprint_weeks`, dòng nhịp làm việc và AWS AI-DLC ở mục 1, nguồn sống là artifact AWS ở mục 2. `state.md` có bảng Story.
+- Chuẩn viết lại: `handoff-rules.md`, `id-conventions.md`, `naming-conventions.md`, `story-splitting.md`, `domain-kb.md` mục 5, `diagrams.md`. ADR 0003, 0004 và một phần ADR 0002 được thay bằng ADR 0005.
+- AI Reviewer chấm danh sách story và Story Brief thay cho requirements, user stories, PRD, Decision Brief.
+
+### Script
+- `po-tools.py check` của 2.4: bảng Danh sách story khớp các mục `## ST<n>`, brief đủ mười mục, rule mới trích đúng nguyên văn, mã O, S lọt vào brief, phụ thuộc hai chiều, dấu hiệu T2, T3, T9, thiếu dòng Kiểm cỡ, thiếu ưu tiên, thiếu việc của người dùng, frontmatter feature.
+- `trace` truy vết O, S, ST, BR; `--write` ghi `inception/story-breakdown/traceability.md` và phase check Inception.
+- `stories --write` sinh `stories/<tính năng>-ST<n>.md` làm đầu vào cho intent AWS, mã đầy đủ, kèm dòng bản danh sách story và người duyệt; và `stories/story-list-v<phiên bản>.csv`. Tham số `--story ST2` thay `--us`.
+- `dor`, `jira-sync`, `index`, `replay`, `doctor` tính theo story. `jira-sync` bỏ nhãn `merged-into-story` và cơ chế nhận issue của US; nhãn `removed-from-prd` thành `removed-from-stories`. `index` liệt kê từng story kèm file brief. `doctor` cảnh báo khi thiếu `sprint_weeks`.
+- Bỏ lệnh `sign-start` và `migrate`. Hook chặn sửa tay file brief trong `stories/`.
+- Selftest bỏ qua CHANGELOG và ADR khi kiểm đường dẫn và lệnh được nhắc, vì hai loại tài liệu này ghi lịch sử.
+- Fixture mới `stories-check`; viết lại `good`, `trace-chain`, `approve-items`, `jira-sync`, `gate-guards`, `missing-assumptions`, `status-drift`, `po-decisions`, `diagram-lint` theo luồng mới; bỏ mười hai fixture của luồng PRD.
+
+### Đối chiếu AWS AI-DLC 2.11.5
+- Đối chiếu với AWS AI-DLC Workflows 2.11.5, commit `30d674e`, sau lần đối chiếu ở `0488aff`. Ba file knowledge đổi chữ theo bản mới; dòng nguồn của tám file ghi bản 2.11.5. Điểm nhận và điểm chưa nhận kèm lý do ghi ở `engine/knowledge/README.md`.
+- Câu hỏi bài học chỉ hỏi khi PO đã sửa AI trong stage, theo AWS 2.11.2: "Anh/chị đã yêu cầu <thay đổi>. Giữ cho lần sau không?" với ba lựa chọn Có, cho sản phẩm này; Có, cho mọi sản phẩm; Không. Không có lần sửa thì đi thẳng vào câu hỏi duyệt. Nhật ký `memory.md` không còn đưa ra cho PO chọn. PO dặn "lần sau..." thì ghi luôn, không hỏi. Sau Request Changes, hỏi về lần sửa đó trước khi trình lại gate.
+- Câu KB đã trả lời gom thành câu Q1 "Những điều KB đã trả lời" để PO xác nhận một lần, theo AWS 2.11.3, thay cho việc lặng lẽ không hỏi. Mỗi dòng có đáp án, nguồn, đoạn trích. Câu KB không nói hoặc hai nguồn khác nhau vẫn hỏi riêng.
+- Lựa chọn Add [stage] ở gate thành "Approve, và thêm [stage] ngay sau", theo AWS 2.11.2.
+- Bỏ lựa chọn Reject Initiative ở gate 1.7, theo AWS 2.11.3. PO dừng hẳn intent bằng lời ở bất cứ lúc nào: AI hỏi lại một câu, ghi DEC kèm lý do, `state.md` chuyển Archived.
+
+### Nâng cấp
+- Intent đang chạy theo luồng PRD không chuyển tự động. Intent đã qua 2.42 hoặc 2.43: làm xong trên bản engine cũ, hoặc coi như đã bàn giao và chỉ dùng tiếp `/generate-user-guide` bằng tay. Intent chưa tới 2.4: sửa `state.md` bằng tay, bỏ dòng 2.3, 2.42, 2.43, đổi dòng `2.4 user-stories` thành `2.4 story-breakdown`, bỏ cột Unit, thêm cột Story ở `scope-document.md` qua change request nếu 1.4 đã duyệt; `requirements.md` đã duyệt giữ làm nguồn cho 2.4.
+- `domain.md` thêm khoá `sprint_weeks` và dòng nhịp làm việc, AWS AI-DLC ở mục 1; `doctor` cảnh báo cho tới khi có.
+- Đưa knowledge base của sản phẩm vào knowledge của space AWS ở repo code, và thống nhất với phía phát triển cách mở intent theo `engine/standards/handoff-rules.md`.
+- `memory/team.md` còn bài học về PRD: người giữ engine quyết giữ, sửa hay bỏ.
+- Đối chiếu AWS 2.11.5 không đổi định dạng file của intent. Questions file đã viết giữ nguyên; câu Q1 về KB chỉ áp cho questions file tạo sau bản này. Intent đang ở gate 1.7 trình lại gate với hai lựa chọn Approve, Request Changes.
+
 ## [2.1.0] - 2026-10-19
 
 Đối chiếu lại toàn bộ với AWS AI-DLC Workflows v2.11, commit `0488aff`, theo chín nhóm tiêu chí, sau đó theo ba mảng chưa xét: cách AWS giữ chất lượng repo, cơ chế hook và guard, kiến thức vai Product Lead.

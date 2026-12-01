@@ -1,4 +1,4 @@
-> Nguồn: AWS AI-DLC Workflows, commit `0488aff` sau bản 2.11.0, `core/knowledge/aidlc-product-agent/product-guide.md`, giấy phép MIT-0 (Amazon.com, Inc. or its affiliates). Chép nguyên văn ngày 2026-10-09, chưa chỉnh theo sản phẩm; đường dẫn `aidlc/...` trong bài là của AWS, không có trong repo này. Stage đọc: 1.1 Intent Capture (Persona Development) · 1.4 Scope Definition (MVP Definition Criteria) · 2.4 User Stories (Story Decomposition Patterns).
+> Nguồn: AWS AI-DLC Workflows, bản 2.11.5, commit `30d674e`, `core/knowledge/aidlc-product-agent/product-guide.md`, giấy phép MIT-0 (Amazon.com, Inc. or its affiliates). Chép nguyên văn ngày 2026-10-09, đối chiếu lại ngày 2026-12-01, chưa chỉnh theo sản phẩm; đường dẫn `aidlc/...` trong bài là của AWS, không có trong repo này. Stage đọc: 1.1 Intent Capture (Persona Development) · 1.4 Scope Definition (MVP Definition Criteria) · 2.4 User Stories (Story Decomposition Patterns).
 
 # Product Guide
 
@@ -62,7 +62,7 @@ The MVP must:
 5. Meet minimum NFRs for security and data integrity
 6. Be demonstrable to stakeholders in under 10 minutes
 
-## Workflow Planning Structure
+## Delivery Planning Structure
 
 Organize stories into iterations:
 ```

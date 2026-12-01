@@ -17,11 +17,8 @@ status: Running
 - [x] 1.1 intent-capture
 - [x] 1.4 scope-definition
 ### INCEPTION
-- [x] 2.3 requirements-analysis
 - [ ] 2.31 impact-analysis
-- [ ] 2.4 user-stories
-- [ ] 2.42 prd-generation
-- [ ] 2.43 design-alignment
+- [ ] 2.4 story-breakdown
 
 ## Current
 | | |

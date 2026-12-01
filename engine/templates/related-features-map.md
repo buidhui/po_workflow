@@ -3,7 +3,7 @@ intent: <slug>
 artifact: related-features-map
 version: 0.1
 status: draft
-inputs: <artifact đầu vào@version, ví dụ requirements@1.0; stage đầu tiên ghi none>
+inputs: <artifact đầu vào@version; stage đầu tiên ghi none>
 ---
 # Related Features & Docs Map: <Tên tính năng>
 

@@ -7,4 +7,4 @@
 ## Change requests
 | CR | Ngày | Thay đổi | Mã bị chạm | Trạng thái |
 |---|---|---|---|---|
-| CR1 | 2026-10-02 | Thêm rule khoá tài khoản | FR3 | Chờ quyết |
+| CR1 | 2026-10-02 | Thêm rule khoá tài khoản | S3 | Chờ quyết |

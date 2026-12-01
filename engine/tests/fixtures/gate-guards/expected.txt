@@ -1,6 +1,6 @@
-# Profile M, 2.3 chờ duyệt. requirements.md có 2 cảnh báo kiểm máy. Review lần 01 ghi digest của bản khác bản hiện tại.
+# Profile M, 2.4 chờ duyệt. stories.md có 2 cảnh báo kiểm máy. Review lần 01 ghi digest của bản khác bản hiện tại.
 # Chưa có sổ lượt người: ca đầu phải bị từ chối. Lượt "Chưa duyệt đâu…token…" không được tính là lời duyệt "duyệt" hay "ok". Ca @hook chạy engine/scripts/po-hook.py với payload trong hooks/.
-[approve requirements-analysis --words "duyệt bản requirements"]
+[approve story-breakdown --words "duyệt bản danh sách story"]
 mã thoát: 2
 có: không thấy sổ lượt người
 
@@ -8,29 +8,29 @@ có: không thấy sổ lượt người
 mã thoát: 0
 tệp {root}/.po/turns.jsonl có: Chưa duyệt đâu
 
-[approve requirements-analysis --words "duyệt"]
+[approve story-breakdown --words "duyệt"]
 mã thoát: 2
 có: không thấy lời duyệt "duyệt"
 
-[approve requirements-analysis --words "ok"]
+[approve story-breakdown --words "ok"]
 mã thoát: 2
 có: không thấy lời duyệt "ok"
 
 [@hook hooks/prompt.json]
 mã thoát: 0
-tệp {root}/.po/turns.jsonl có: Duyệt bản requirements, chấp nhận cảnh báo
+tệp {root}/.po/turns.jsonl có: Duyệt bản danh sách story, chấp nhận cảnh báo
 tệp {root}/.po/hooks/UserPromptSubmit.last có: T
 
-[approve requirements-analysis --words "ok"]
+[approve story-breakdown --words "ok"]
 mã thoát: 2
 có: không thấy lời duyệt "ok"
 
-[approve requirements-analysis --words "duyệt bản requirements"]
+[approve story-breakdown --words "duyệt bản danh sách story"]
 mã thoát: 2
 có: kiểm máy còn 2 cảnh báo
 có: --accept-warnings
 
-[approve requirements-analysis --words "duyệt bản requirements" --accept-warnings "chấp nhận cảnh báo"]
+[approve story-breakdown --words "duyệt bản danh sách story" --accept-warnings "chấp nhận cảnh báo"]
 mã thoát: 2
 có: artifact đã đổi sau review lần 01
 có: --accept-review-gap
@@ -39,12 +39,12 @@ có: --accept-review-gap
 mã thoát: 0
 tệp {root}/.po/turns.jsonl có: Duyệt luôn, không cần review lại
 
-[approve requirements-analysis --words "duyệt bản requirements" --accept-warnings "chấp nhận cảnh báo" --accept-review-gap "không cần review lại" --who "Người thử"]
+[approve story-breakdown --words "duyệt bản danh sách story" --accept-warnings "chấp nhận cảnh báo" --accept-review-gap "không cần review lại" --who "Người thử"]
 mã thoát: 0
-có: Đã duyệt 2.3 Requirements Analysis
+có: Đã duyệt 2.4 Story Breakdown
 tệp decisions.md có: chấp nhận 2 cảnh báo kiểm máy; duyệt khi review không ứng với bản hiện tại
-tệp decisions.md có: "duyệt bản requirements" · "chấp nhận cảnh báo" · "không cần review lại"
-tệp state.md có: - [x] 2.3 requirements-analysis
+tệp decisions.md có: "duyệt bản danh sách story" · "chấp nhận cảnh báo" · "không cần review lại"
+tệp state.md có: - [x] 2.4 story-breakdown
 
 [@hook hooks/edit-state.json]
 mã thoát: 2
@@ -65,7 +65,7 @@ không có: deny
 
 [@hook hooks/edit-approved.json]
 mã thoát: 2
-có: là artifact của 2.3 Requirements Analysis đã duyệt
+có: là artifact của 2.4 Story Breakdown đã duyệt
 có: /change-request
 
 [@hook hooks/edit-published.json]

@@ -1,0 +1,9 @@
+{
+ "hook_event_name": "PreToolUse",
+ "tool_name": "Edit",
+ "tool_input": {
+  "file_path": "{intent}/stories/LMS-F901-ST1.md",
+  "old_string": "Cách hiển thị lịch học hiện có.",
+  "new_string": "Cách hiển thị lịch học hiện có, trừ màu."
+ }
+}

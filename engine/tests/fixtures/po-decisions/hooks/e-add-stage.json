@@ -3,7 +3,7 @@
  "tool_name": "Edit",
  "tool_input": {
   "file_path": "{intent}/state.md",
-  "old_string": "- [ ] 2.4 user-stories",
-  "new_string": "- [ ] 2.32 solution-options\n- [ ] 2.4 user-stories"
+  "old_string": "- [ ] 2.4 story-breakdown",
+  "new_string": "- [ ] 2.32 solution-options\n- [ ] 2.4 story-breakdown"
  }
 }

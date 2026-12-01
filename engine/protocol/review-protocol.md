@@ -12,7 +12,7 @@ Review độc lập do `ai-reviewer` làm. Bám theo AWS AI-DLC `stage-protocol-
 - Reviewer không được thấy cuộc hội thoại. Đó là chủ đích, để phán đoán độc lập với người viết. Cách gọi theo công cụ:
   - Claude Code: subagent `ai-reviewer` trong `.claude/agents/`. Môi trường không liệt kê subagent này thì gọi một agent mới, dặn dòng đầu tiên: đọc `engine/agents/ai-reviewer.md` và làm đúng theo đó.
   - Công cụ không có subagent: mở một phiên mới, không mang hội thoại, đưa `engine/agents/ai-reviewer.md` và danh sách đường dẫn.
-- Trước khi gọi, AI điều phối chạy kiểm bằng máy và lưu kết quả vào `verification/<slug>-machine.md`: `po-tools.py check` của stage, cộng `po-tools.py trace` với stage 2.4 và 2.42. Reviewer dùng kết quả này thay cho việc tự đếm.
+- Trước khi gọi, AI điều phối chạy kiểm bằng máy và lưu kết quả vào `verification/<slug>-machine.md`: `po-tools.py check` của stage, cộng `po-tools.py trace` với stage 2.4. Reviewer dùng kết quả này thay cho việc tự đếm.
 - Ngay trước khi gọi, chạy `python3 engine/scripts/po-tools.py review-start intents/<intent> <slug>`. Lệnh ghi dấu của artifact vào `reviews/review-<slug>-<NN>.digest` và in số lần review `NN`. Truyền cho reviewer đúng đường dẫn `reviews/review-<slug>-<NN>.md`. Lệnh approve so dấu này với artifact lúc duyệt: artifact đổi sau mốc review thì approve từ chối, theo cách AWS gắn biên nhận review với đúng bản đã review.
 - Truyền đường dẫn, không dán nội dung: file stage trong `engine/stages/`, questions file, artifact cần review, artifact đầu vào, `GLOSSARY.md`, file KB liên quan, `verification/<slug>-machine.md`, và sổ finding `reviews/findings-<slug>.md` từ lần thứ hai.
 - Không truyền: `memory.md`, file review cũ, bản nháp, lý luận của AI soạn thảo.
@@ -30,7 +30,7 @@ AI điều phối giữ một sổ cho mỗi stage, `reviews/findings-<slug>.md`
 # Sổ finding: <slug>
 | ID | Lần | Mức | Vị trí | Finding | Trạng thái | Quyết định của PO |
 |---|---|---|---|---|---|---|
-| R-01 | 01 | Major | requirements.md > FR4 | Chưa nói dữ liệu trước 01/09 xử lý sao | Open | |
+| R-01 | 01 | Major | stories.md > ST2 > Business rule | Chưa nói dữ liệu trước 01/09 xử lý sao | Open | |
 ```
 
 - Sau mỗi review: cấp ID tiếp theo cho finding mới, `R-NN`; cập nhật trạng thái finding cũ theo review: Fixed, Open.
@@ -57,7 +57,7 @@ Bản đầy đủ nằm ở `engine/agents/ai-reviewer.md` mục Kiểm gì: n�
 ## New findings
 | Severity | Location | Finding | Required action |
 |---|---|---|---|
-| Major | requirements.md > FR4 | Chưa nói dữ liệu trước 01/09 xử lý sao | Thêm một dòng ở FR4 hoặc đưa vào Out of scope |
+| Major | stories.md > ST2 > Business rule | Chưa nói dữ liệu trước 01/09 xử lý sao | Thêm rule cho dữ liệu cũ ở ST2, hoặc đưa vào Ngoài phạm vi |
 
 ## Summary
 Một hai câu: điều lớn nhất đang cản, hoặc vì sao đã sẵn sàng.

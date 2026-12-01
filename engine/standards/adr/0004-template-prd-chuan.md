@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Trạng thái | Đã quyết, thay template PRD theo sản phẩm từng nằm trong domain pack |
+| Trạng thái | Đã thay bằng ADR 0005 ngày 2026-12-01: repo không còn PRD. Trước đó thay template PRD theo sản phẩm từng nằm trong domain pack |
 | Ngày | 2026-10-20 |
 | Người quyết định | PO phụ trách PO-Workflow |
 

@@ -7,9 +7,9 @@ created: 2026-10-10
 # Intent: Chứng chỉ PDF
 
 ## Request
-Fixture cho selftest của jira-sync: cùng PRD với fixture story-list. US1 đã đẩy ở PRD v0.9, US4 có trên Jira nhưng không còn trong PRD.
+Fixture cho selftest của jira-sync: stories.md đã duyệt bản 1.0. ST1 đã đẩy ở bản 0.9 thành APP-11; ST9 có trên Jira nhưng không còn trong danh sách.
 
-| Mục | Giá trị |
+## References
+| Loại | Nguồn |
 |---|---|
-| Figma | https://www.figma.com/design/abc/Cert |
-| Jira Epic / Story | Epic APP-8 · U2: APP-9 |
+| Jira Epic | APP-8 |

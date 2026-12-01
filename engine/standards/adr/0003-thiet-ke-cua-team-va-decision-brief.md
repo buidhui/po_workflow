@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Trạng thái | Đã quyết, thay phần checkpoint của ADR 0002 |
+| Trạng thái | Đã thay bằng ADR 0005 ngày 2026-12-01: repo không còn bước thiết kế của các team. Trước đó thay phần checkpoint của ADR 0002 |
 | Ngày | 2026-10-20 |
 | Người quyết định | PO phụ trách PO-Workflow |
 

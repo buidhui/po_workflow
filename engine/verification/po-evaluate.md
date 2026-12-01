@@ -1,7 +1,7 @@
 # Checklist: Đánh giá giải pháp
 
-- [ ] **[BLOCK]** Tính năng đã phát hành; PRD đọc là bản đã duyệt mới nhất
-- [ ] Mỗi `SC<n>` của PRD mục 2 có một dòng: thực tế, ngày đo, nguồn và người cung cấp, kết quả
+- [ ] **[BLOCK]** Mọi story phục vụ mục tiêu được đo đã phát hành; Intent Statement đọc là bản đã duyệt mới nhất
+- [ ] Mỗi mục tiêu `O<n>` của Intent Statement có một dòng: thực tế, ngày đo, nguồn và người cung cấp, kết quả
 - [ ] **[BLOCK]** Không có số do AI tự đặt; chưa đo được thì ghi lý do
 - [ ] Mỗi tiêu chí Chưa đạt có nguyên nhân thuộc giải pháp hoặc thuộc tổ chức, kèm bằng chứng
 - [ ] Rủi ro trong sổ rủi ro đã cập nhật trạng thái

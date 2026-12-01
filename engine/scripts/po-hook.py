@@ -6,7 +6,8 @@
 - PreToolUse của Edit, Write, MultiEdit, NotebookEdit: chặn AI tự đổi phần state.md do engine giữ (đánh [x], bỏ qua
   stage [S], mở lại stage đã duyệt, đổi profile, Switches, Open CR), đổi trạng thái CR trong decisions.md, sửa phần thân
   artifact đã duyệt, sửa dòng DEC cũ, AI Reviewer ghi ngoài reviews/, phiên chính sửa file review đã có, file digest,
-  hoặc stories/jira-map.json, stories/jira-plan.json của lệnh jira-sync.
+  stories/jira-map.json, stories/jira-plan.json của lệnh jira-sync, hoặc file Story Brief stories/<mã story>.md do lệnh
+  stories --write sinh.
   Các chuyển trạng thái này đi qua lệnh skip, profile, switch, cr, reopen, approve của po-tools.py, đòi lời PO, như
   ENGINE_OWNED_STATE_TRANSITIONS của AWS.
 - PreToolUse của Bash: chặn lệnh đụng sổ lượt người, lệnh sửa state.md, decisions.md, archive/ bằng shell, và subagent
@@ -29,7 +30,7 @@ _spec.loader.exec_module(T)
 
 KEEP_TURNS = 200
 FILE_TOOLS = ("Edit", "Write", "MultiEdit", "NotebookEdit")
-WRITE_CMDS = re.compile(r"po-tools\.py\s+(approve|archive|migrate|review-start|skip|profile|switch|cr|reopen|sign-start|jira-sync)\b")
+WRITE_CMDS = re.compile(r"po-tools\.py\s+(approve|archive|review-start|skip|profile|switch|cr|reopen|jira-sync|stories\s+\S+\s+--write)\b")
 GUARDED = r"(?:(?:state|decisions)\.md\b|/archive/|\.digest\b|jira-(?:map|plan)\.json\b)"
 SHELL_EDIT = re.compile(r"\bsed\s+-[a-zA-Z]*i|\bperl\s+-[a-zA-Z]*i|\btee\b|\bmv\b|\bcp\b|\brm\b|python3?\s+-c|\btruncate\b")
 GUARDED_SHELL = re.compile(GUARDED)
@@ -153,7 +154,10 @@ def pre_file(payload):
     if inner in ("stories/jira-map.json", "stories/jira-plan.json"):
         return deny("%s do po-tools.py jira-sync ghi, không sửa tay. Kết quả đẩy lên Jira ghi bằng jira-sync --record." % inner)
     if re.fullmatch(r"reviews/[a-z0-9.-]+\.digest", inner):
-        return deny("File digest do po-tools.py review-start hoặc sign-start ghi, không sửa tay.")
+        return deny("File digest do po-tools.py review-start ghi, không sửa tay.")
+    if re.fullmatch(r"stories/[A-Z][A-Z0-9]*-F\d+-ST\d+\.md", inner):
+        return deny("%s là Story Brief do po-tools.py stories --write sinh từ stories.md đã duyệt, làm đầu vào cho intent AWS AI-DLC. "
+                    "Không sửa tay: đổi nội dung thì sửa stories.md qua /change-request, sau đó chạy lại /po-stories." % inner)
     if re.fullmatch(r"reviews/review-[a-z0-9-]+-\d+\.md", inner) and path.exists():
         return deny("File review là kết quả của AI Reviewer, phiên chính không sửa. Phản hồi finding ghi ở gate và decisions.md; "
                     "cần review lại thì chạy review-start và gọi reviewer.")
@@ -189,7 +193,7 @@ def pre_bash(payload):
     if re.search(r"\.po/|turns\.jsonl|po-hook", cmd):
         return deny("Sổ lượt người trong .po/ chỉ hook ghi và chỉ po-tools.py đọc; lệnh shell không đụng tới.")
     if payload.get("agent_type") and WRITE_CMDS.search(cmd):
-        return deny("Subagent không chạy lệnh ghi của po-tools.py (approve, archive, migrate, review-start). "
+        return deny("Subagent không chạy lệnh ghi của po-tools.py (approve, archive, review-start, stories --write, jira-sync). "
                     "Phiên chính chạy sau khi PO quyết.")
     if REDIRECT_INTO.search(cmd) or (GUARDED_SHELL.search(cmd) and SHELL_EDIT.search(cmd)):
         return deny("Không sửa state.md, decisions.md, archive/, file digest hay jira-map.json bằng lệnh shell. Dùng Edit để hook kiểm được, "

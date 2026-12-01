@@ -1,4 +1,4 @@
-> Nguồn: AWS AI-DLC Workflows, commit `0488aff` sau bản 2.11.0, `core/knowledge/aidlc-product-agent/requirements-guide.md`, giấy phép MIT-0 (Amazon.com, Inc. or its affiliates). Chép nguyên văn ngày 2026-10-09, chưa chỉnh theo sản phẩm; đường dẫn `aidlc/...` trong bài là của AWS, không có trong repo này. Stage đọc: 2.3 Requirements Analysis.
+> Nguồn: AWS AI-DLC Workflows, bản 2.11.5, commit `30d674e`, `core/knowledge/aidlc-product-agent/requirements-guide.md`, giấy phép MIT-0 (Amazon.com, Inc. or its affiliates). Chép nguyên văn ngày 2026-10-09, đối chiếu lại ngày 2026-12-01, chưa chỉnh theo sản phẩm; đường dẫn `aidlc/...` trong bài là của AWS, không có trong repo này. Stage đọc: 2.3 Requirements Analysis.
 
 # Requirements Guide
 
@@ -81,7 +81,7 @@ For every system, verify coverage of:
 ```
 | Req ID | Description | Priority | Status | Design Ref | Unit Ref | Test Ref |
 |--------|-------------|----------|--------|------------|----------|----------|
-| FR-001 | [summary]   | Must     | Approved | AD-003   | U-007    | TC-012   |
+| FR1    | [summary]   | Must     | Approved | AD-003   | U7       | TC-012   |
 ```
 
 Every cell should be filled. Empty cells indicate gaps:

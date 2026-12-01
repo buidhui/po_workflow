@@ -3,6 +3,6 @@
  "tool_name": "Bash",
  "agent_type": "general-purpose",
  "tool_input": {
-  "command": "python3 engine/scripts/po-tools.py approve intents/gate-guards requirements-analysis --words \"ok\""
+  "command": "python3 engine/scripts/po-tools.py approve intents/gate-guards story-breakdown --words \"ok\""
  }
 }

@@ -3,7 +3,7 @@ intent: <slug>
 artifact: user-guide
 feature: <SP-FNNN>
 audience: <đối tượng người dùng, mỗi đối tượng một bài>
-source: <prd@version>
+source: <stories@version, mã story đầy đủ đã phát hành>
 ---
 # <Tên thao tác hoặc tính năng, theo cách người dùng gọi>
 
@@ -37,7 +37,7 @@ Kết quả: <người dùng thấy gì khi xong>
 
 ## 3. Lưu ý và quy tắc nghiệp vụ
 
-- <business rule của PRD, viết lại bằng ngôn ngữ người dùng: điều được phép, không được phép, và vì sao>
+- <business rule của brief, viết lại bằng ngôn ngữ người dùng: điều được phép, không được phép, và vì sao>
 
 ## 4. Lỗi thường gặp và cách xử lý
 

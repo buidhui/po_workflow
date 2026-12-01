@@ -1,6 +1,6 @@
 ---
 intent: <slug>
-profile: <S|M|L>
+profile: <M|L>
 depth: <Minimal|Standard|Comprehensive>
 status: Running
 ---
@@ -8,7 +8,7 @@ status: Running
 
 | | |
 |---|---|
-| Profile | <S / M / L>, lý do: <một dòng> |
+| Profile | <M / L>, lý do: <một dòng> |
 | Depth | <Minimal / Standard / Comprehensive> |
 | Answer mode | <chưa chọn / Guide me / Edit file / Chat> |
 | Switches | summary confirmation: <on/off> · reviewer: <on/off> · learnings: <on/off> |
@@ -23,12 +23,9 @@ Ký hiệu: `[ ]` chưa làm · `[-]` đang làm · `[?]` chờ duyệt · `[R]`
 - [ ] 1.4 scope-definition
 - [ ] 1.7 approval-handoff
 ### INCEPTION
-- [ ] 2.3 requirements-analysis
 - [ ] 2.31 impact-analysis
 - [ ] 2.32 solution-options
-- [ ] 2.4 user-stories
-- [ ] 2.42 prd-generation
-- [ ] 2.43 design-alignment
+- [ ] 2.4 story-breakdown
 
 ## Current
 | | |
@@ -43,8 +40,14 @@ Ký hiệu: `[ ]` chưa làm · `[-]` đang làm · `[?]` chờ duyệt · `[R]`
 | Artifact | Version | Status | Approved | Bản đăng |
 |---|---|---|---|---|
 | initiative-brief | | | | |
-| decision-brief | | | | |
-| prd | | | | |
+| stories | | | | |
+
+## Story
+Mỗi story một dòng sau gate 2.4; `/story-done` cập nhật khi story merge hoặc phát hành.
+
+| Story | Jira | Intent AWS | Trạng thái | Ngày |
+|---|---|---|---|---|
+| <APP-F012-ST1> | <mã issue> | <nhãn intent AWS> | <chưa mở, đang làm, merged, released> | |
 
 ## Log
 - <YYYY-MM-DD HH:MM> created, profile <X>, bởi <tên>

@@ -1,9 +1,10 @@
-# Artifact nội bộ thiếu mục Assumptions & Open Questions phải có cảnh báo; --strict trả 1.
-[check requirements-analysis]
+# Artifact nội bộ thiếu mục Assumptions & Open Questions phải có cảnh báo; khối không có thẻ nguồn cũng vậy; --strict trả 1.
+[check scope-definition]
 mã thoát: 0
 có: Thiếu mục 'Assumptions & Open Questions'
-có: Thiếu mục bắt buộc của template engine/templates/requirements.md: '## 5. Assumptions & Open Questions'
+có: Thiếu mục bắt buộc của template engine/templates/scope-document.md: '## Assumptions & Open Questions'
+có: Khối khẳng định chưa có thẻ nguồn: "Lịch học chỉ hiện buổi của tuần này."
 
-[check requirements-analysis --strict]
+[check scope-definition --strict]
 mã thoát: 1
 có: Assumptions & Open Questions
