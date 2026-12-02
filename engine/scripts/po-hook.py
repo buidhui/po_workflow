@@ -30,8 +30,8 @@ _spec.loader.exec_module(T)
 
 KEEP_TURNS = 200
 FILE_TOOLS = ("Edit", "Write", "MultiEdit", "NotebookEdit")
-WRITE_CMDS = re.compile(r"po-tools\.py\s+(approve|archive|review-start|skip|profile|switch|cr|reopen|jira-sync|stories\s+\S+\s+--write)\b")
-GUARDED = r"(?:(?:state|decisions)\.md\b|/archive/|\.digest\b|jira-(?:map|plan)\.json\b)"
+WRITE_CMDS = re.compile(r"po-tools\.py\s+(approve|archive|review-start|skip|profile|switch|cr|reopen|jira-sync|stories\b[^|;&\n]*--write)")
+GUARDED = r"(?:(?:state|decisions)\.md\b|/archive/|\.digest\b|jira-(?:map|plan)\.json\b|stories/[A-Z][A-Z0-9]*-F\d+-ST\d+\.md\b)"
 SHELL_EDIT = re.compile(r"\bsed\s+-[a-zA-Z]*i|\bperl\s+-[a-zA-Z]*i|\btee\b|\bmv\b|\bcp\b|\brm\b|python3?\s+-c|\btruncate\b")
 GUARDED_SHELL = re.compile(GUARDED)
 REDIRECT_INTO = re.compile(r">{1,2}\s*['\"]?[^\s|;&]*" + GUARDED)

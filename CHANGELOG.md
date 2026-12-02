@@ -2,6 +2,46 @@
 
 Phiên bản của engine PO-Workflow. Số phiên bản ở file `VERSION`. Mỗi bản có dòng Tương thích với một trong ba giá trị: chỉ chép engine; chép engine và chạy migrate; phải sửa intent bằng tay. Mỗi bản có mục Nâng cấp nói rõ intent đang làm dở được xử lý như thế nào. VERSION chỉ tăng khi phát hành, kèm tag `engine-v<X.Y.Z>`; `po-tools.py selftest` kiểm VERSION khớp mục mới nhất ở đây. Repo của sản phẩm khác nhận bản mới theo 3 bước: chạy `python3 engine/scripts/po-tools.py engine-check` để biết file engine nào đã bị sửa tay; chép đè các file có trong `engine/MANIFEST.txt`; gộp `memory/team.md` theo dòng, giữ bài học của cả hai bên, không chép đè. `memory/project.md`, `domain/` và `intents/` giữ nguyên.
 
+## [3.0.1] - 2026-12-02
+
+Sửa lỗi sau rà soát độc lập engine 3.0.0: 13 lỗi script và các chỗ tài liệu mâu thuẫn hoặc còn sót luồng cũ.
+
+Tương thích: chỉ chép engine.
+
+### Sửa lỗi script
+- Tên story hoặc nội dung rule bắt đầu bằng chữ "Bỏ", như "Bỏ theo dõi khoá học", bị hiểu là story, rule đã bỏ. Nay chỉ ô Tên của story, ô Nội dung của rule ghi đúng "bỏ" hoặc "gộp vào ST<n>", có thể kèm lý do sau dấu phẩy, mới là bỏ.
+- Đổi mã ngắn sang mã đầy đủ bỏ sót mã ở cuối câu như "BR1." và trong khoảng mã như "ST1-ST2". Mã KB, mã AWS `BR1.1` và mã đầy đủ đã có vẫn giữ nguyên.
+- Bảng Danh sách story đọc từ tiêu đề cấp 1 tới hết file, nên bảng Kiểm cỡ và bảng trong brief bị đọc như danh sách story. Nay đọc theo đúng mục cấp 2; story ở bảng Kiểm cỡ mà không có trong danh sách được báo.
+- Tiêu chí T2, T3, T9 ghi ở bảng Kiểm cỡ khớp nhầm vào chữ ST2, ST3, ST9.
+- `check` chỉ bắt phụ thuộc vòng giữa hai story; nay bắt vòng bất kỳ độ dài.
+- Phụ thuộc vào story đã bỏ hoặc không có không bị báo: nay `check` cảnh báo, `dor` chưa đạt, file brief và kế hoạch Jira bỏ story đó khỏi dòng phải merge trước.
+- Nâng phiên bản danh sách story mà brief không đổi làm mọi story bị coi là đổi, ở Story List và kế hoạch Jira. Nay so phần thân brief, không so dòng tham chiếu.
+- Hai hàm `code_key` trùng tên làm stage 2.4 xếp trước 2.31, gồm ở dòng Current sau khi nhận change request mở lại hai stage. Nay một hàm cho cả mã stage và mã có tiền tố.
+- Mọi chữ "chặn" trong mục Câu hỏi còn mở bị coi là câu chặn. Nay chỉ câu ghi `(chặn)` hoặc "Chặn: có".
+- Mã O, S trong sơ đồ của brief bị báo như mã lọt ra ngoài; số dòng của cảnh báo rule trong brief lệch một.
+- Hook bỏ sót `stories --write` viết theo thứ tự tham số khác, và không chặn sửa file brief bằng lệnh shell.
+- `jira-sync --record`, `--remote` crash với JSON không phải object; `doctor` không nhận `sprint_weeks: 2 tuần`; `stories --story S2` nhận nhầm là ST2; tiêu đề `## ST1` không có dấu ngăn và rule dạng danh sách số không đọc được.
+- Fixture mới `stories-edge`; thêm ca hook vào `good`.
+
+### Trạng thái story và hiệu chỉnh cỡ, theo ADR 0005 mục bổ sung ngày 2026-12-02
+- Lệnh `/story-done` đổi tên thành `/story-status`, nhận ba trạng thái: `started` khi phía phát triển mở intent AWS, ghi nhãn intent và ngày bắt đầu; `merged`; `released`. `/po-stories` tạo bảng Story trong `state.md`, mỗi story một dòng, trạng thái `chưa mở`.
+- `/change-request` đọc trạng thái story để chọn cách xử lý: chưa mở thì sửa brief; started thì PO trả lời trong intent AWS; đã merge thì là yêu cầu mới.
+- Khi story merge, lệnh ghi số sprint thực tế và số câu AWS hỏi lại PO. Story vượt một sprint hoặc xong trong chưa tới nửa sprint thì hỏi PO có ghi lại không; PO đồng ý thì ghi ngay vào `memory/project.md` mục Cỡ story, không chờ gate. Trước đó vòng hiệu chỉnh cần gate nên không chạy được sau 2.4.
+
+### Sửa tài liệu
+- Bỏ dấu hiệu "thời gian kế hoạch nhiều sprint" khỏi profile L, vì hai story đã cần từ hai sprint nên mọi intent sẽ thành L. Thiếu dữ kiện để kết luận một story thì hỏi PO trước khi tạo intent.
+- Rule mới khi story gốc merge nhận thêm mã KB, giữ kèm mã đầy đủ. `/story-done` nhắc đồng bộ KB sang space AWS. `/po-stories` ghi tính năng Planned vào KB lần đầu sinh brief.
+- Khi tách story đang chạy trong AWS, phía phát triển nạp lại brief theo tag mới vào intent đang chạy.
+- Template `memory.md` và Related Features Map bỏ phần còn theo luồng cũ: nhật ký đưa ra tại gate, endpoint, API, NFR.
+- AI Reviewer có tiêu chí riêng cho intent statement và scope document, không dùng câu hỏi của story.
+- Corner checklist được quét ở 2.31 bước 3c và ở 2.4.
+- `/new-domain` hỏi nhịp sprint và repo AWS; nhãn người trả lời câu hỏi bỏ Design, Tech, QA.
+- Ngoại lệ một stage một lượt cho gate chung 1.1 và 1.4 của profile M. Ví dụ chia story không tự cắt phạm vi. Hướng dẫn nâng cấp 3.0.0 làm theo được với hook.
+- Các chỗ còn sót: profile S, tham chiếu mục sai, AGENTS.md về giá trị Tương thích, đọc artifact AWS ngoài repo, bỏ qua stage có điều kiện.
+
+### Nâng cấp
+- Chép engine. Intent đã qua gate 2.4 trên bản 3.0.0: thêm bảng Story vào `state.md` theo template mới, mỗi story một dòng, ghi trạng thái hiện tại bằng `/story-status`. Story đã ghi bỏ bằng câu khác "bỏ" hoặc "gộp vào ST<n>" ở ô Tên thì sửa lại ô đó qua change request. Câu hỏi còn mở còn chặn thì ghi thêm `(chặn)`.
+
 ## [3.0.0] - 2026-12-01
 
 Đổi luồng làm việc theo ADR 0005: repo chỉ phân tích nghiệp vụ và chia một yêu cầu thành các story; mỗi story có một Story Brief, là đầu vào của một intent AWS AI-DLC chạy trong một sprint ở phía phát triển. Bỏ PRD, Design Alignment và mọi bước của Design, Tech. Kèm đối chiếu với AWS AI-DLC Workflows 2.11.5.
@@ -38,7 +78,7 @@ Tương thích: phải sửa intent bằng tay.
 - Bỏ lựa chọn Reject Initiative ở gate 1.7, theo AWS 2.11.3. PO dừng hẳn intent bằng lời ở bất cứ lúc nào: AI hỏi lại một câu, ghi DEC kèm lý do, `state.md` chuyển Archived.
 
 ### Nâng cấp
-- Intent đang chạy theo luồng PRD không chuyển tự động. Intent đã qua 2.42 hoặc 2.43: làm xong trên bản engine cũ, hoặc coi như đã bàn giao và chỉ dùng tiếp `/generate-user-guide` bằng tay. Intent chưa tới 2.4: sửa `state.md` bằng tay, bỏ dòng 2.3, 2.42, 2.43, đổi dòng `2.4 user-stories` thành `2.4 story-breakdown`, bỏ cột Unit, thêm cột Story ở `scope-document.md` qua change request nếu 1.4 đã duyệt; `requirements.md` đã duyệt giữ làm nguồn cho 2.4.
+- Intent đang chạy theo luồng PRD không chuyển tự động. Intent đã qua 2.42 hoặc 2.43: làm xong trên bản engine cũ, hoặc coi như đã bàn giao và chỉ dùng tiếp `/generate-user-guide` bằng tay. Intent chưa tới 2.4: PO tự sửa `state.md` trong trình soạn thảo, vì hook không cho AI xoá dòng stage, bỏ dòng 2.3, 2.42, 2.43, đổi dòng `2.4 user-stories` thành `2.4 story-breakdown`, bỏ cột Unit, thêm cột Story ở `scope-document.md` qua change request nếu 1.4 đã duyệt; `requirements.md` đã duyệt giữ làm nguồn tuỳ chọn cho 2.4. Intent đã duyệt 2.4 User Stories mà chưa tới 2.42: PO mở lại 2.4 bằng tay như trên, đổi slug, AI viết `stories.md` từ `stories.md` cũ, gom các user story theo Unit thành story. Intent profile S cũ: nếu chưa tới 2.42 thì đưa yêu cầu thẳng vào AWS AI-DLC và đóng intent.
 - `domain.md` thêm khoá `sprint_weeks` và dòng nhịp làm việc, AWS AI-DLC ở mục 1; `doctor` cảnh báo cho tới khi có.
 - Đưa knowledge base của sản phẩm vào knowledge của space AWS ở repo code, và thống nhất với phía phát triển cách mở intent theo `engine/standards/handoff-rules.md`.
 - `memory/team.md` còn bài học về PRD: người giữ engine quyết giữ, sửa hay bỏ.

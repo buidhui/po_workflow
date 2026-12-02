@@ -17,13 +17,21 @@ Hỏi: *thay đổi này làm sai lệch kết luận của stage nào?* Lấy s
 | Phát hiện ảnh hưởng mới | 2.31 | 2.32 trở đi |
 | Đổi hướng giải | 2.32 | 2.4 |
 | Rule nghiệp vụ, tách, gộp, thêm story, nội dung brief | 2.4 | chỉ story bị chạm; sinh lại brief, Story List, đẩy lại Jira |
-| AWS Units Generation cho thấy story vượt một sprint | 2.4 | tách story theo `engine/standards/story-splitting.md` mục 9; story đang chạy trong AWS giữ mã, phần tách ra nhận số mới |
-| Quyết định PO đưa ra trong một intent AWS chạm tới story chưa bắt đầu | 2.4 | sửa brief của story đó trước khi mở intent của nó |
+| AWS Units Generation cho thấy story vượt một sprint | 2.4 | tách story theo `engine/standards/story-splitting.md` mục 5 và 9; story đang chạy trong AWS giữ mã, phần tách ra nhận số mới |
+| Quyết định PO đưa ra trong một intent AWS chạm tới story còn `chưa mở` | 2.4 | sửa brief của story đó trước khi mở intent của nó |
 | Chỉ đổi User Guide | user-guide | — |
 
 Ví dụ: một rule mới như "người dùng bị khoá thì không gửi được" là business rule, nhưng nó thêm một nhánh mà Impact Matrix chưa quét, nên re-entry từ 2.31 và chảy qua 2.4; sửa riêng brief là chưa đủ. Ví dụ của domain ở `domain.md` mục 5.
 
-Story đã vào AWS và đang chạy: thay đổi chạm story đó là việc của intent AWS đang chạy, PO trả lời trong intent; chỉ sửa `stories.md` khi cần giữ các story khác nhất quán.
+Trước khi chọn cách xử lý, đọc trạng thái của story bị chạm ở bảng Story trong `state.md`, do `/story-status` ghi:
+
+| Trạng thái | Cách xử lý |
+|---|---|
+| `chưa mở` | Sửa brief qua change request trên 2.4, sinh lại brief |
+| `started` | Thay đổi là việc của intent AWS đang chạy, PO trả lời trong intent; chỉ sửa `stories.md` khi cần giữ các story khác nhất quán, hoặc khi tách story vượt sprint |
+| `merged`, `released` | Thay đổi là yêu cầu mới: intent mới của repo này, hoặc thẳng vào AWS nếu chỉ là một story |
+
+Bảng Story chưa có dòng của story: hỏi PO story đã mở intent AWS chưa, ghi bằng `/story-status` trước khi xử lý.
 
 ## 3. Ghi CR và chụp archive
 - Thêm `CR<n>` vào bảng Change requests của `decisions.md`, trạng thái Chờ quyết. Không có file change-requests riêng; phân tích dài thì viết vào `inputs/change-requests.md` và trỏ từ bảng. Hook không cho AI ghi trạng thái khác hay sửa trạng thái của CR đã có.
@@ -32,7 +40,7 @@ Story đã vào AWS và đang chạy: thay đổi chạm story đó là việc c
 ## 3b. Đánh giá, PO quyết Nhận, Hoãn hoặc Bác
 Theo BABOK 5.4 Assess Requirements Changes và 5.5 Approve Requirements. Trước khi sửa artifact nào, AI điền các cột đánh giá của dòng CR: mã bị chạm (story, rule, hạng mục In scope) và story nào đã lên Jira, đang chạy trong AWS hoặc đã merge; mục tiêu hay tiêu chí thành công nào bị ảnh hưởng; effort tương đối và mốc cứng ở `scope-document.md`; độ khẩn; rủi ro mới, ghi vào sổ rủi ro với mã `RK<n>`. PO quyết:
 - Nhận: chạy tiếp mục 4.
-- Hoãn: chuyển vào Potential scope của `scope-document.md` hoặc một intent mới, ghi lý do.
+- Hoãn: ghi lý do ở dòng CR; khi 1.4 được mở lại vì thay đổi khác thì chuyển nội dung vào Potential scope, hoặc mở một intent mới.
 - Bác: ghi lý do và báo người yêu cầu.
 Sau khi PO trả lời, AI chạy `po-tools.py cr <intent> CR<n> <nhan|hoan|bac> --words "<lời PO>"`; Nhận kèm `--reopen <stage-slug>[,<stage-slug>]` là các stage mở lại theo mục 2. Lệnh đổi cột Trạng thái, ghi DEC nguyên văn, đưa stage đã duyệt về `[R]`, ghi Open CR trong `state.md`. Hook chặn sửa tay artifact của stage đã duyệt, nên không có đường sửa nào khác. Thay đổi nhỏ trong stage đang mở không cần bước này.
 

@@ -45,7 +45,7 @@ Profile quyết định số stage. Khi tạo intent, AI xét trước yêu cầ
 |---|---|---|---|
 | Không tạo intent | Một vai và một mục tiêu, chạm một module, không đổi rule mà tính năng khác đang dùng, không chạm tính năng Hidden, vừa một sprint, không có tiêu chí trần nào | PO đưa thẳng yêu cầu vào AWS AI-DLC | 0 |
 | M | Từ hai story, chạm tối đa hai module, không đổi rule đang được tính năng khác dùng, hướng giải đã rõ | 1.1 và 1.4 duyệt chung, 2.31, 2.4 | 3 |
-| L | Một trong các dấu hiệu: từ ba module, đổi rule đang được tính năng khác dùng, chạm tính năng Hidden, nhiều hướng giải, thời gian kế hoạch nhiều sprint, không hoàn tác được về nghiệp vụ | 1.1, 1.4, 1.7, 2.31, 2.4; 1.2 và 2.32 khi cần | 5 tới 7 |
+| L | Một trong các dấu hiệu: từ ba module, đổi rule đang được tính năng khác dùng, chạm tính năng Hidden, nhiều hướng giải, không hoàn tác được về nghiệp vụ | 1.1, 1.4, 1.7, 2.31, 2.4; 1.2 và 2.32 khi cần | 5 tới 7 |
 
 Gate là điểm dừng bắt buộc. AI không chuyển sang stage tiếp theo khi chưa có lời duyệt rõ ràng, vì mỗi artifact là nền cho artifact sau: lỗi ở Impact Matrix không được phát hiện sẽ đi thẳng vào Story Brief và vào intent AWS của từng story.
 
@@ -105,7 +105,7 @@ po-workflow/
 ├── CHANGELOG.md · VERSION     phiên bản quy trình và cách nâng cấp
 ├── engine/                    quy trình dùng chung cho mọi sản phẩm
 │   ├── stages/                mỗi stage một file
-│   ├── commands/              lệnh: po, new-intent, po-status, po-review, po-replay, po-stories, story-done, po-evaluate, change-request, generate-user-guide, new-domain
+│   ├── commands/              lệnh: po, new-intent, po-status, po-review, po-replay, po-stories, story-status, po-evaluate, change-request, generate-user-guide, new-domain
 │   ├── protocol/              quy định chung: stage, gate, review, câu hỏi, profile
 │   ├── templates/             mẫu artifact, mẫu domain, mẫu yêu cầu
 │   ├── verification/          checklist của từng stage và từng lệnh
@@ -155,7 +155,7 @@ Khi tạo intent, AI tạo thư mục `intents/<YYMMDD>-bao-cao-giai-doan-1/`, c
 /po 261009-bao-cao-giai-doan-1
 ```
 
-Mỗi lần gọi, AI đọc `state.md` và chạy stage kế tiếp hoặc tiếp tục stage đang làm dở. Khi làm nhiều intent song song, luôn ghi tên intent trong lệnh. Không có lệnh riêng cho từng stage; muốn chạy một stage cụ thể thì yêu cầu "chạy 2.31". Khi mọi stage đã duyệt hoặc bỏ qua, `/po` gợi ý việc tiếp theo: `/po-stories`, `/story-done` hoặc `/generate-user-guide`.
+Mỗi lần gọi, AI đọc `state.md` và chạy stage kế tiếp hoặc tiếp tục stage đang làm dở. Khi làm nhiều intent song song, luôn ghi tên intent trong lệnh. Không có lệnh riêng cho từng stage; muốn chạy một stage cụ thể thì yêu cầu "chạy 2.31". Khi mọi stage đã duyệt hoặc bỏ qua, `/po` gợi ý việc tiếp theo: `/po-stories`, `/story-status` hoặc `/generate-user-guide`.
 
 Mỗi stage đi qua bảy bước: AI đọc thông tin nền, hỏi, tóm tắt để PO xác nhận, viết artifact, tự kiểm tra, ghi nhật ký, trình gate. Cách trả lời ở mục 5.
 
@@ -331,28 +331,35 @@ Lệnh cuối cập nhật `intents/INDEX.md`, mỗi story một dòng: tên, b�
 python3 engine/scripts/po-tools.py dor intents/<intent>
 ```
 
-Thêm `--story ST2` để kiểm riêng một story. Script in story nào đạt, story nào chưa và lý do, theo năm điều kiện ở `engine/standards/handoff-rules.md` mục Điều kiện sẵn sàng: `stories.md` đã duyệt; brief đủ mười mục; brief không còn `❓PO` và không còn câu hỏi chặn; rule mới trích đúng nguyên văn; story phụ thuộc cũng đạt. Kết quả cũng ghi ở cột Comment của file CSV. Chỉ bàn giao các story đạt. Thiết kế, ước lượng và tiêu chí chấp nhận chi tiết diễn ra trong intent AWS.
+Thêm `--story ST2` để kiểm riêng một story. Script in story nào đạt, story nào chưa và lý do, theo năm điều kiện ở `engine/standards/handoff-rules.md` mục Điều kiện sẵn sàng: `stories.md` đã duyệt; brief đủ mười mục; brief không còn `❓PO` và không còn câu hỏi ghi `(chặn)`; rule mới trích đúng nguyên văn; story phụ thuộc cũng đạt. Kết quả cũng ghi ở cột Comment của file CSV. Chỉ bàn giao các story đạt. Thiết kế, ước lượng và tiêu chí chấp nhận chi tiết diễn ra trong intent AWS.
 
-Knowledge base của sản phẩm cần nằm trong knowledge của space AWS để mọi intent cùng đọc rule đang có. PO đưa knowledge base vào đó một lần, và cập nhật khi knowledge base đổi.
+Knowledge base của sản phẩm cần nằm trong knowledge của space AWS để mọi intent cùng đọc rule đang có. PO đưa knowledge base vào đó, và đồng bộ lại mỗi khi knowledge base đổi, nhất là sau `/story-status`.
 
-### 7.4 Khi story merge hoặc phát hành
+### 7.4 Khi story bắt đầu, merge hoặc phát hành
 
-Phía phát triển báo PO khi một story merge hoặc phát hành tới người dùng. PO chạy:
+`/po-stories` tạo bảng Story trong `state.md`, mỗi story một dòng, trạng thái `chưa mở`. Phía phát triển báo PO khi mở intent AWS cho một story, khi story merge và khi story phát hành tới người dùng. PO chạy:
 
 ```
-/story-done 261009-bao-cao-giai-doan-1 ST1 merged
-/story-done 261009-bao-cao-giai-doan-1 ST1 released
+/story-status 261009-bao-cao-giai-doan-1 ST1 started
+/story-status 261009-bao-cao-giai-doan-1 ST1 merged
+/story-status 261009-bao-cao-giai-doan-1 ST1 released
 ```
 
-AI không tự suy trạng thái từ Jira hay repo code; PO là người báo. Với `merged`, AI:
+AI không tự suy trạng thái từ Jira hay repo code; PO là người báo. Trạng thái này quyết định cách xử lý khi yêu cầu đổi: story `chưa mở` thì sửa brief, story `started` thì PO trả lời trong intent AWS đang chạy, story đã `merged` thì thay đổi là yêu cầu mới.
 
-1. Cập nhật knowledge base theo phần story thay đổi. Rule mới của story, như `BR1`, nhận mã của knowledge base dạng `BR-<MODULE>-NN`, ghi nguồn là mã story đầy đủ và bản danh sách story. Story làm khác brief thì AI ghi theo cái đã làm và nói PO một dòng.
+Với `started`, AI kiểm story đạt điều kiện sẵn sàng và story phụ thuộc đã merge, sau đó ghi nhãn intent AWS và ngày bắt đầu.
+
+Với `merged`, AI:
+
+1. Cập nhật knowledge base theo phần story thay đổi. Rule mới của story, như `BR1`, nhận thêm mã của knowledge base dạng `BR-<MODULE>-NN`, giữ kèm mã đầy đủ, ghi nguồn là mã story đầy đủ và bản danh sách story. Story làm khác brief thì AI ghi theo cái đã làm và nói PO một dòng.
 2. Ghi phần của story là Hidden khi người dùng chưa thấy tính năng.
-3. Báo story nào đang chờ story này merge và nay bắt đầu được.
+3. Ghi số sprint thực tế, tính từ ngày bắt đầu tới ngày merge theo độ dài sprint, và số câu AWS hỏi lại PO.
+4. Story vượt một sprint hoặc xong trong chưa tới nửa sprint: AI hỏi PO có ghi lại để chia story lần sau không, kèm đặc điểm nghiệp vụ của story. PO đồng ý thì AI ghi ngay vào `memory/project.md` mục Cỡ story, không chờ gate.
+5. Báo story nào đang chờ story này merge và nay bắt đầu được, và nhắc đồng bộ knowledge base sang space AWS.
 
 Với `released`, AI đổi trạng thái phần của story trong knowledge base từ Hidden sang Active; chưa chạy bước `merged` thì AI làm bước đó trước. Sau đó AI xét cột Việc của người dùng trong bảng Danh sách story: việc nào có mọi story liên quan đã phát hành thì AI đề xuất viết User Guide cho việc đó.
 
-Cả hai trường hợp đều ghi trạng thái, ngày và mã issue Jira vào bảng Story của `state.md`, cùng một dòng Log. Story xong khác thời gian dự kiến, như vượt sprint hoặc xong quá sớm, thì AI hỏi PO có ghi lại không. Bài học được giữ vào `memory/project.md` qua vòng học, để tiêu chí T1 về thời gian có ngưỡng thật cho lần chia story sau. `/story-done` không sửa `stories.md` hay file brief.
+Mọi trạng thái đều ghi vào bảng Story của `state.md`, cùng một dòng Log. Bài học về cỡ story cho tiêu chí T1 về thời gian một ngưỡng thật cho lần chia story sau. Mọi story đã phát hành thì AI đề xuất đóng intent. `/story-status` không sửa `stories.md` hay file brief.
 
 ### 7.5 User Guide và đánh giá sau phát hành
 
@@ -360,7 +367,7 @@ Cả hai trường hợp đều ghi trạng thái, ngày và mã issue Jira vào
 /generate-user-guide <intent>
 ```
 
-User Guide viết theo việc của người dùng, không viết theo story. AI hỏi việc nào cần viết; mọi story của việc đó phải đã ghi `released` qua `/story-done`, nếu chưa thì AI dừng và nói story nào còn thiếu. Nguồn theo thứ tự tin cậy: sản phẩm đang chạy, artifact AWS của các intent liên quan khi đường dẫn đã ghi trong `domain.md`, Story Brief, knowledge base. Bài viết nằm ở `user-guide/` trong intent; việc đã có bài thì story sau cập nhật bài đó.
+User Guide viết theo việc của người dùng, không viết theo story. AI hỏi việc nào cần viết; mọi story của việc đó phải đã ghi `released` qua `/story-status`, nếu chưa thì AI dừng và nói story nào còn thiếu. Nguồn theo thứ tự tin cậy: sản phẩm đang chạy, artifact AWS của các intent liên quan khi đường dẫn đã ghi trong `domain.md`, Story Brief, knowledge base. Bài viết nằm ở `user-guide/` trong intent; việc đã có bài thì story sau cập nhật bài đó.
 
 ```
 /po-evaluate <intent>
@@ -400,8 +407,9 @@ Câu hỏi AWS gắn vai Product owner do PO trả lời ngay trong intent AWS. 
 
 | Khi nào | Báo PO | PO làm gì |
 |---|---|---|
-| Story merge | Mã story đầy đủ, mã issue Jira | Chạy `/story-done <intent> ST<n> merged`: cập nhật knowledge base, mở đường cho story phụ thuộc |
-| Story phát hành tới người dùng | Mã story đầy đủ | Chạy `/story-done <intent> ST<n> released`, xét viết User Guide |
+| Mở intent AWS cho story | Mã story đầy đủ, nhãn intent AWS | Chạy `/story-status <intent> ST<n> started` |
+| Story merge | Mã story đầy đủ, mã issue Jira, số câu AWS đã hỏi PO | Chạy `/story-status <intent> ST<n> merged`: cập nhật knowledge base, ghi số sprint thực tế, mở đường cho story phụ thuộc |
+| Story phát hành tới người dùng | Mã story đầy đủ | Chạy `/story-status <intent> ST<n> released`, xét viết User Guide |
 | AWS Units Generation cho thấy story vượt một sprint | Dừng intent, báo story nào và phần nào lớn | Tách story qua `/change-request`; story đang chạy giữ mã, phần tách ra nhận số mới |
 | Story xong quá sớm hoặc vượt sprint | Thời gian thực tế | Ghi lại để hiệu chỉnh ngưỡng cỡ story |
 
@@ -429,7 +437,7 @@ Story: APP-F012-ST1
 | `/po-review <file>` | Review độc lập bằng AI Reviewer; thêm `--shadow` cho tài liệu người khác viết |
 | `/po-replay <intent>` | Tóm lược diễn biến của intent theo dòng thời gian: quyết định, review, story theo trạng thái, việc còn chặn. Dùng khi chuyển intent cho PO khác |
 | `/po-stories <intent>` | Sau gate 2.4: sinh Story Brief của từng story, kiểm điều kiện sẵn sàng, đẩy story lên Jira qua MCP hoặc sinh Story List để import |
-| `/story-done <intent> <ST n> <merged\|released>` | Ghi nhận một story đã merge hoặc phát hành: cập nhật knowledge base, bảng Story trong `state.md`, xét viết User Guide |
+| `/story-status <intent> <ST n> <started\|merged\|released>` | Ghi trạng thái một story: đã mở intent AWS, đã merge, đã phát hành. Cập nhật bảng Story trong `state.md`, knowledge base, số sprint thực tế; xét viết User Guide |
 | `/change-request <intent>` | Đổi hoặc bổ sung yêu cầu sau khi đã duyệt, tách story vượt sprint; PO quyết định Nhận, Hoãn hoặc Bác trước khi sửa |
 | `/generate-user-guide <intent>` | Viết User Guide cho một việc của người dùng khi mọi story của việc đó đã phát hành |
 | `/po-evaluate <intent>` | Đánh giá giải pháp sau phát hành theo mục tiêu `O<n>` của Intent Statement |
@@ -474,7 +482,7 @@ Frontmatter của `domain.md` có khoá `sprint_weeks` là độ dài một spri
 
 Cùng thư mục có các file KB theo `engine/standards/domain-kb.md`: mục lục, glossary, mô hình khái niệm, mỗi module một file, mô hình dữ liệu, phân quyền, tích hợp, sự kiện, số liệu phi chức năng, định hướng sản phẩm, và `corner-checklist.md` liệt kê corner case thường bị bỏ sót. Domain không chứa template; template của mọi artifact, kể cả danh sách story và User Guide, nằm trong `engine/templates/`. Kiến thức vai PO không phụ thuộc sản phẩm nằm ở `engine/knowledge/`.
 
-Knowledge base mô tả hệ thống như nó đang có. Rule mới của một story chỉ vào knowledge base khi story đó merge, qua `/story-done`; trước đó rule chỉ nằm trong brief. Lý do: knowledge base cũng nằm trong knowledge của space AWS, nên rule chưa được xây mà vào knowledge base sẽ làm AWS hiểu sai hệ thống ở các intent khác.
+Knowledge base mô tả hệ thống như nó đang có. Rule mới của một story chỉ vào knowledge base khi story đó merge, qua `/story-status`; trước đó rule chỉ nằm trong brief. Lý do: knowledge base cũng nằm trong knowledge của space AWS, nên rule chưa được xây mà vào knowledge base sẽ làm AWS hiểu sai hệ thống ở các intent khác.
 
 Knowledge base có ba giới hạn:
 
@@ -515,7 +523,7 @@ Ký hiệu chung trong artifact:
 | Story không đạt điều kiện sẵn sàng | Chạy `po-tools.py dor`, xử lý theo lý do script in ra |
 | Phía phát triển báo story vượt sprint | Chạy `/change-request` để tách story, theo mục 6 |
 | AWS hỏi PO nhiều câu nghiệp vụ trong một intent | Trả lời trong intent. Câu trả lời chạm story chưa bắt đầu thì sửa brief của story đó qua `/change-request`. Số câu AWS hỏi lại PO là thước đo brief đã chốt đủ quyết định chưa |
-| `/generate-user-guide` dừng vì còn story chưa phát hành | Chờ story đó phát hành, hoặc chạy `/story-done` nếu story đã phát hành mà chưa ghi |
+| `/generate-user-guide` dừng vì còn story chưa phát hành | Chờ story đó phát hành, hoặc chạy `/story-status` nếu story đã phát hành mà chưa ghi |
 | Không chụp được màn hình | Gõ `skip-screenshot`; AI để trống vị trí ảnh và liệt kê ảnh còn thiếu |
 
 Các hành vi sau là đúng thiết kế:
@@ -530,6 +538,6 @@ Các hành vi sau là đúng thiết kế:
 | AI không hỏi chi tiết field, validate, thông báo | Đó là phần đặc tả do AWS hỏi trong intent của từng story |
 | Artifact có nhiều `❓PO` | Knowledge base chưa phủ vùng đó và AI không được đoán |
 | AI không tự sửa theo finding của reviewer | PO quyết định sửa hoặc chấp nhận rủi ro |
-| Rule mới chưa có trong knowledge base sau khi duyệt 2.4 | Rule chỉ vào knowledge base khi story gốc merge, qua `/story-done` |
+| Rule mới chưa có trong knowledge base sau khi duyệt 2.4 | Rule chỉ vào knowledge base khi story gốc merge, qua `/story-status` |
 
-Người mới nên chạy trước một intent profile M với một yêu cầu nhỏ có thật gồm hai story, thử Request Changes ở một gate, đọc lại `decisions.md` và `state.md`, sau đó đưa một story vào AWS AI-DLC và ghi nhận bằng `/story-done` khi story đó merge.
+Người mới nên chạy trước một intent profile M với một yêu cầu nhỏ có thật gồm hai story, thử Request Changes ở một gate, đọc lại `decisions.md` và `state.md`, sau đó đưa một story vào AWS AI-DLC và ghi nhận bằng `/story-status` khi story đó merge.

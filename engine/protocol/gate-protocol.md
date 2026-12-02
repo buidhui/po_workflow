@@ -110,7 +110,7 @@ Sau script, AI tự làm hai việc: finding Accepted risk ghi vào bảng Accep
 - Intent cũ đã duyệt ở 0.x trước quy tắc này giữ nhánh 0.x và tăng số phụ.
 
 ### Gắn tag cho bản bàn giao
-Duyệt `stories`: script in tên tag gợi ý dạng `<intent>/stories-v1.0`. Sau khi commit, gắn tag và push tag. Brief đưa vào AWS lấy từ đúng bản đã duyệt, xem README mục 6. Duyệt xong thì chạy `/po-stories` để sinh file brief, Story List và đẩy lên Jira.
+Duyệt 2.4 Story Breakdown, artifact `stories.md`: script in tên tag gợi ý dạng `<intent>/stories-v1.0`. Sau khi commit, gắn tag và push tag. Brief đưa vào AWS lấy từ đúng bản đã duyệt, xem README mục 6. Duyệt xong thì chạy `/po-stories` để sinh file brief, Story List và đẩy lên Jira.
 
 ## Sửa lựa chọn bị ghi nhầm
 PO nói vừa rồi chọn nhầm:

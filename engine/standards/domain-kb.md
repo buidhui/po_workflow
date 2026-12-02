@@ -62,8 +62,9 @@ Template ở `engine/templates/domain/` có đủ các mục dưới đây.
 KB mô tả hệ thống như nó đang có, theo ADR 0005. AWS AI-DLC đọc knowledge của cả space, nên rule chưa được xây không vào KB.
 
 1. Khi danh sách story được duyệt ở 2.4: chỉ ghi tính năng vào bảng tính năng của `00-index.md` với trạng thái Planned, dẫn mã tính năng. Không ghi rule, dữ liệu, quyền của story chưa làm.
-2. Khi một story merge, qua `/story-done`: ghi phần story đó thay đổi vào file module, `glossary.md`, `data-model.md`, `permissions.md`, `events.md`, gồm rule mới `BR<n>` của story đổi sang mã `BR-<MODULE>-NN`; đối chiếu với artifact AWS của intent và sản phẩm thật, sửa chỗ làm khác brief. Người dùng chưa thấy thì trạng thái Hidden.
-3. Khi story phát hành tới người dùng, qua `/story-done`: đổi Hidden thành Active. Mọi story của tính năng đã phát hành thì tính năng thành Active. User Guide viết theo việc của người dùng, không gắn với bước này.
+2. Khi một story merge, qua `/story-status`: ghi phần story đó thay đổi vào file module, `glossary.md`, `data-model.md`, `permissions.md`, `events.md`, gồm rule mới `BR<n>` của story: nhận thêm mã `BR-<MODULE>-NN`, dòng rule ghi kèm mã đầy đủ `BR-<tính năng>-<n>` để brief của story sau tra được; đối chiếu với artifact AWS của intent và sản phẩm thật, sửa chỗ làm khác brief. Người dùng chưa thấy thì trạng thái Hidden.
+Sau bước 2 và bước 3, PO đồng bộ phần KB vừa đổi sang knowledge của space AWS.
+3. Khi story phát hành tới người dùng, qua `/story-status`: đổi Hidden thành Active. Mọi story của tính năng đã phát hành thì tính năng thành Active. User Guide viết theo việc của người dùng, không gắn với bước này.
 4. Khi một intent phát hiện KB sai hoặc thiếu: sửa ngay, ghi ngày ở `domain.md` mục 2 nếu đã đọc lại nguồn.
 5. Mỗi quý, hoặc khi `po-tools.py doctor` báo nguồn quá 30 ngày: đọc lại nguồn sống và cập nhật.
 

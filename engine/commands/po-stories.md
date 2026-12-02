@@ -8,7 +8,8 @@ Sau gate 2.4 Story Breakdown: sinh file Story Brief cho từng story, kiểm đi
 2. Xem trước: `python3 engine/scripts/po-tools.py stories intents/<slug>`. Script in mỗi story, mã `<tính năng>-ST<n>`, kèm tên, ưu tiên, phụ thuộc, Epic, kết quả điều kiện sẵn sàng và mã issue trên Jira nếu đã đẩy; báo nếu `domain.md` thiếu `jira_project_key`, `jira_project_name`, nếu `intent.md` thiếu Epic. Bảng Danh sách story không khớp các mục `## ST<n>` làm lệnh dừng; báo PO, vì sửa `stories.md` sau khi đã duyệt phải qua change request.
 3. Trình PO bảng xem trước. Story chưa đạt vì brief thiếu mục, còn `❓PO`, câu hỏi còn mở có chữ chặn, rule mới trích lệch, hoặc story phụ thuộc chưa đạt thì nói rõ từng lý do.
 4. Ghi file brief khi `stories.md` đã duyệt và PO đồng ý: `po-tools.py stories intents/<slug> --write`. Script ghi `stories/<tính năng>-ST<n>.md` cho mỗi story, mã đầy đủ, kèm dòng ghi bản danh sách story và người duyệt; và `stories/story-list-v<phiên bản>.csv` cho đường B. Đây là đầu vào của intent AWS.
-5. Chọn đường: phiên có công cụ Jira của MCP, như `createJiraIssue`, `editJiraIssue`, `searchJiraIssuesUsingJql`, thì dùng đường A; không có thì dùng đường B. PO muốn import CSV thì dùng đường B.
+5. Lần đầu ghi file brief của intent: ghi tính năng vào bảng tính năng của `domain/00-index.md` với trạng thái Planned, dẫn mã tính năng, theo `engine/standards/domain-kb.md` mục 5 bước 1. Không ghi rule hay dữ liệu của story chưa merge.
+6. Chọn đường: phiên có công cụ Jira của MCP, như `createJiraIssue`, `editJiraIssue`, `searchJiraIssuesUsingJql`, thì dùng đường A; không có thì dùng đường B. PO muốn import CSV thì dùng đường B.
 
 ## Đường A: đẩy qua Jira MCP
 
@@ -35,7 +36,8 @@ Script lập kế hoạch và ghi kết quả; AI gọi công cụ Jira. Script 
 ## Sau khi story lên Jira
 
 - Mỗi story mở một intent AWS AI-DLC ở repo code, theo `engine/standards/handoff-rules.md` mục Mở intent AWS: plan bỏ Ideation như `classic`, nêu tên file brief khi bắt đầu.
-- Story merge hoặc phát hành: chạy `/story-done` để cập nhật KB và biết khi nào viết User Guide.
+- Ghi bảng Story trong `state.md` theo template: mỗi story một dòng, mã đầy đủ, mã issue Jira nếu đã đẩy, trạng thái `chưa mở`. Story bỏ khỏi danh sách thì giữ dòng, ghi bỏ ở cột Ghi chú.
+- Phía phát triển mở intent cho một story: chạy `/story-status <intent> ST<n> started`. Story merge hoặc phát hành: `/story-status ... merged` hoặc `released`, để cập nhật KB, ghi số sprint thực tế và biết khi nào viết User Guide.
 
 ## Quy tắc chung
 

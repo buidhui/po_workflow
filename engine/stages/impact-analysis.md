@@ -37,7 +37,7 @@ Theo đúng thứ tự:
 3. Impact Matrix 10 vùng: business process, module, màn hình và báo cáo người dùng thấy, dữ liệu nghiệp vụ, role, business rule, notification và email, reporting, hệ khác dùng hoặc gửi dữ liệu, phát hành và vận hành. Mỗi dòng có severity và nguồn. Vùng không ảnh hưởng vẫn ghi lý do. Vùng KB chưa phủ ghi `❓PO`.
    - 3a Conflict bốn chiều: rule, process, data, permission. Phát hiện thì escalate cho PO quyết, không tự resolve.
    - 3b Bidirectional: New sang Old và Old sang New, chiều sau hay bị bỏ.
-   - 3c Coverage: boundary, exception, shared entity, side effect. Shared entity dễ vỡ của hệ lấy từ `domain.md` mục 4 phần 2.31.
+   - 3c Coverage: boundary, exception, shared entity, side effect. Shared entity dễ vỡ của hệ lấy từ `domain.md` mục 4 phần 2.31. Quét từng thành phần bị chạm qua `domain/corner-checklist.md`; mỗi góc là rule, giả định có lý do, hoặc ngoài phạm vi.
 4. Chuyển đổi: dữ liệu cũ, chạy song song, thứ tự bật, tổ chức và vận hành.
 5. Khách hàng: các câu kiểm chiều tenant ghi trong `domain.md` mục 4 phần 2.31, ở mức nghiệp vụ.
 Rule, nhánh, case phát sinh: ghi trong impact-matrix, đi vào brief của story liên quan ở 2.4. Hạng mục làm đổi phạm vi: PO quyết ở gate; nhận thì thêm hạng mục In scope vào `scope-document.md` qua `/change-request`, ghi DEC.

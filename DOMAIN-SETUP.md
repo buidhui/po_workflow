@@ -22,7 +22,7 @@ domain/
 └── corner-checklist.md  góc thường bị bỏ sót của sản phẩm
 ```
 
-Hai phần nằm ngoài `domain/` nhưng thuộc về sản phẩm: `memory/project.md` chứa bài học riêng của sản phẩm, và `intents/` chứa các yêu cầu của sản phẩm. `memory/team.md` chứa bài học dùng chung cho mọi sản phẩm, như cách đánh phiên bản, cách đặt câu hỏi, cách viết PRD; file này đi theo engine.
+Hai phần nằm ngoài `domain/` nhưng thuộc về sản phẩm: `memory/project.md` chứa bài học riêng của sản phẩm, và `intents/` chứa các yêu cầu của sản phẩm. `memory/team.md` chứa bài học dùng chung cho mọi sản phẩm, như cách đánh phiên bản, cách đặt câu hỏi, cách viết Story Brief; file này đi theo engine.
 
 Engine, gồm file stage, lệnh, checklist và `AGENTS.md`, không ghi cứng dữ kiện sản phẩm, kể cả tên sản phẩm; các file này trỏ về `domain.md` theo số mục. Vì vậy thay domain không làm thay đổi engine. Lệnh `/new-domain` dựng khung cho các bước dưới đây; phần cần quyết định vẫn do người phụ trách làm.
 
@@ -48,7 +48,7 @@ Quy trình chỉ vận hành đúng khi knowledge base bám vào nguồn thật.
 | Đặc tả API | Swagger, OpenAPI, Postman | Nguồn sống; nguồn tốt nhất cho field |
 | Bảng sự kiện, thông báo, mail | Danh sách mail tự động, sự kiện hệ thống | Bản chốt nếu không còn file gốc |
 | Rule nghiệp vụ chưa có văn bản | Ghi chép từ PO, Dev | Bản chốt, ghi rõ người cung cấp |
-| Artifact AWS AI-DLC của các story | `aidlc/spaces/<space>/intents/` ở repo code | Nguồn sống; `/story-done` và `/generate-user-guide` đọc khi story merge, phát hành |
+| Artifact AWS AI-DLC của các story | `aidlc/spaces/<space>/intents/` ở repo code | Nguồn sống; `/story-status` và `/generate-user-guide` đọc khi story merge, phát hành |
 
 Mỗi nguồn ghi vào `domain.md` mục 2 với đường dẫn hoặc link, loại nguồn và ngày đối chiếu. Nguồn sống được đọc lại khi yêu cầu chạm tới vùng liên quan hoặc khi quá 30 ngày kể từ lần đối chiếu cuối; với bản chốt, AI hỏi PO khi có nghi ngờ.
 
@@ -108,7 +108,7 @@ Công ty muốn đăng bản đọc ra wiki hoặc công cụ tài liệu riêng
 Chuẩn trong `engine/standards/` áp dụng nguyên vẹn cho sản phẩm mới. Các việc sau phải làm riêng cho từng sản phẩm:
 
 1. Xác định mã sản phẩm `code` trong `domain.md` cùng người quản lý danh mục sản phẩm của công ty. Mã phải khác mã của mọi sản phẩm khác, vì mã tính năng `<code>-F<NNN>` và mã story `<code>-F<NNN>-ST<n>` đi vào Jira, intent AWS, tên nhánh và commit. Số tính năng bắt đầu từ `F001`.
-2. Thống nhất với phía phát triển, theo ADR 0005: mỗi story là một intent AWS AI-DLC chạy trong một sprint; file Story Brief theo tag là đầu vào chính thức; mở intent bằng plan bỏ Ideation như `classic` và nêu tên file brief; báo PO khi story merge, phát hành, hoặc khi AWS cho thấy story vượt sprint. Kiểm lại dự án Jira khai ở mục 5 với người quản trị Jira.
+2. Thống nhất với phía phát triển, theo ADR 0005: mỗi story là một intent AWS AI-DLC chạy trong một sprint; file Story Brief theo tag là đầu vào chính thức; mở intent bằng plan bỏ Ideation như `classic` và nêu tên file brief; báo PO khi mở intent cho một story, khi story merge, phát hành, hoặc khi AWS cho thấy story vượt sprint. Kiểm lại dự án Jira khai ở mục 5 với người quản trị Jira.
 3. Đưa knowledge base của sản phẩm vào knowledge của space AWS ở repo code, để mọi intent cùng đọc rule đang có. Ghi repo code, space và plan ở `domain.md` mục 1; ghi thư mục intent của AWS ở `domain.md` mục 2 như một nguồn sống.
 4. Gửi phía phát triển ba chuẩn: `engine/standards/handoff-rules.md` về bàn giao, `engine/standards/naming-conventions.md` về tên intent, nhánh, commit, `engine/standards/id-conventions.md` về mã.
 5. Cấp quyền đọc repo cho phía phát triển. Trước khi cấp, rà `domain/` và `intents/` để loại tài khoản môi trường thử nghiệm và thông tin nhạy cảm.

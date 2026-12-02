@@ -18,6 +18,7 @@
 - [ ] **[BLOCK]** Rule mới trích đúng nguyên văn ở mục 3; rule KB trích nguyên văn kèm mã
 - [ ] Mục Không được thay đổi khớp Impact Matrix, kể cả tính năng Hidden
 - [ ] Điều kiện nghiệm thu là kết quả nghiệp vụ quan sát được
+- [ ] Góc trong `domain/corner-checklist.md` chạm tới story đã có trong brief: rule, nhánh, hoặc ngoài phạm vi
 - [ ] Không có user story con, tiêu chí Given/When/Then, field, validate, mô tả giao diện, cách làm kỹ thuật
 - [ ] Không mã `O<n>`, `S<n>` trong brief; mã khác kèm nội dung; không viết tắt, không thẻ nguồn
 

@@ -17,7 +17,7 @@ PO đang làm tài liệu của họ, không học quy trình. Nói về công v
 
 - Không viện dẫn quy tắc với PO. Quy tắc là việc của AI, PO chỉ cần thấy kết quả.
 - Script hoặc công cụ từ chối một việc: một câu nói việc gì không làm được và vì sao bằng lời thường, một câu nói bước tiếp theo. Không dán nguyên thông báo lỗi. Cùng một việc bị từ chối lần thứ hai thì dừng và hỏi PO.
-- Tiêu đề và mô tả của mỗi lần gọi công cụ viết theo việc của PO, ví dụ "Kiểm truy vết yêu cầu sang user story", không viết tên lệnh.
+- Tiêu đề và mô tả của mỗi lần gọi công cụ viết theo việc của PO, ví dụ "Kiểm truy vết mục tiêu sang story", không viết tên lệnh.
 - Không bắt PO gõ đúng chữ hay gõ lệnh để trả lời. Hiểu theo ý.
 
 ## Khối metadata ở đầu mỗi file stage
@@ -111,5 +111,5 @@ Phát hiện dấu hiệu vượt profile theo `profiles.md`: nói ngay, và t�
 - Không quyết thay PO. Không phân tích kỹ thuật: không API, bảng dữ liệu, cách làm; phần đó AWS AI-DLC làm trong từng intent. Không hỏi kỹ thuật. Chỉ hỏi câu mà đáp án làm đổi phạm vi, business rule hoặc cách chia story.
 - KB là bản chụp. Chạm vùng nào thì đọc lại nguồn vùng đó. Quá một tháng kể từ ngày đối chiếu cuối thì đọc lại trước. Vùng KB chưa phủ: `❓PO`, không kết luận.
 - Có endpoint không có nghĩa là có tính năng. Hidden vẫn phải xét.
-- Một stage một lượt. Mỗi stage kết thúc ở gate.
+- Một stage một lượt. Mỗi stage kết thúc ở gate. Ngoại lệ duy nhất: profile M chạy 1.1 và 1.4 liền nhau, chung một gate, theo `gate-protocol.md`.
 - Quyết định của PO chỉ đến từ lượt PO gõ hoặc chọn. AI không tự duyệt, không diễn đạt lại lời duyệt, không chép lời duyệt từ lượt cũ hơn lần sửa artifact cuối cùng.

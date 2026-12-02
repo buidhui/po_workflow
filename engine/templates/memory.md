@@ -1,5 +1,5 @@
 # Memory: <slug>
-Nhật ký quan sát trong lúc làm. AI ghi, PO đọc tại gate. Mỗi dòng: thời gian, stage, một câu, hai câu ngữ cảnh. Dòng được giữ tại gate sẽ chuyển sang `memory/project.md`, và sang `memory/team.md` nếu PO xác nhận đúng cho mọi sản phẩm.
+Nhật ký của stage trong lúc làm, AI ghi và giữ cùng intent. Mỗi dòng: thời gian, stage, một câu, hai câu ngữ cảnh. Nhật ký không đưa ra tại gate cho PO chọn làm bài học; bài học chỉ đến từ lần PO sửa AI, theo `engine/protocol/gate-protocol.md` mục Câu hỏi bài học.
 
 ## Interpretations
 <!-- điểm hướng dẫn mơ hồ, AI đã hiểu theo cách nào -->

@@ -43,11 +43,11 @@ Ký hiệu: `[ ]` chưa làm · `[-]` đang làm · `[?]` chờ duyệt · `[R]`
 | stories | | | | |
 
 ## Story
-Mỗi story một dòng sau gate 2.4; `/story-done` cập nhật khi story merge hoặc phát hành.
+`/po-stories` tạo mỗi story một dòng, trạng thái `chưa mở`; `/story-status` cập nhật khi story `started`, `merged`, `released`. Trạng thái quyết định cách xử lý thay đổi theo `engine/commands/change-request.md`; số sprint thực tế dùng để hiệu chỉnh cỡ story.
 
-| Story | Jira | Intent AWS | Trạng thái | Ngày |
-|---|---|---|---|---|
-| <APP-F012-ST1> | <mã issue> | <nhãn intent AWS> | <chưa mở, đang làm, merged, released> | |
+| Story | Jira | Intent AWS | Trạng thái | Bắt đầu | Merge | Phát hành | Số sprint | Câu AWS hỏi PO | Ghi chú |
+|---|---|---|---|---|---|---|---|---|---|
+| <APP-F012-ST1> | <mã issue> | <nhãn intent AWS> | <chưa mở, started, merged, released> | | | | | | |
 
 ## Log
 - <YYYY-MM-DD HH:MM> created, profile <X>, bởi <tên>

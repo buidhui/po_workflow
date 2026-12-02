@@ -291,11 +291,12 @@ def fmt_ver(t):
 
 
 def code_key(code):
-    a, _, b = (code or "").partition(".")
-    try:
-        return (int(a), b)
-    except ValueError:
-        return (999, code)
+    """Khoá sắp xếp mã: mã stage 2.31 đứng trước 2.4 (số sau dấu chấm so như chữ, theo cách đánh số chèn của repo);
+    mã có tiền tố như S2, S10, ST3 so theo tiền tố rồi theo số."""
+    m = re.match(r"\s*([A-Za-z]*)(\d+)(?:\.(\d+))?", str(code or ""))
+    if not m:
+        return ("~", 0, str(code or ""))
+    return (m.group(1), int(m.group(2)), m.group(3) or "")
 
 
 def parse_date(txt):
@@ -848,10 +849,6 @@ def stale_sources(days=STALE_DAYS):
 
 # ================================================================ trace
 ID_O, ID_S, ID_ST = re.compile(r"O\d+"), re.compile(r"S\d+"), re.compile(r"ST\d+")
-
-
-def code_key(c):
-    return int(re.sub(r"\D", "", c) or 0)
 
 
 def objectives(text):
@@ -2304,7 +2301,7 @@ def state_guard(old, new):
         if slug not in a["marks"] and n not in " -":
             return "Dòng stage mới %s chỉ thêm ở trạng thái [ ]; các trạng thái khác do lệnh của po-tools.py ghi." % slug
     if a["profile"] != b["profile"] or a["rows"].get("Profile") != b["rows"].get("Profile"):
-        return ("Đổi profile phải do PO quyết: hỏi PO, sau đó chạy python3 engine/scripts/po-tools.py profile <intent> <S|M|L> "
+        return ("Đổi profile phải do PO quyết: hỏi PO, sau đó chạy python3 engine/scripts/po-tools.py profile <intent> <M|L> "
                 "--words \"<lời PO>\" --reason \"<lý do>\".")
     if a["rows"].get("Switches") != b["rows"].get("Switches"):
         return ("Bật, tắt nghi thức phải do PO quyết: chạy python3 engine/scripts/po-tools.py switch <intent> "
@@ -2775,7 +2772,7 @@ def status(root):
             stage_txt, state_txt = "-", "xong"
         else:
             stage_txt, state_txt = "%s %s" % (active["code"], active["slug"]), WORD_STATE.get(active["mark"], active["mark"])
-        if fm.get("status", "").lower() in ("archived", "rejected", "parked"):
+        if fm.get("status", "").lower() in ("archived", "rejected", "parked", "done"):
             state_txt = fm["status"]
         pub = " · ".join("%s %s" % (k, v[4]) for k, v in vers.items() if len(v) > 4 and clean(v[4]) not in EMPTY)
         rows.append((it.name, fm.get("profile", "?"), stage_txt, state_txt, cur.get("Next action", ""),
@@ -3119,16 +3116,20 @@ def feature_id(root=None, assign=None, dry=False):
 # Theo ADR 0005: mỗi story là một intent AWS AI-DLC chạy trong một sprint; Story Brief là đầu vào của intent đó.
 BRIEF_SECTIONS = ("Bối cảnh", "Vai và mục tiêu", "Vị trí trong yêu cầu", "Trong phạm vi", "Ngoài phạm vi",
                   "Luồng nghiệp vụ", "Business rule", "Không được thay đổi", "Điều kiện nghiệm thu", "Câu hỏi còn mở")
-ST_HEAD = re.compile(r"^##\s+`?ST(\d+)`?\s*[.:\-–]\s*(.*?)\s*$")
-ST_REF = re.compile(r"(?<![\w-])ST(\d+)\b")
-BR_NEW_REF = re.compile(r"(?<![\w-])BR-?(\d+)(?![\w.\-])")
-BR_ITEM = re.compile(r"^\s*[-*+]\s+[`*_]*BR-?(\d+)[`*_]*\s*(?:\(([^)]*)\))?\s*:\s*(.+?)\s*$")
+ST_HEAD = re.compile(r"^##\s+`?ST(\d+)`?(?:\s*[.:\-–]\s*|\s+|$)(.*?)\s*$")
+ST_REF = re.compile(r"(?<![A-Za-z0-9])ST(\d+)\b")  # đọc ô bảng; nhận cả mã đầy đủ <tính năng>-ST<n>
+FULL_CODE = re.compile(r"\b[A-Z][A-Z0-9]*-F\d{3,}-ST\d+\b|\bBR-[A-Z][A-Z0-9]*-F\d{3,}-\d+\b")
+SHORT_ST = re.compile(r"(?<!\w)ST(\d+)\b")
+SHORT_BR = re.compile(r"(?<!\w)BR-?(\d+)(?!\w|\.\d)")  # không bắt mã KB BR-AUTH-03 hay mã AWS BR1.1
+BR_ITEM = re.compile(r"^\s*(?:[-*+]|\d+[.)])\s+[`*_]*BR-?(\d+)[`*_]*\s*(?:\(([^)]*)\))?\s*:\s*(.+?)\s*$")
 CODE_O_S = re.compile(r"(?<![\w-])([OS]\d+)\b")
-DROPPED_CELL = re.compile(r"^\s*(bỏ\b|gộp vào\s*`?ST\d+)", re.I)
+CRIT_RE = r"(?<![A-Za-z0-9])%s(?!\d)"  # mã tiêu chí T2, T3, T9 đứng riêng, không khớp nhầm vào ST2
+DROPPED_CELL = re.compile(r"^\s*(bỏ\s*([,;:.(].*)?|gộp vào\s*`?ST\d+.*)$", re.I)  # "bỏ", "bỏ, theo CR2", "gộp vào ST2"; không bắt "Bỏ theo dõi"
 PRIORITY_RE = re.compile(r"\b(Must|Should|Could|Won[’']?t)\b", re.I)
 PRIORITY_JIRA = {"must": "Highest", "should": "High", "could": "Medium", "wont": "Low"}
 FLOW_STEP = re.compile(r"^\s*\d+[.)]\s+\S")
 STORY_FLOW_MAX = 7
+BLOCK_MARK = re.compile(r"\(\s*chặn\s*\)|chặn\s*:\s*có", re.I)  # câu hỏi còn mở ghi "(chặn)" hoặc "Chặn: có"
 KB_MIN = ("00-index.md", "glossary.md", "concept-model.md", "data-model.md", "permissions.md", "product-direction.md", "corner-checklist.md")
 
 
@@ -3137,9 +3138,53 @@ def story_code(feat, n):
 
 
 def to_full(text, feat):
-    """Đổi mã ngắn ST<n>, BR<n> sang mã đầy đủ; mã KB như BR-AUTH-03 và mã đầy đủ giữ nguyên."""
-    text = BR_NEW_REF.sub(lambda m: "BR-%s-%d" % (feat, int(m.group(1))), text)
-    return ST_REF.sub(lambda m: story_code(feat, int(m.group(1))), text)
+    """Đổi mã ngắn ST<n>, BR<n> sang mã đầy đủ, kể cả ở cuối câu và trong khoảng mã như ST1-ST2;
+    mã KB như BR-AUTH-03, mã AWS như BR1.1 và mã đầy đủ đã có giữ nguyên."""
+    out, last = [], 0
+    for m in FULL_CODE.finditer(text):
+        out.append(text[last:m.start()])
+        out.append(m.group(0))
+        last = m.end()
+    out.append(text[last:])
+    for k in range(0, len(out), 2):
+        s = SHORT_BR.sub(lambda m: "BR-%s-%d" % (feat, int(m.group(1))), out[k])
+        out[k] = SHORT_ST.sub(lambda m: story_code(feat, int(m.group(1))), s)
+    return "".join(out)
+
+
+def h2_section(lines, name, start=0):
+    """(đầu, cuối) của mục ## có tên bắt đầu bằng name, tới mục ## kế tiếp; bỏ qua H1 trùng tên."""
+    for i in range(start, len(lines)):
+        if lines[i].startswith("## ") and norm_heading(lines[i][3:]).startswith(name):
+            end = next((j for j in range(i + 1, len(lines)) if lines[j].startswith("## ") or lines[j].startswith("# ")), len(lines))
+            return (i, end)
+    return None
+
+
+def has_crit(text, code):
+    return bool(re.search(CRIT_RE % code, text or ""))
+
+
+def dep_cycles(rows):
+    """Các vòng phụ thuộc giữa story còn hiệu lực, mỗi vòng một lần, bắt đầu từ mã nhỏ nhất."""
+    seen, out = set(), []
+
+    def walk(n, path):
+        for d in rows.get(n, {}).get("deps", []):
+            if d not in rows:
+                continue
+            if d in path:
+                cyc = path[path.index(d):]
+                k = cyc.index(min(cyc))
+                cyc = tuple(cyc[k:] + cyc[:k])
+                if cyc not in seen:
+                    seen.add(cyc)
+                    out.append(list(cyc))
+            elif len(path) < 50:
+                walk(d, path + [d])
+    for n in sorted(rows):
+        walk(n, [n])
+    return out
 
 
 def norm_rule(t):
@@ -3177,7 +3222,7 @@ def parse_stories(text):
     lines = (text or "").splitlines()
     b0 = body_start(lines)
     out = {"fm": frontmatter(text or ""), "lines": lines, "rows": {}, "briefs": {}, "rules": {}, "sizes": {}}
-    rng = section_lines(lines, lambda t: norm_heading(t).startswith("danh sách story"), b0)
+    rng = h2_section(lines, "danh sách story", b0)
     for t in (parse_tables(lines, rng[0], rng[1]) if rng else []):
         h = t["header"]
         if not h or not clean(cell(h, 0)).lower().startswith("story"):
@@ -3202,14 +3247,15 @@ def parse_stories(text):
                 "prio": prio, "jprio": jprio,
                 "deps": sorted({int(x) for x in ST_REF.findall(g("deps"))} - {n}),
                 "task": clean(g("task")),
-                "dropped": any(DROPPED_CELL.match(clean(c)) for c in cells[1:])})
-    rng = section_lines(lines, lambda t: norm_heading(t).startswith("kiểm cỡ"), b0)
+                "dropped": bool(DROPPED_CELL.match(clean(g("name")) if ci["name"] is not None else clean(cell(cells, 1))))})
+    rng = h2_section(lines, "kiểm cỡ", b0)
     for t in (parse_tables(lines, rng[0], rng[1]) if rng else []):
         for cells, k in t["rows"]:
             m = re.match(r"ST(\d+)\b", clean(cell(cells, 0)))
             if m:
                 out["sizes"][int(m.group(1))] = " ".join(clean(c) for c in cells[1:])
-    rng = section_lines(lines, lambda t: norm_heading(t).startswith("rule mới"), b0)
+                out.setdefault("size_lines", {})[int(m.group(1))] = k
+    rng = h2_section(lines, "rule mới", b0)
     for t in (parse_tables(lines, rng[0], rng[1]) if rng else []):
         h = t["header"]
         tc, oc, uc = col(h, "nội dung"), col(h, "story gốc", "gốc"), col(h, "story dùng", "dùng")
@@ -3222,7 +3268,7 @@ def parse_stories(text):
             out["rules"].setdefault(int(m.group(1)), {
                 "num": int(m.group(1)), "line": k, "text": clean(txt), "origin": int(om.group(1)) if om else None,
                 "users": sorted({int(x) for x in ST_REF.findall(cell(cells, uc))}) if uc is not None else [],
-                "dropped": bool(re.match(r"\s*bỏ\b", clean(txt), re.I))})
+                "dropped": bool(DROPPED_CELL.match(clean(txt)))})
     cur = None
     for i in range(b0, len(lines)):
         ln = lines[i]
@@ -3255,7 +3301,7 @@ def brief_rules(b):
     for k, ln in enumerate(sec["lines"] if sec else []):
         m = BR_ITEM.match(ln)
         if m:
-            out.append((int(m.group(1)), m.group(2) or "", m.group(3), sec["line"] + 1 + k))
+            out.append((int(m.group(1)), m.group(2) or "", m.group(3), sec["line"] + 2 + k))
     return out
 
 
@@ -3294,15 +3340,21 @@ def check_stories(intent, W, f, text):
         for d in r["deps"]:
             if d not in rows:
                 W.add("story", f, at, "ST%d phụ thuộc ST%d không có trong bảng Danh sách story" % (n, d))
-            elif n in rows[d]["deps"] and n < d:
-                W.add("split", f, at, "ST%d và ST%d phụ thuộc lẫn nhau: gộp lại, hoặc tách khái niệm chung thành story đứng trước, theo tiêu chí S5" % (n, d))
+            elif rows[d]["dropped"]:
+                W.add("story", f, at, "ST%d phụ thuộc ST%d đã bỏ hoặc gộp: ghi story nhận phần việc đó" % (n, d))
         held = sizes.get(n, "")
         if n not in sizes:
             W.add("story", f, at, "ST%d chưa có dòng ở bảng Kiểm cỡ" % n)
-        if r["roles"] >= 2 and "T3" not in held:
+        if r["roles"] >= 2 and not has_crit(held, "T3"):
             W.add("split", f, at, "ST%d có %d vai ở cột Vai: xem tiêu chí T3; giữ chung thì ghi T3 kèm lý do ở bảng Kiểm cỡ" % (n, r["roles"]))
-        if re.search(r"(?<!\w)và(?!\w)", r["name"]) and "T2" not in held:
+        if re.search(r"(?<!\w)và(?!\w)", r["name"]) and not has_crit(held, "T2"):
             W.add("split", f, at, "Tên ST%d có chữ 'và': xem có phải hai năng lực dùng được riêng không, theo tiêu chí T2" % n)
+    for cyc in dep_cycles(live):
+        W.add("split", f, live[cyc[0]]["line"] + 1, "Phụ thuộc vòng: %s. Phụ thuộc phải một chiều: gộp lại, hoặc tách khái niệm chung thành story đứng trước, theo tiêu chí S5"
+              % ", ".join("ST%d" % x for x in cyc))
+    for n in sorted(sizes):
+        if n not in live:
+            W.add("story", f, P.get("size_lines", {}).get(n, -1) + 1 or None, "ST%d ở bảng Kiểm cỡ không có trong bảng Danh sách story, hoặc đã bỏ" % n)
     for n, b in sorted(briefs.items()):
         at = b["start"] + 1
         if n not in rows:
@@ -3316,7 +3368,13 @@ def check_stories(intent, W, f, text):
             W.add("story", f, at, "Brief ST%d để trống mục: %s. Không có gì thì ghi \"không có\"" % (n, ", ".join(empty)))
         seen = set()
         for s in b["secs"]:
+            fence = False
             for k, ln in enumerate(s["lines"]):
+                if ln.strip().startswith(("```", "~~~")):
+                    fence = not fence
+                    continue
+                if fence:
+                    continue
                 for m in CODE_O_S.finditer(strip_inline_code(ln)):
                     if m.group(1) not in seen:
                         seen.add(m.group(1))
@@ -3324,7 +3382,7 @@ def check_stories(intent, W, f, text):
                               "vì mã O, S không đi ra ngoài repo PO" % (n, m.group(1), clean(s["head"])))
         flow = brief_section(b, "Luồng nghiệp vụ")
         steps = sum(1 for ln in (flow["lines"] if flow else []) if FLOW_STEP.match(ln))
-        if steps > STORY_FLOW_MAX and "T9" not in sizes.get(n, ""):
+        if steps > STORY_FLOW_MAX and not has_crit(sizes.get(n, ""), "T9"):
             W.add("split", f, at, "Luồng nghiệp vụ của ST%d có %d bước, quá %d: xem tiêu chí T9" % (n, steps, STORY_FLOW_MAX))
         for k, note, content, ln_ in brief_rules(b):
             reg = rules.get(k)
@@ -3427,7 +3485,7 @@ def story_handoff(intent):
         if re.search(r"❓\s*`?PO", btxt):
             reasons.append("còn ❓PO")
         qsec = brief_section(b, "Câu hỏi còn mở")
-        if qsec and any(re.search(r"\bchặn\b", l, re.I) and not re.search(r"không chặn", l, re.I) for l in real_lines(qsec["lines"])):
+        if qsec and any(BLOCK_MARK.search(l) for l in real_lines(qsec["lines"])):
             reasons.append("câu hỏi còn mở có câu chặn")
         badr = [k for k, _, content, _ in brief_rules(b) if k not in rules or norm_rule(content) != norm_rule(rules[k]["text"])]
         if badr:
@@ -3440,10 +3498,13 @@ def story_handoff(intent):
         name = r["name"] or b["title"]
         ref = "Danh sách story %s v%s%s%s, %s · tag %s" % (
             title, ver, (", %s duyệt" % who) if who else "", (" ngày " + approved_at) if approved_at else "", meta["path"], meta["tag"])
-        stories.append({"num": n, "sid": sid, "title": name, "prio": r["prio"], "jprio": r["jprio"], "deps": r["deps"],
+        gone = [d for d in r["deps"] if d not in live]
+        if gone:
+            reasons.append("phụ thuộc %s không có hoặc đã bỏ" % ", ".join(story_code(feat, d) for d in gone))
+        stories.append({"num": n, "sid": sid, "title": name, "prio": r["prio"], "jprio": r["jprio"], "deps": [d for d in r["deps"] if d in live],
                         "task": r["task"], "reasons": reasons, "body": body, "ref": ref,
                         "md": "\n".join(body) + "\n\n## Tham chiếu\n\n" + ref + "\n",
-                        "desc": jira_wiki(body, ref)})
+                        "desc": jira_wiki(body, ref), "body_hash": hashlib.sha256("\n".join(body).encode("utf-8")).hexdigest()})
     own = {s["num"]: [x for x in s["reasons"] if not x.startswith("danh sách story chưa duyệt")] for s in stories}
     for s in stories:
         bad = [k for k in s["deps"] if own.get(k)]
@@ -3509,7 +3570,7 @@ def jira_wiki(lines, ref):
 
 def pick_story(stories, arg):
     """Story ứng với arg: ST2, APP-F012-ST2 hoặc 2."""
-    m = re.search(r"(?:^|-)ST?(\d+)$", (arg or "").strip(), re.I) or re.fullmatch(r"(\d+)", (arg or "").strip())
+    m = re.search(r"(?:^|-)ST(\d+)$", (arg or "").strip(), re.I) or re.fullmatch(r"(\d+)", (arg or "").strip())
     return [s for s in stories if m and s["num"] == int(m.group(1))]
 
 
@@ -3645,7 +3706,8 @@ def stories_cmd(intent, write_out=False, only=None):
                 if len(r) > max(li, di):
                     old[r[li]] = r[di]
         si, di = JIRA_COLS.index("Labels") + 1, JIRA_COLS.index("Description")
-        changed = [r[si] for r in rows if r[si] in old and old[r[si]] != r[di]]
+        body = lambda d: d.split("*THAM CHIẾU*")[0]  # dòng tham chiếu mang phiên bản, không tính là đổi
+        changed = [r[si] for r in rows if r[si] in old and body(old[r[si]]) != body(r[di])]
         added = [r[si] for r in rows if r[si] not in old]
         print("\nSo với %s: đổi %s; mới %s. Story đã import thì sửa trên Jira theo danh sách này; story đã mở intent AWS thì báo phía phát triển." % (
             prev[-1].name, ", ".join(changed) or "không có", ", ".join(added) or "không có"))
@@ -3713,7 +3775,9 @@ def load_jira_map(intent):
 
 
 def story_hash(p):
-    keys = ("summary", "description", "priority", "epic", "labels", "blocked_by")
+    """Dấu nội dung của một story trên Jira. Dùng dấu thân brief, không dùng dòng tham chiếu, để chỉ nâng phiên bản danh sách
+    story mà brief không đổi thì story giữ nguyên."""
+    keys = ("summary", "body_hash", "priority", "epic", "labels", "blocked_by")
     blob = json.dumps({k: p.get(k) for k in keys}, ensure_ascii=False, sort_keys=True)
     return hashlib.sha256(blob.encode("utf-8")).hexdigest()
 
@@ -3751,7 +3815,7 @@ def jira_plan(intent, remote=None, overwrite=()):
     for s in stories:
         sid = s["sid"]
         labels = [meta["feat"], sid] + ([LABEL_NOT_READY] if s["reasons"] else [])
-        p = {"sid": sid, "summary": s["title"], "description": s["md"], "priority": s["jprio"], "epic": meta["epic"],
+        p = {"sid": sid, "summary": s["title"], "description": s["md"], "body_hash": s["body_hash"], "priority": s["jprio"], "epic": meta["epic"],
              "labels": labels, "blocked_by": [story_code(meta["feat"], k) for k in s["deps"]], "reasons": s["reasons"]}
         p["hash"] = story_hash(p)
         old = jmap.get(sid)
@@ -3815,6 +3879,8 @@ def jira_sync(intent, remote_path=None, overwrite=None, record_path=None, words=
         try:
             remote = json.loads(read(Path(remote_path)) or "")
         except ValueError:
+            remote = None
+        if not isinstance(remote, dict) or not all(isinstance(v, dict) for v in remote.values()):
             print("Không đọc được %s: cần JSON dạng {\"<mã issue>\": {\"summary\": ..., \"description\": ...}}." % remote_path)
             return 2
     ow = [x for x in re.split(r"[,\s]+", overwrite or "") if x]
@@ -3870,6 +3936,9 @@ def jira_record(intent, record_path, words, who=None):
         results = json.loads(read(Path(record_path)) or "")
     except ValueError:
         print("Không đọc được %s hoặc %s." % (rel(jira_plan_path(intent), intent), record_path))
+        return 2
+    if not isinstance(saved, dict) or not isinstance(results, dict) or not all(isinstance(v, dict) for v in results.values()):
+        print("%s phải là JSON dạng {\"<mã story>\": {\"key\": \"<mã issue>\", \"status\": \"ok\"}}." % record_path)
         return 2
     meta, plan = jira_plan(intent)
     if meta is None:
@@ -4097,7 +4166,8 @@ def doctor():
         add("Dự án Jira trong domain.md", "Đạt" if jk and jn else "Cảnh báo", "%s, %s, %s" % (jk, jn, jt) if jk and jn else "thiếu jira_project_key hoặc jira_project_name, Story List sẽ để trống cột Project",
             "-" if jk and jn else "Thêm jira_project_key, jira_project_name vào frontmatter domain/domain.md, xem DOMAIN-SETUP.md mục 5")
         sw = clean(frontmatter(read(DOMAIN_MD) or "").get("sprint_weeks", "")).strip("\"'")
-        oks = bool(re.fullmatch(r"\d+", sw)) and int(sw) > 0
+        msw = re.match(r"(\d+(?:[.,]\d+)?)", sw)
+        oks = bool(msw) and float(msw.group(1).replace(",", ".")) > 0
         add("Độ dài sprint trong domain.md", "Đạt" if oks else "Cảnh báo", ("%s tuần" % sw) if oks else "chưa có khoá sprint_weeks, story không có chuẩn cỡ để so",
             "-" if oks else "Thêm sprint_weeks: <số tuần> vào frontmatter domain/domain.md, xem DOMAIN-SETUP.md mục 5")
         itype, emode = jira_push_config()

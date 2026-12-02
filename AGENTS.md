@@ -29,7 +29,7 @@ Công cụ AI khác: đọc file này, sau đó chạy lệnh bằng cách đọ
 
 Một luồng duy nhất theo AWS AI-DLC Workflows, phiên bản ghi trong `engine/knowledge/README.md`. Mỗi yêu cầu là một intent trong `intents/`.
 
-- Lệnh: `/new-intent` tạo intent, `/po` chạy stage kế tiếp, `/po-status` xem trạng thái, `/po-review` review độc lập, `/po-replay` tóm lược diễn biến của intent khi bàn giao cho người khác, `/po-stories` sinh file Story Brief và đẩy story lên Jira qua MCP hoặc sinh Story List để import, sau gate 2.4, `/story-done` ghi nhận story đã merge hoặc phát hành để cập nhật knowledge base.
+- Lệnh: `/new-intent` tạo intent, `/po` chạy stage kế tiếp, `/po-status` xem trạng thái, `/po-review` review độc lập, `/po-replay` tóm lược diễn biến của intent khi bàn giao cho người khác, `/po-stories` sinh file Story Brief và đẩy story lên Jira qua MCP hoặc sinh Story List để import, sau gate 2.4, `/story-status` ghi trạng thái story: đã mở intent AWS, đã merge, đã phát hành, để chọn cách xử lý thay đổi, cập nhật knowledge base và hiệu chỉnh cỡ story.
 - Đầu ra của PO là đầu vào của AWS AI-DLC, nên theo chuẩn trong `engine/standards/`: mã tính năng cấp khi tạo intent; story chia theo `engine/standards/story-splitting.md`; mỗi story một Story Brief tự đứng được, là một story trên Jira và một intent AWS, theo `engine/standards/handoff-rules.md`. Ngoài repo PO chỉ dùng mã đầy đủ; cách mã xuất hiện ở file brief, intent AWS, git theo `engine/standards/naming-conventions.md`.
 - Script: `python3 engine/scripts/po-tools.py` với `next`, `check`, `review-start`, `approve`, `trace`, `status`, `doctor`, `index`, `replay`, `feature-id`, `stories`, `dor`, `jira-sync`. Số liệu, tiến độ và stage kế lấy từ script, không tự đếm.
 - Nghi thức ở `engine/protocol/*.md`, thuật ngữ ở `GLOSSARY.md`, bài học ở `memory/team.md` và `memory/project.md`.
@@ -71,7 +71,7 @@ KB là bản chụp. Nguồn sống là nguồn còn bản gốc bên ngoài, nh
 - Không tự ra quyết định thay PO; chỉ gợi ý dưới nhãn Recommendation. Lời duyệt và câu trả lời của PO ghi nguyên văn.
 - Gate: đánh `[?]`, trình, kết thúc lượt và chờ PO. Chỉ `po-tools.py approve` được đánh `[x]`, và lệnh này chỉ ghi khi `--words` có nguyên văn trong một lượt PO gõ hoặc chọn sau lần sửa artifact cuối. Không tự duyệt, không chép lời duyệt từ lượt cũ. Công cụ không có hook thì PO tự chạy approve trong terminal.
 - Approve không cho qua câu chặn chưa trả lời, GAP, ORPHAN và mã biến mất so với bản duyệt trước bằng một lời chấp nhận chung. Trình danh sách mã cho PO; PO giữ nguyên mục nào thì lời PO phải nêu mã đó, đưa vào `--accept-items` và `--item-words`.
-- Bỏ qua stage, đổi profile, bật tắt reviewer và nghi thức khác, quyết change request, mở lại stage đã duyệt: hỏi PO, sau đó chạy `po-tools.py skip`, `profile`, `switch`, `cr`, `reopen` với lời PO. Không sửa tay các dòng đó trong `state.md` hay trạng thái CR trong `decisions.md`; hook chặn.
+- Bỏ qua stage, đổi profile, bật tắt reviewer và nghi thức khác, quyết change request, mở lại stage đã duyệt: hỏi PO, sau đó chạy `po-tools.py skip`, `profile`, `switch`, `cr`, `reopen` với lời PO. Ngoại lệ: stage có Execution conditional mà điều kiện không xảy ra thì AI tự chạy `skip` kèm lý do, theo `gate-protocol.md`. Không sửa tay các dòng đó trong `state.md` hay trạng thái CR trong `decisions.md`; hook chặn.
 - Sửa artifact đã duyệt phải qua `/change-request`; `decisions.md` chỉ thêm dòng; file review chỉ AI Reviewer ghi; file Story Brief trong `stories/` chỉ `po-tools.py stories --write` sinh. Hook của Claude Code chặn các việc trái quy tắc này. Hook chỉ chặn lỗi vô ý, nên AI không tìm cách đi vòng qua lệnh shell.
 - Không phân tích kỹ thuật: không API, bảng dữ liệu, cách làm; phần đó AWS AI-DLC làm trong intent của từng story. Không viết phần đặc tả mà AWS sẽ viết: user story con, tiêu chí chấp nhận Given/When/Then, field, màn hình. Chốt ở đây mọi quyết định nghiệp vụ mà nếu để trống thì AWS phải hỏi lại PO giữa sprint. Chỉ hỏi câu mà đáp án làm đổi phạm vi, business rule hoặc cách chia story. Cần biết một cơ chế kỹ thuật có tồn tại không thì hỏi PO; có endpoint không có nghĩa là có tính năng.
 - Tài liệu bàn giao, gồm Initiative Brief, danh sách story và Story Brief, Story List và User Guide: không để lại dấu vết quy trình, không viết tắt, mã nào cũng kèm nội dung, các mã đứng cạnh nhau ngăn bằng dấu `·`. Trạng thái duyệt ghi ai duyệt, không ghi số gate. Giữ `❓PO` và bảng lịch sử phiên bản viết bằng lời.
@@ -82,7 +82,7 @@ Các quy tắc rút từ lỗi đã gặp và lý do nằm ở `memory/team.md` 
 
 ## Ranh giới
 
-Repo chỉ làm phân tích yêu cầu và viết tài liệu. Không bàn quy trình vận hành team. Không đọc thư mục ngoài repo, trừ thư mục nguồn ghi trong `domain.md` khi cập nhật KB. Không tự mở rộng phạm vi KB.
+Repo chỉ làm phân tích yêu cầu và viết tài liệu. Không bàn quy trình vận hành team. Không đọc thư mục ngoài repo, trừ thư mục nguồn ghi trong `domain.md` mục 2, khi cập nhật KB hoặc khi `/story-status`, `/generate-user-guide` đọc artifact AWS của story. Không tự mở rộng phạm vi KB.
 
 Gặp điều đáng chú ý nhưng ngoài phạm vi thì ghi một dòng vào mục "câu hỏi để sau" của KB, sau đó quay lại việc chính.
 
@@ -111,4 +111,4 @@ Selftest bắt được và không bắt được:
 | Đổi tên file trong `engine/` | Đường dẫn `engine/...` gãy trong mọi tài liệu | Liên kết ngoài repo, deck |
 | Phát hành | VERSION khác mục mới nhất của CHANGELOG hoặc đầu MANIFEST; thiếu mục Nâng cấp hoặc dòng Tương thích | Hướng dẫn nâng cấp đúng với intent đang chạy |
 
-Mỗi bản trong CHANGELOG có dòng `Tương thích:` với một trong ba giá trị: chỉ chép engine; chép engine và chạy migrate; phải sửa intent bằng tay. Repo sản phẩm khác đọc dòng này để biết phải làm gì khi nâng cấp.
+Mỗi bản trong CHANGELOG có dòng `Tương thích:` với một trong ba giá trị: chỉ chép engine; chép engine và chạy migrate, chỉ dùng cho bản trước 3.0.0 vì lệnh `migrate` đã bỏ; phải sửa intent bằng tay. Repo sản phẩm khác đọc dòng này để biết phải làm gì khi nâng cấp.

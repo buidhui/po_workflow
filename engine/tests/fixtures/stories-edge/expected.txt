@@ -1,0 +1,38 @@
+# Ca biên khi đọc stories.md, từ lần rà soát engine 3.0.0:
+# ST1 tên bắt đầu bằng "Bỏ" và BR1 nội dung bắt đầu bằng "Bỏ" không phải story, rule đã bỏ; ST3 ghi "bỏ, gộp vào ST2" mới là bỏ.
+# ST2 có hai vai và tên có chữ "và"; ô Kiểm cỡ có chữ ST2, ST3 nhưng không ghi tiêu chí T2, T3. ST2 → ST4 → ST5 → ST2 là vòng.
+# ST5 phụ thuộc ST3 đã gộp. Bảng Kiểm cỡ có ST9 không có trong danh sách. Sơ đồ trong brief ST1 dùng nút S1, S2.
+# Câu hỏi còn mở của ST1 có chữ "chặn" theo nghĩa nghiệp vụ; câu của ST4 ghi "(chặn)" mới là câu chặn.
+[check story-breakdown]
+mã thoát: 0
+có: ST2 có 2 vai ở cột Vai: xem tiêu chí T3
+có: Tên ST2 có chữ 'và'
+có: Phụ thuộc vòng: ST2, ST4, ST5
+có: ST5 phụ thuộc ST3 đã bỏ hoặc gộp
+có: ST9 ở bảng Kiểm cỡ không có trong bảng Danh sách story
+không có: ST1 ghi bỏ hoặc gộp
+không có: mục Rule mới ghi bỏ
+không có: dùng mã S1
+không có: ST9 có ở bảng Danh sách story
+không có: ST3 có ở bảng Danh sách story nhưng chưa có mục
+
+[trace]
+có: | BR1 | ST1 | - | OK |
+không có: Không có rule mới
+
+[dor]
+mã thoát: 1
+có: | LMS-F930-ST1 | Bỏ theo dõi khoá học | Đạt | - |
+có: | LMS-F930-ST4 | Đặt giờ nhắc | Chưa đạt | câu hỏi còn mở có câu chặn;
+có: phụ thuộc LMS-F930-ST3 không có hoặc đã bỏ
+
+[stories --write]
+mã thoát: 0
+tệp stories/LMS-F930-ST1.md có: Giữ nguyên quy tắc ở BR-LMS-F930-1.
+tệp stories/LMS-F930-ST1.md có: Xem thêm LMS-F930-ST1-LMS-F930-ST2.
+tệp stories/LMS-F930-ST5.md có: Bắt đầu sau khi LMS-F930-ST2 đã merge.
+tệp stories/LMS-F930-ST5.md không có: LMS-F930-ST3 đã merge
+
+[stories --story S2]
+mã thoát: 2
+có: stories.md không có story S2.

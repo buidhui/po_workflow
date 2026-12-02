@@ -31,10 +31,10 @@ Mã nội bộ của PO không đi ra ngoài: `O<n>` mục tiêu, `S<n>` hạng 
 
 ## Luật không đánh lại
 
-- Mã đã cấp không đổi, không dùng lại, kể cả khi mục bị xoá. Bỏ một story thì giữ dòng ở bảng Danh sách story và ghi 'bỏ', kèm CR. `po-tools.py check` và `approve` so mã với bản duyệt gần nhất trong `archive/`: mã của bản trước không còn trong bản mới thì approve chặn, trừ khi PO quyết riêng từng mã; story giữ mã mà đổi tên hẳn thì check cảnh báo có thể đã dùng lại mã.
+- Mã đã cấp không đổi, không dùng lại, kể cả khi mục bị xoá. Bỏ một story thì giữ dòng ở bảng Danh sách story, ô Tên ghi 'bỏ', kèm CR. `po-tools.py check` và `approve` so mã với bản duyệt gần nhất trong `archive/`: mã của bản trước không còn trong bản mới thì approve chặn, trừ khi PO quyết riêng từng mã; story giữ mã mà đổi tên hẳn thì check cảnh báo có thể đã dùng lại mã.
 - Tách một story: story cũ giữ mã; phần tách ra nhận số mới. Story đang chạy trong AWS khi bị tách thì intent đang chạy giữ mã cũ.
-- Gộp hai story: story còn lại giữ mã; story bị gộp giữ dòng, ghi "gộp vào ST<n>".
-- Rule mới bỏ thì giữ dòng ở mục Rule mới, ghi 'bỏ'.
+- Gộp hai story: story còn lại giữ mã; story bị gộp giữ dòng, ô Tên ghi "gộp vào ST<n>".
+- Rule mới bỏ thì giữ dòng ở mục Rule mới, ô Nội dung ghi 'bỏ'.
 - Cấp số tính năng: script lấy số lớn nhất đã có cộng một. Hai PO cấp cùng lúc trên hai nhánh có thể trùng số; `po-tools.py status` và `doctor` báo trùng ngay sau khi gộp nhánh, PO đến sau đổi số trước khi bàn giao.
 
 ## Mã trong tài liệu của PO, theo loại yêu cầu của BABOK 2.3
@@ -56,7 +56,7 @@ O (mục tiêu) → S (hạng mục In scope) → ST (story) → intent AWS củ
                                        BR (rule mới) → các story dùng rule
 ```
 
-Trong repo này `po-tools.py trace` kiểm chuỗi trên. Từ intent AWS trở đi, truy vết theo mã đầy đủ của story: AWS đánh mã yêu cầu và tiêu chí chấp nhận của nó, và ghi mã story ở đầu artifact theo `naming-conventions.md`.
+Trong repo này `po-tools.py trace` kiểm chuỗi trên. Từ intent AWS trở đi, truy vết theo mã đầy đủ của story: nhãn intent AWS chứa mã story, AWS đánh mã yêu cầu và tiêu chí chấp nhận của nó, theo `naming-conventions.md` mục 6.
 
 ## Khi team dùng AWS AI-DLC hoặc công cụ spec khác
 

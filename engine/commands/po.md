@@ -20,7 +20,7 @@ Theo thứ tự:
 1. Có stage `[?]`: trình lại gate của stage đó theo `gate-protocol.md`. Không làm lại việc.
 2. Có stage `[-]` hoặc `[R]`: tiếp tục stage đó từ bước còn dở. Đọc file stage trong `engine/stages/`, nhảy tới đúng bước còn thiếu: câu chưa trả lời, tóm tắt chưa xác nhận, artifact chưa sinh, review chưa chạy. Nói một dòng: "Tiếp tục ở 2.4 Story Breakdown, còn 2 câu chưa trả lời."
 3. Không có stage dở: lấy stage `[ ]` đầu tiên theo thứ tự trong `state.md`, đúng như `po-tools.py next` in ra. Nói: "Stage kế: <mã> <tên>. Bắt đầu?" PO đồng ý thì đọc `engine/stages/<slug>.md` và chạy theo nó.
-4. Mọi stage đều `[x]` hoặc `[S]`: phần phân tích xong. Gợi ý `/po-stories` khi chưa sinh brief cho bản `stories.md` đã duyệt; `/story-done` khi một story đã merge hoặc phát hành; `/generate-user-guide` khi một việc của người dùng đã phát hành trọn vẹn; đóng intent khi mọi story đã phát hành.
+4. Mọi stage đều `[x]` hoặc `[S]`: phần phân tích xong. Gợi ý `/po-stories` khi chưa sinh brief cho bản `stories.md` đã duyệt; `/story-status` khi phía phát triển mở intent cho một story, khi story merge hoặc phát hành; `/generate-user-guide` khi một việc của người dùng đã phát hành trọn vẹn; đóng intent khi mọi story đã phát hành.
 
 Parked: nói "intent đang dừng từ <ngày>", hỏi có tiếp tục không, bỏ dấu Parked khi PO đồng ý.
 
@@ -38,7 +38,7 @@ Parked: nói "intent đang dừng từ <ngày>", hỏi có tiếp tục không, 
 
 ## Luôn
 - Trước stage đầu tiên của một phiên, nói một dòng: intent nào, profile, stage nào, cách trả lời đang dùng.
-- Không chạy hai stage trong một lượt. Mỗi stage kết thúc ở gate.
+- Không chạy hai stage trong một lượt. Mỗi stage kết thúc ở gate. Ngoại lệ: profile M chạy 1.1 và 1.4 liền nhau, chung một gate.
 - Chỉ dừng intent (Parked) khi PO yêu cầu. Không tự dừng vì thấy phiên đã dài; trước khi phiên bị nén, mọi câu trả lời phải đã nằm trong file.
 - Muốn đổi phiên hay đổi model thì làm ngay sau một gate, khi mọi thứ đã ghi vào file.
 - Stage không có lệnh riêng; `/po` là lối vào duy nhất. File stage trong `engine/stages/` theo slug trong `state.md`: intent-capture, market-research, scope-definition, approval-handoff, impact-analysis, solution-options, story-breakdown. Không tìm thấy thì nói rõ, không bịa cách làm.

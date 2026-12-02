@@ -16,7 +16,7 @@
 - [ ] Từ ba vùng bị ảnh hưởng có sơ đồ phụ thuộc vẽ từ bảng Current Situation, vùng High được đánh dấu
 - [ ] Conflict 4 chiều, **[BLOCK]** được escalate, không tự resolve
 - [ ] Bidirectional có cả chiều Old sang New
-- [ ] Coverage đủ boundary, exception, shared entity, side effect. Shared entity dễ vỡ trong `domain.md` mục 4 phần 2.31 đã kiểm
+- [ ] Coverage đủ boundary, exception, shared entity, side effect. Shared entity dễ vỡ trong `domain.md` mục 4 phần 2.31 đã kiểm; `domain/corner-checklist.md` đã quét
 - [ ] Chuyển đổi đủ dữ liệu cũ, chạy song song, thứ tự bật, tổ chức và vận hành
 - [ ] Chiều khách hàng đủ các câu ở `domain.md` mục 4 phần 2.31
 

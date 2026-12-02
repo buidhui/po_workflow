@@ -120,6 +120,14 @@ mã thoát: 2
 có: "permissionDecision": "deny"
 có: là Story Brief do po-tools.py stories --write sinh
 
+[@hook hooks/bash-sub-stories.json]
+mã thoát: 2
+có: Subagent không chạy lệnh ghi của po-tools.py
+
+[@hook hooks/bash-sed-brief.json]
+mã thoát: 2
+có: "permissionDecision": "deny"
+
 [status {root}/intents]
 mã thoát: 0
 có: state khớp với đĩa

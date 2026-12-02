@@ -12,15 +12,15 @@ inputs: <artifact đầu vào@version; stage đầu tiên ghi none>
 ## Nguồn đã đối chiếu lại
 | Nguồn | Kết quả | Ngày |
 |---|---|---|
-| API spec | | |
-| Schema DB | | |
+| KB của module bị chạm | | |
+| Nguồn dữ liệu nghiệp vụ theo `domain.md` mục 2 | | |
 
 ## Bản đồ
-| Hệ | Tính năng, Module, Entity, Endpoint | New hay Existing | Nguồn | Ghi chú |
+| Hệ | Tính năng, Module, dữ liệu nghiệp vụ | New hay Existing | Nguồn | Ghi chú |
 |---|---|---|---|---|
-| <portal theo domain.md> | | | KB `<file> §<mục>` · bảng `<tên>` · `<endpoint>` | `❓PO` nếu chưa chắc |
+| <portal theo domain.md> | | | KB `<file> §<mục>` | `❓PO` nếu chưa chắc |
 
-Bao quát: module, màn hình, entity, API và job, role, rule hiện tại, NFR, mail event, tính năng Hidden.
+Bao quát: module, màn hình, dữ liệu nghiệp vụ, role, rule hiện tại, mail event, báo cáo, tính năng Hidden. Không ghi API, bảng dữ liệu hay cách làm; phần đó AWS AI-DLC làm trong intent của từng story.
 <Tuỳ chọn, khi bảng có từ sáu dòng: sơ đồ đặt tính năng mới ở giữa, nối tới từng dòng của bảng, nhãn mũi tên là New hoặc Existing. Theo `engine/standards/diagrams.md`.>
 
 ## Vùng KB chưa phủ bị chạm

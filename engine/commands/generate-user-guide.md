@@ -2,7 +2,7 @@
 
 Mắt xích cuối: yêu cầu, danh sách story, các intent AWS AI-DLC làm xong, User Guide. Mô tả cái đang chạy, không mô tả cái sắp có. Theo ADR 0005, User Guide viết theo việc của người dùng, khi việc đó đã phát hành trọn vẹn, không viết theo story và không đợi mọi story của yêu cầu xong.
 
-Xác định intent và việc của người dùng từ tham số lệnh; thiếu thì hỏi. Việc của người dùng lấy từ cột Việc của người dùng trong bảng Danh sách story của `inception/story-breakdown/stories.md`. Mọi story Hoàn thành hoặc Một phần của việc đó phải đã phát hành, ghi ở bảng Story trong `state.md` qua `/story-done`; chưa thì dừng và nói story nào còn thiếu.
+Xác định intent và việc của người dùng từ tham số lệnh; thiếu thì hỏi. Việc của người dùng lấy từ cột Việc của người dùng trong bảng Danh sách story của `inception/story-breakdown/stories.md`. Mọi story Hoàn thành hoặc Một phần của việc đó phải đã phát hành, ghi ở bảng Story trong `state.md` qua `/story-status`; chưa thì dừng và nói story nào còn thiếu.
 
 ## Nguồn
 Theo thứ tự tin cậy:
@@ -41,4 +41,4 @@ Có Playwright MCP: chạy headless, viewport 1920×1080, đăng nhập bằng t
 
 ## Sau khi viết xong
 1. Trình PO review. Duyệt xong hỏi có đưa vào repo tài liệu tương ứng không.
-2. Ghi dòng Log vào `state.md` của intent. KB không cập nhật ở bước này; KB đã cập nhật theo từng story qua `/story-done`. Thấy KB lệch sản phẩm thật khi viết thì sửa KB theo `engine/standards/domain-kb.md` mục 5 bước 4.
+2. Ghi dòng Log vào `state.md` của intent. KB không cập nhật ở bước này; KB đã cập nhật theo từng story qua `/story-status`. Thấy KB lệch sản phẩm thật khi viết thì sửa KB theo `engine/standards/domain-kb.md` mục 5 bước 4.

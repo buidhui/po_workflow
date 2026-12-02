@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Trạng thái | Đã quyết. Thay ADR 0003 và ADR 0004; thay phần Unit và Story List của ADR 0002 |
+| Trạng thái | Đã quyết. Thay ADR 0003 và ADR 0004; thay phần Unit và Story List của ADR 0002. Bổ sung ngày 2026-12-02: trạng thái story và vòng hiệu chỉnh cỡ, xem mục cuối |
 | Ngày | 2026-12-01 |
 | Người quyết định | PO phụ trách PO-Workflow |
 
@@ -65,3 +65,17 @@ PO chốt ở đây mọi điều mà nếu để trống thì AWS phải quay l
 - Số câu hỏi gắn vai Product owner mà AWS hỏi lại PO trong mỗi intent: giảm dần khi brief chốt đủ quyết định.
 - Tỉ lệ story xong trong một sprint, theo vòng hiệu chỉnh ở mục Chia story.
 - Số change request mở lại 2.4 vì story quá lớn.
+
+## Bổ sung ngày 2026-12-02: trạng thái story và vòng hiệu chỉnh cỡ
+
+### Bối cảnh
+Rà soát engine 3.0.0 cho thấy hai cơ chế của ADR này không có lệnh nào thực hiện. Một là cách xử lý thay đổi phụ thuộc vào việc story đã mở intent AWS chưa, nhưng không đâu ghi điều này. Hai là vòng hiệu chỉnh cỡ story, cơ chế thay cho bước Tech xác nhận cỡ, cần gate để ghi bài học trong khi sau 2.4 không còn gate nào, và không có dữ liệu về số sprint thực tế.
+
+### Quyết định
+- `/po-stories` tạo bảng Story trong `state.md`, mỗi story một dòng, trạng thái `chưa mở`.
+- Lệnh `/story-done` đổi tên thành `/story-status`, nhận ba trạng thái: `started` khi phía phát triển mở intent AWS, ghi nhãn intent và ngày bắt đầu; `merged`; `released`. Change request đọc trạng thái này để chọn cách xử lý.
+- Khi story merge, lệnh ghi số sprint thực tế và số câu AWS hỏi lại PO vào bảng Story. Story vượt một sprint hoặc xong trong chưa tới nửa sprint thì hỏi PO có ghi lại không; PO đồng ý thì ghi thẳng vào `memory/project.md` dưới heading `## Cỡ story`, coi là lời PO dặn giữ, không chờ gate.
+
+### Hệ quả
+- Ba chỉ số ở mục Cách đo hiệu quả có dữ liệu ở bảng Story.
+- PO phải báo `started` cho từng story; thiếu bước này thì change request hỏi lại PO trước khi xử lý.

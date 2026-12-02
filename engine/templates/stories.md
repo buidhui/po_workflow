@@ -17,7 +17,7 @@ inputs: <artifact đầu vào@version, ví dụ scope-document@1.0, impact-matri
 | ST2 | | | O1 | S3 | Should | ST1 | Một phần: <tên việc>, cùng ST3 |
 
 Thứ tự: <ST1, ST2 theo phụ thuộc, giá trị, ưu tiên, kèm lý do>
-<Từ ba story: sơ đồ phụ thuộc, `flowchart LR`, mũi tên từ story phải có trước tới story phụ thuộc, theo `engine/standards/diagrams.md` mục 4.>
+<Story bỏ hoặc gộp giữ dòng, ô Tên ghi "bỏ" hoặc "gộp vào ST<n>", có thể kèm lý do sau dấu phẩy; không giữ mục ## của story đó. Từ ba story: sơ đồ phụ thuộc, `flowchart LR`, mũi tên từ story phải có trước tới story phụ thuộc, theo `engine/standards/diagrams.md` mục 4.>
 Thay đổi so với 1.4: <tách, gộp, thêm, vì sao; hoặc "không có">
 
 ## 2. Kiểm cỡ
@@ -32,7 +32,7 @@ Thời gian kế hoạch: <ví dụ 1 tháng, hoặc "không có"> · Độ dài
 | Rule | Nội dung | Story gốc | Story dùng |
 |---|---|---|---|
 | BR1 | <một câu khẳng định về nghiệp vụ> | ST1 | ST1, ST2 |
-<Rule mới của yêu cầu này, chưa có trong KB. Brief của mọi story dùng rule trích đúng nội dung ở cột Nội dung. Không có rule mới thì ghi "không có".>
+<Rule mới của yêu cầu này, chưa có trong KB. Rule bỏ giữ dòng, ô Nội dung ghi "bỏ", có thể kèm lý do sau dấu phẩy. Brief của mọi story dùng rule trích đúng nội dung ở cột Nội dung. Không có rule mới thì ghi "không có".>
 
 ## ST1. <Tên story>
 
@@ -70,7 +70,7 @@ Thời gian kế hoạch: <ví dụ 1 tháng, hoặc "không có"> · Độ dài
 - <kết quả nghiệp vụ quan sát được khi story xong; không viết Given/When/Then, không field, không màn hình>
 
 ### Câu hỏi còn mở
-- <câu không chặn, AWS hỏi tiếp trong intent; hoặc "không có">
+- <câu không chặn, AWS hỏi tiếp trong intent; hoặc "không có". Câu còn chặn thì ghi `(chặn)` ở cuối: story chưa đạt điều kiện sẵn sàng, phải trả lời trước gate>
 
 ## Lịch sử phiên bản
 | Phiên bản | Ngày | Thay đổi | Người duyệt |

@@ -11,7 +11,7 @@
 | Execution | always ở M và L |
 | Lead | product |
 | Produces | `inception/story-breakdown/stories.md` · `story-breakdown-questions.md` |
-| Consumes | `scope-document.md`, `impact-matrix.md` (bắt buộc) · `intent-statement.md` · `solution-options.md` (tuỳ) · `decisions.md` · KB |
+| Consumes | `scope-document.md`, `impact-matrix.md` (bắt buộc) · `intent-statement.md` · `solution-options.md` (tuỳ) · `requirements.md` (tuỳ, chỉ ở intent tạo trước engine 3.0.0) · `decisions.md` · KB |
 | Requires | impact-analysis |
 | Profiles | M, L |
 | Reviewer | ai-reviewer |
@@ -26,7 +26,7 @@ Chạy theo `engine/protocol/stage-protocol.md`.
 Chia yêu cầu thành các story nghiệp vụ, mỗi story xong trong một sprint, và viết cho mỗi story một Story Brief tự đứng được. Brief là đầu vào của một intent AWS AI-DLC: PO chốt ở đây mọi điều mà nếu để trống thì AWS phải quay lại hỏi PO giữa sprint, gồm phạm vi, rule, quyết định, điều không được thay đổi. Phần đặc tả, gồm user story, tiêu chí chấp nhận, field, màn hình, AWS làm trong intent. Không có bước nào của Design hay Tech.
 
 ## Load
-intent-statement (mục tiêu); scope-document (hạng mục In scope, story nháp, thời gian kế hoạch, mốc); impact-matrix (conflict đã quyết, rule bị chạm, vùng không được đổi, coverage gap, chuyển đổi); solution-options (phương án đã chọn); decisions; KB của các module bị chạm; độ dài sprint ở `domain.md`; ngưỡng cỡ story đã hiệu chỉnh ở `memory/project.md` nếu có.
+intent-statement (mục tiêu); scope-document (hạng mục In scope, story nháp, thời gian kế hoạch, mốc); impact-matrix (conflict đã quyết, rule bị chạm, vùng không được đổi, coverage gap, chuyển đổi); solution-options (phương án đã chọn); decisions; KB của các module bị chạm; độ dài sprint ở `domain.md`; ngưỡng cỡ story đã hiệu chỉnh ở `memory/project.md` nếu có; `domain/corner-checklist.md` để mỗi brief xét đủ góc ở Luồng nghiệp vụ, Business rule hoặc Ngoài phạm vi.
 
 ## Ask
 1. Cách chia theo `engine/standards/story-splitting.md`: AI dựng bản đồ story theo vai và bước trong hành trình, áp tiêu chí trần và sàn, đề xuất sẵn danh sách story kèm tiêu chí đã áp.

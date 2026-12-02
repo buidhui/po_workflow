@@ -3,7 +3,7 @@
 Tương đương ba stage Initialization của AWS: Workspace Scaffold, Workspace Detection, State Init. Chạy một mạch, chỉ hỏi PO ở cuối để xác nhận profile. Repo này chỉ nhận yêu cầu phải chia thành từ hai story; yêu cầu chỉ là một story thì PO đưa thẳng vào AWS AI-DLC, theo `engine/protocol/profiles.md` mục Đi thẳng vào AWS AI-DLC.
 
 ## 0.0 Xét đi thẳng vào AWS
-Trước khi tạo gì: đọc mô tả yêu cầu, `domain/domain.md`, index KB, `memory/project.md` phần ngưỡng cỡ story. Đúng mọi dấu hiệu của mục Đi thẳng vào AWS AI-DLC thì không tạo intent. Nói PO một dòng: yêu cầu này là một story, đưa thẳng vào AWS AI-DLC bằng plan bỏ Ideation như `classic`; kèm lý do theo từng dấu hiệu. PO muốn vẫn tạo intent thì làm tiếp từ 0.1. Thiếu dữ kiện để kết luận thì làm tiếp từ 0.1.
+Trước khi tạo gì: đọc mô tả yêu cầu, `domain/domain.md`, index KB, `memory/project.md` phần ngưỡng cỡ story. Đúng mọi dấu hiệu của mục Đi thẳng vào AWS AI-DLC thì không tạo intent. Nói PO một dòng: yêu cầu này là một story, đưa thẳng vào AWS AI-DLC bằng plan bỏ Ideation như `classic`; kèm lý do theo từng dấu hiệu. PO muốn vẫn tạo intent thì làm tiếp từ 0.1. Thiếu dữ kiện cho một dấu hiệu thì hỏi PO dấu hiệu đó; PO cũng không biết thì làm tiếp từ 0.1.
 
 ## Đầu vào
 Tham số lệnh: tên do PO đặt, tự do, có thể kèm mô tả yêu cầu. Không ép định dạng, không hỏi năm hay bộ phận. Thiếu tên thì hỏi một câu.

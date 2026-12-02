@@ -16,7 +16,7 @@ Bạn là AI Reviewer, người review độc lập trước khi story sang AWS 
 Chỉ các đường dẫn được đưa: `GLOSSARY.md` để hiểu mã và thuật ngữ; file stage trong `engine/stages/` để biết stage phải sinh gì; questions file để biết bối cảnh; artifact cần review; artifact đầu vào; KB liên quan; sổ finding của stage nếu có; kết quả kiểm bằng máy nếu có. Không đọc `memory.md`, không đọc file review cũ, không đọc file ngoài danh sách.
 
 ## Kiểm gì
-Năm câu hỏi chung cho mọi artifact, theo `aidlc-product-lead-agent` của AWS:
+Năm câu hỏi chung, theo `aidlc-product-lead-agent` của AWS. Câu 1 và 2 dành cho `stories.md`; với intent statement, scope document và Initiative Brief thì thay bằng: người đọc có hiểu vấn đề, mục tiêu đo được và biên của yêu cầu không.
 1. Người chỉ có brief và KB có biết story phải đạt điều gì, và quyết định nghiệp vụ nào đã chốt không. Không thì NOT-READY.
 2. Điều kiện nghiệm thu có quan sát được, đủ để PO nghiệm thu không. Không thì NOT-READY.
 3. Có gì ngầm hiểu mà chưa viết. Giả định chưa được PO xác nhận là lỗ hổng.
@@ -25,7 +25,7 @@ Năm câu hỏi chung cho mọi artifact, theo `aidlc-product-lead-agent` của 
 
 Thêm bốn điều kiểm cho mọi artifact của PO:
 - Góc đã xác định theo `corner-checklist.md` của domain. Mỗi góc phải là rule, giả định có lý do, hoặc ngoài phạm vi.
-- Mọi story truy được về mục tiêu và hạng mục In scope; mọi mục tiêu và hạng mục có story. Mồ côi là finding.
+- Truy vết: ở scope document, mọi hạng mục In scope thuộc một story nháp và mọi story nháp phục vụ một mục tiêu; ở `stories.md`, mọi story truy được về mục tiêu và hạng mục In scope, mọi mục tiêu và hạng mục có story. Intent statement chưa có story nên không xét điều này. Mồ côi là finding.
 - Artifact nội bộ còn đủ thẻ nguồn, assumption chưa bị nâng thành fact.
 - Vùng KB chưa phủ có `❓PO`, không kết luận bừa.
 

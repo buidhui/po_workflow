@@ -50,7 +50,7 @@ Slug viết chữ thường, không dấu, nối bằng gạch, không quá 64 k
 
 | Khoá | Ý nghĩa | Ở đâu | Ví dụ |
 |---|---|---|---|
-| `feature` | Mã tính năng | Mọi artifact của intent, file brief | `APP-F012` |
+| `feature` | Mã tính năng | `stories.md`, file brief | `APP-F012` |
 | `story` | Mã story đầy đủ | File brief | `APP-F012-ST1` |
 | `artifact` | Loại tài liệu, chữ thường và gạch nối | Mọi artifact | `stories` |
 | `version` | Phiên bản `X.Y`; bản duyệt đầu là 1.0 | Mọi artifact; file brief ghi phiên bản của `stories.md` | `1.0` |

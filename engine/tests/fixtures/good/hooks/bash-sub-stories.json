@@ -1,0 +1,1 @@
+{"hook_event_name": "PreToolUse", "tool_name": "Bash", "agent_type": "general-purpose", "tool_input": {"command": "python3 engine/scripts/po-tools.py stories intents/good --story ST2 --write"}}

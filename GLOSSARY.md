@@ -18,7 +18,7 @@ Thuật ngữ và họ mã của PO-Workflow, theo AWS AI-DLC Workflows 2.11, fi
 | Questions file | `<stage>-questions.md`, nguồn sự thật của câu trả lời | AWS |
 | Answer mode | Guide me, Edit file, Chat | AWS |
 | Record dir | `intents/<slug>/` | AWS |
-| State file | `state.md`, gồm bảng Story ghi trạng thái từng story sau gate 2.4 | AWS |
+| State file | `state.md`, gồm bảng Story ghi trạng thái từng story sau gate 2.4: chưa mở, started, merged, released, kèm số sprint thực tế | AWS |
 | Decision Log | `decisions.md` | AWS |
 | Memory | `memory.md` của intent; `memory/team.md` bài học dùng chung, đi theo quy trình; `memory/project.md` bài học của sản phẩm đang cài, gồm ngưỡng cỡ story đã hiệu chỉnh | AWS, cùng cách chia team và project |
 | Learnings | Vòng học tại gate: chỉ hỏi khi PO đã sửa AI trong stage, PO chọn giữ cho sản phẩm này, cho mọi sản phẩm, hoặc không giữ | AWS |
@@ -88,7 +88,7 @@ Tiện ích:
 - `/po-review`: review độc lập bằng AI Reviewer
 - `/po-replay`: tóm lược diễn biến của một intent khi bàn giao giữa các PO
 - `/po-stories`: sau gate 2.4, sinh file Story Brief, kiểm điều kiện sẵn sàng, đẩy story lên Jira qua MCP hoặc sinh Story List để import
-- `/story-done`: ghi nhận một story đã merge hoặc phát hành, cập nhật KB theo story, xét việc của người dùng nào đã đủ để viết User Guide
+- `/story-status`: ghi trạng thái một story, `started` khi mở intent AWS, `merged`, `released`; cập nhật KB theo story, ghi số sprint thực tế để hiệu chỉnh cỡ, xét việc của người dùng nào đã đủ để viết User Guide
 - `/change-request`: đổi yêu cầu sau khi đã duyệt, gồm tách story vượt sprint
 - `/generate-user-guide`: viết User Guide cho một việc của người dùng khi mọi story của việc đó đã phát hành
 - `/po-evaluate`: đánh giá sau phát hành theo mục tiêu của Intent Statement

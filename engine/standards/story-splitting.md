@@ -1,6 +1,6 @@
 # Nguyên tắc chia story
 
-Áp cho stage 2.4 Story Breakdown, khi PO chia một yêu cầu thành các story. Mỗi story là một story trên Jira và một intent của AWS AI-DLC, phải xong trong một sprint, theo ADR 0005. Việc chia chỉ dựa vào nghiệp vụ; không có bước nào của Design hay Tech. Phần so sánh với AWS AI-DLC ở mục 9.
+Áp cho stage 2.4 Story Breakdown, khi PO chia một yêu cầu thành các story. Mỗi story là một story trên Jira và một intent của AWS AI-DLC, phải xong trong một sprint, theo ADR 0005. Việc chia chỉ dựa vào nghiệp vụ; không có bước nào của Design hay Tech. Phần so sánh với AWS AI-DLC ở mục 11.
 
 ## 1. Story là gì
 
@@ -28,7 +28,7 @@ Story còn giữ một dấu hiệu trần hoặc sàn thì ghi lý do ở bản
 | Mã | Tiêu chí | Dấu hiệu | Máy kiểm |
 |---|---|---|---|
 | T1 | Thời gian | Theo phán đoán của PO, story vượt một sprint. Dùng ngưỡng đã hiệu chỉnh ở `memory/project.md` khi có | Không |
-| T2 | Năng lực | Gồm từ hai năng lực mà người dùng dùng được riêng | Không |
+| T2 | Năng lực | Gồm từ hai năng lực mà người dùng dùng được riêng | `po-tools.py check`, tên story có chữ "và" |
 | T3 | Vai | Từ hai vai hưởng giá trị khác nhau | `po-tools.py check`, cột Vai có từ hai vai |
 | T4 | Cấu hình và sử dụng | Gồm cả phần quản trị cấu hình lẫn phần người dùng cuối dùng | Không |
 | T5 | Ưu tiên | Trộn hạng mục Must với Should, Could | Không |
@@ -101,10 +101,10 @@ Số story do mục 3 tới 6 quyết. Thời gian kế hoạch, như mốc tron
 | Intent AWS của story | AWS Units Generation cho thấy story vượt một sprint: PO tách qua change request, mở lại 2.4 | PO |
 
 Quy tắc mã:
-- Mã story không đánh lại. Story tách ra nhận số mới; story bị gộp giữ dòng trong bảng, ghi "gộp vào ST<n>"; story bỏ giữ dòng, ghi "bỏ".
+- Mã story không đánh lại. Story tách ra nhận số mới; story bị gộp giữ dòng trong bảng, ô Tên ghi "gộp vào ST<n>"; story bỏ giữ dòng, ô Tên ghi "bỏ", có thể kèm lý do sau dấu phẩy như "bỏ, theo CR2". Script chỉ nhận đúng hai dạng này, nên tên story như "Bỏ theo dõi khoá học" không bị hiểu là story đã bỏ.
 - Sau khi danh sách đã duyệt, mọi thay đổi đi qua change request. Brief và Story List được sinh lại.
 
-Hiệu chỉnh cỡ: sau mỗi sprint, PO ghi story nào vượt sprint, story nào xong quá sớm, kèm đặc điểm nghiệp vụ như số vai, số rule mới, số module, số nhánh. Bài học được giữ qua vòng học ở gate vào `memory/project.md`, ví dụ "story có từ 4 rule mới và 2 module trở lên thường vượt sprint". Ngưỡng này thay cho phán đoán ở T1 và S3.
+Hiệu chỉnh cỡ: khi story merge, `/story-status` ghi số sprint thực tế vào bảng Story của `state.md`, tính từ ngày bắt đầu tới ngày merge. Story vượt một sprint hoặc xong trong chưa tới nửa sprint thì AI hỏi PO có ghi lại không, kèm đặc điểm nghiệp vụ như số vai, số rule mới, số module, số bước và nhánh; PO đồng ý thì ghi thẳng vào `memory/project.md` dưới heading `## Cỡ story`, ví dụ "story có từ 4 rule mới và 2 module trở lên thường vượt sprint". Đây là lời PO dặn giữ, nên không chờ gate. Ngưỡng này thay cho phán đoán ở T1 và S3.
 
 ## 10. Ví dụ
 
@@ -115,7 +115,7 @@ Yêu cầu: khoá tài khoản khi người dùng đăng nhập sai nhiều lầ
 | ST1 | Người dùng bị khoá tạm sau 5 lần sai liên tiếp, tự mở sau 30 phút; quản trị viên mở khoá ngay một tài khoản | T3 có hai vai, nhưng tách quản trị viên ra thì story của quản trị viên không có giá trị riêng (S1), nên giữ chung và ghi lý do |
 | ST2 | Quản trị viên đổi số lần sai và thời gian khoá, để hợp với chính sách của tổ chức | T4: tách phần cấu hình khỏi phần sử dụng |
 
-Rule "khoá sau số lần sai liên tiếp" là rule mới `BR1`, gốc ở ST1; brief ST2 trích nguyên văn. ST2 bắt đầu sau khi ST1 đã merge. Hai story vừa 2 sprint được cấp. Gửi email khi bị khoá là hạng mục Could: để ở Potential scope, không tách thành story thứ ba vì sẽ vượt số sprint.
+Rule "khoá sau số lần sai liên tiếp" là rule mới `BR1`, gốc ở ST1; brief ST2 trích nguyên văn. ST2 bắt đầu sau khi ST1 đã merge. Hai story vừa 2 sprint được cấp. Gửi email khi bị khoá là hạng mục Could: thành story thứ ba thì vượt số sprint được cấp, nên AI trình PO ở gate; PO quyết chuyển sang đợt sau, và hạng mục ghi vào Potential scope qua change request trên 1.4.
 
 ## 11. So với AWS AI-DLC
 

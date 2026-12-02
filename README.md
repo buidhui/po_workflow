@@ -51,10 +51,10 @@ Quy trình dành cho sản phẩm đã có người dùng và dữ liệu. Trọ
 | Vai | Trách nhiệm |
 |---|---|
 | AI | Đọc knowledge base, schema, đặc tả API trước khi đặt câu hỏi; đặt câu hỏi có lựa chọn, kèm đề xuất và nguồn; soạn artifact theo template, ghi nguồn cho mọi khẳng định trong artifact nội bộ; tự kiểm tra bằng script và checklist; chỉ ra trùng lặp, xung đột và phần còn thiếu; đánh dấu `❓PO` ở phần chưa rõ thay vì suy đoán |
-| PO | Cung cấp yêu cầu gốc và bối cảnh trong `inputs/`; trả lời câu hỏi; quyết định phạm vi, nghiệp vụ, cách chia story và mức ưu tiên; phê duyệt hoặc yêu cầu chỉnh sửa tại mỗi gate; quyết định bỏ qua stage, đổi profile, chấp nhận change request; đưa story lên Jira; trả lời câu hỏi nghiệp vụ trong intent AWS; báo story đã merge hoặc phát hành; chọn bài học cần lưu giữ |
+| PO | Cung cấp yêu cầu gốc và bối cảnh trong `inputs/`; trả lời câu hỏi; quyết định phạm vi, nghiệp vụ, cách chia story và mức ưu tiên; phê duyệt hoặc yêu cầu chỉnh sửa tại mỗi gate; quyết định bỏ qua stage, đổi profile, chấp nhận change request; đưa story lên Jira; trả lời câu hỏi nghiệp vụ trong intent AWS; báo story đã mở intent AWS, đã merge hoặc đã phát hành; chọn bài học cần lưu giữ |
 | AI Reviewer | Agent độc lập, chỉ đọc artifact, không tiếp cận hội thoại giữa PO và AI; kết luận READY hoặc NOT-READY trước gate |
 | Người phê duyệt | Người có thẩm quyền quyết định cuối cùng về việc tiếp tục hoặc dừng intent, ghi tại `intent.md` |
-| Đầu mối phía phát triển | Mở intent AWS AI-DLC cho từng story theo Story Brief; báo PO khi story merge, phát hành, hoặc khi story vượt một sprint; ghi tại `intent.md` |
+| Đầu mối phía phát triển | Mở intent AWS AI-DLC cho từng story theo Story Brief; báo PO khi mở intent, khi story merge, phát hành, hoặc khi story vượt một sprint; ghi tại `intent.md` |
 | Người phụ trách quy trình | Duy trì quy trình và knowledge base của sản phẩm, tổng hợp bài học, hỗ trợ PO |
 
 ### 1.3 Đầu ra bàn giao
@@ -137,7 +137,7 @@ flowchart TD
     S232 ==>|"gate"| S24
     S24 ==>|"gate"| PS["/po-stories<br/>file brief, Story List, Jira"]
     PS --> AWSI["Intent AWS AI-DLC<br/>mỗi story một intent, một sprint"]
-    AWSI --> SD["/story-done<br/>knowledge base theo story"]
+    AWSI --> SD["/story-status<br/>knowledge base theo story"]
     SD --> UG["User Guide<br/>theo việc của người dùng"]
     SD --> EV["/po-evaluate<br/>đo theo mục tiêu"]
 ```
@@ -165,7 +165,7 @@ Khi tạo intent, AI rà soát nhanh yêu cầu và knowledge base. Trước h�
 |---|---|---|---|---|
 | Một story | Một vai và một mục tiêu, hoặc vài mục tiêu cùng vai, cùng giá trị; chạm một module; không đổi rule mà tính năng khác đang dùng; không chạm tính năng ẩn; vừa một sprint; không có tiêu chí trần nào | Không tạo intent; PO đưa thẳng vào AWS AI-DLC | Không có | 0 |
 | Profile M | Từ hai story; chạm tối đa hai module; không đổi rule đang được tính năng khác dùng; hướng giải quyết đã rõ | 1.1 và 1.4 duyệt chung, 2.31, 2.4 | 2.4 | 3 |
-| Profile L | Có ít nhất một yếu tố: từ ba module trở lên, đổi rule đang được tính năng khác dùng, chạm tính năng ẩn, nhiều hướng giải quyết, thời gian kế hoạch nhiều sprint, không hoàn tác được về nghiệp vụ | 1.1, 1.4, 1.7, 2.31, 2.4; 1.2 và 2.32 khi cần | 1.1, 2.4 | 5 đến 7 |
+| Profile L | Có ít nhất một yếu tố: từ ba module trở lên, đổi rule đang được tính năng khác dùng, chạm tính năng ẩn, nhiều hướng giải quyết, không hoàn tác được về nghiệp vụ | 1.1, 1.4, 1.7, 2.31, 2.4; 1.2 và 2.32 khi cần | 1.1, 2.4 | 5 đến 7 |
 
 Depth quyết định mức chi tiết của artifact. Template đánh dấu mục tuỳ chọn bằng `<!-- tuỳ chọn -->`; mục không có dấu là bắt buộc. Story Brief luôn đủ mười mục ở mọi depth, vì brief đi thẳng vào AWS.
 
@@ -327,13 +327,13 @@ Bản thân các script cũng được kiểm tra. Lệnh `po-tools.py selftest`
 |---|---|---|---|
 | Bàn giao story | Sau gate 2.4 Story Breakdown | `stories.md` đã duyệt; `/po-stories` sinh file brief và đẩy story lên Jira | Mỗi story một issue Jira và một file brief, đạt điều kiện sẵn sàng |
 | Mở intent AWS | Story tới lượt trong sprint, story nó phụ thuộc đã merge | File brief theo tag | Một intent AWS AI-DLC cho story đó |
-| Story merge, phát hành | Khi PO được phía phát triển báo | `/story-done` | Knowledge base cập nhật theo story; xét viết User Guide |
+| Story bắt đầu, merge, phát hành | Khi PO được phía phát triển báo | `/story-status` | Bảng Story trong `state.md` có trạng thái từng story; knowledge base cập nhật theo story; số sprint thực tế; xét viết User Guide |
 
 Phía phát triển mở intent AWS cho từng story theo các quy tắc sau:
 
 - Dùng plan bỏ phase Ideation, như `classic`. Plan chạy Ideation sẽ làm lại phần Intent Capture và Scope Definition đã làm ở repo PO.
 - Lời mở intent nêu tên file brief, để AWS ghi brief vào knowledge của intent đó và các stage Inception đọc nó. Nhãn intent chứa mã story đầy đủ viết thường, ví dụ `261208-app-f012-st1-khoa-tai-khoan`.
-- Knowledge base của sản phẩm được đặt trong knowledge của space AWS một lần, để mọi intent cùng đọc rule đang có. Knowledge base chỉ mô tả hệ thống như nó đang có; rule mới của story chưa merge chỉ nằm trong brief.
+- Knowledge base của sản phẩm được đặt trong knowledge của space AWS và đồng bộ lại mỗi khi knowledge base đổi, để mọi intent cùng đọc rule đang có. Knowledge base chỉ mô tả hệ thống như nó đang có; rule mới của story chưa merge chỉ nằm trong brief.
 - Story ghi "bắt đầu sau ST<n> đã merge" thì không mở intent trước khi story đó merge, để AWS đọc được code thật.
 - Câu hỏi AWS gắn vai Product owner được PO trả lời trong intent. Câu trả lời chạm tới story chưa bắt đầu thì PO sửa brief của story đó qua `/change-request` trước khi mở intent của nó.
 - Khi bước Units Generation của AWS cho thấy story vượt một sprint, phía phát triển dừng và báo PO; PO tách story qua `/change-request`.
@@ -379,7 +379,7 @@ Artifact của PO sử dụng mã ngắn để dễ đọc. Khi sinh file brief 
 
 Mã nội bộ của PO không đi ra ngoài: `O<n>` mục tiêu, `S<n>` hạng mục In scope, `OQ<n>` câu hỏi mở, `DEC<n>` quyết định, `RK<n>` rủi ro, `CR<n>` change request, `Q<n>` câu hỏi của stage. Brief viết nội dung của mục tiêu và phạm vi bằng lời. Yêu cầu chức năng, user story và tiêu chí chấp nhận do AWS đánh mã trong từng intent; dòng nào có mã riêng của AWS mà bắt nguồn từ rule mới của PO thì ghi mã đầy đủ trong ngoặc ngay sau, như `BR1.1 (BR-APP-F012-1)`.
 
-Mã đã cấp không thay đổi và không được tái sử dụng. Khi tách một story, story cũ giữ mã và phần tách ra nhận số mới; story bị gộp giữ dòng và ghi "gộp vào ST<n>"; story bỏ giữ dòng và ghi "bỏ". Script đối chiếu mã của mỗi bản với bản đã duyệt trước và chặn khi một mã bị mất. Chi tiết nằm trong `engine/standards/id-conventions.md`; cách mã xuất hiện ở tên file brief, nhãn intent AWS, nhánh và commit nằm trong `engine/standards/naming-conventions.md`. Nhờ đó, người và agent tìm được brief, issue Jira, intent AWS và code của một story bằng mã story đầy đủ.
+Mã đã cấp không thay đổi và không được tái sử dụng. Khi tách một story, story cũ giữ mã và phần tách ra nhận số mới; story bị gộp giữ dòng và ô Tên ghi "gộp vào ST<n>"; story bỏ giữ dòng và ô Tên ghi "bỏ", có thể kèm lý do sau dấu phẩy. Script đối chiếu mã của mỗi bản với bản đã duyệt trước và chặn khi một mã bị mất. Chi tiết nằm trong `engine/standards/id-conventions.md`; cách mã xuất hiện ở tên file brief, nhãn intent AWS, nhánh và commit nằm trong `engine/standards/naming-conventions.md`. Nhờ đó, người và agent tìm được brief, issue Jira, intent AWS và code của một story bằng mã story đầy đủ.
 
 ### 6.5 Story Brief
 
@@ -439,7 +439,7 @@ Một story được mở intent AWS khi đạt đủ năm điều kiện:
 
 1. `stories.md` đã duyệt.
 2. Brief đủ mười mục, mục không có nội dung ghi "không có".
-3. Brief không còn `❓PO`, và mục Câu hỏi còn mở không có câu ghi chặn.
+3. Brief không còn `❓PO`, và mục Câu hỏi còn mở không có câu ghi `(chặn)`.
 4. Rule mới trích trong brief đúng nguyên văn mục Rule mới.
 5. Story ở cột Phụ thuộc cũng đạt các điều kiện trên.
 
@@ -478,7 +478,7 @@ File brief, Story List, `jira-map.json` và kế hoạch đẩy Jira lưu trong 
 | Quyết định PO đưa ra trong một intent AWS chạm tới story chưa bắt đầu | 2.4; sửa brief của story đó trước khi mở intent của nó |
 | Chỉ đổi User Guide | User Guide |
 
-`/story-done` ghi nhận một story đã merge hoặc đã phát hành; PO là người báo, AI không tự suy trạng thái từ Jira hay repo code. Khi story merge, AI cập nhật knowledge base theo story đó: phần story thay đổi được ghi vào file module, rule mới của story nhận mã của knowledge base kèm nguồn là mã story đầy đủ, tính năng chưa hiện cho người dùng mang trạng thái Hidden; story sau đang chờ story này được báo là bắt đầu được. Khi story phát hành, phần của story chuyển từ Hidden sang Active. Rule chưa được xây không vào knowledge base, vì knowledge base mô tả hệ thống như nó đang có và AWS đọc knowledge của cả space. Khi story xong khác thời gian dự kiến, AI hỏi PO có ghi lại cho vòng hiệu chỉnh cỡ ở mục 6.3 không. Thao tác nằm trong USER-GUIDE.md mục 7.4.
+`/story-status` ghi trạng thái một story: `started` khi phía phát triển mở intent AWS, `merged`, `released`; PO là người báo, AI không tự suy trạng thái từ Jira hay repo code. Trạng thái quyết định cách xử lý khi yêu cầu đổi: story chưa mở thì sửa brief, story đang chạy thì PO trả lời trong intent AWS, story đã merge thì thay đổi là yêu cầu mới. Khi story merge, AI cập nhật knowledge base theo story đó: phần story thay đổi được ghi vào file module, rule mới của story nhận mã của knowledge base kèm nguồn là mã story đầy đủ, tính năng chưa hiện cho người dùng mang trạng thái Hidden; story sau đang chờ story này được báo là bắt đầu được. Khi story phát hành, phần của story chuyển từ Hidden sang Active. Rule chưa được xây không vào knowledge base, vì knowledge base mô tả hệ thống như nó đang có và AWS đọc knowledge của cả space. Khi story merge, AI ghi số sprint thực tế và số câu AWS hỏi lại PO; story vượt một sprint hoặc xong trong chưa tới nửa sprint thì AI hỏi PO có ghi lại cho vòng hiệu chỉnh cỡ ở mục 6.3 không, PO đồng ý thì ghi ngay vào `memory/project.md`. Thao tác nằm trong USER-GUIDE.md mục 7.4.
 
 `/generate-user-guide` viết hướng dẫn theo việc của người dùng, khi mọi story hoàn thành hoặc làm một phần việc đó đã phát hành; quy trình không viết theo story và không đợi mọi story của yêu cầu xong. Nguồn theo thứ tự tin cậy: sản phẩm đang chạy, artifact AWS của các intent liên quan, Story Brief, knowledge base. Bài viết theo `engine/templates/user-guide.md`, lưu trong `user-guide/` của intent và chép sang nơi ghi trong `domain/domain.md`. Việc đã có bài thì bài được cập nhật thay vì viết bài mới.
 
@@ -509,7 +509,7 @@ Lệnh chính của PO là `/po`: AI đọc trạng thái và thực hiện stag
 | `/po-replay` | Tóm lược diễn biến của intent khi bàn giao cho PO khác |
 | `/change-request` | Đổi hoặc bổ sung yêu cầu sau khi stage đã duyệt |
 | `/po-stories` | Sau gate 2.4: sinh file Story Brief, kiểm điều kiện sẵn sàng, đẩy story lên Jira hoặc ghi CSV |
-| `/story-done` | Ghi nhận story đã merge hoặc phát hành, cập nhật knowledge base theo story, xét viết User Guide |
+| `/story-status` | Ghi trạng thái story: đã mở intent AWS, đã merge, đã phát hành; cập nhật knowledge base theo story, ghi số sprint thực tế, xét viết User Guide |
 | `/generate-user-guide` | Viết User Guide cho một việc của người dùng đã phát hành trọn vẹn |
 | `/po-evaluate` | Đánh giá giải pháp sau phát hành theo mục tiêu của Intent Statement |
 | `/new-domain` | Đưa một sản phẩm mới vào quy trình |
