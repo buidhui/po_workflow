@@ -2190,7 +2190,14 @@ def approve(intent, slug, words, who=None, version=None, dry=False, accept_warni
         print("Không ghi duyệt: bản chụp %s đã có, script không ghi đè. Kiểm lại version, hoặc dùng --version." % rel(dst, intent))
         return 2
     who = (who or git_user() or "PO").strip()
-    new_art = set_frontmatter(text, [("version", newv), ("status", "approved"), ("approved_at", approved_at)])
+    fm_up = [("version", newv), ("status", "approved"), ("approved_at", approved_at)]
+    bumps = input_bumps(intent, text, since)
+    if bumps:
+        inp = frontmatter(text).get("inputs", "")
+        for a, b in bumps:
+            inp = re.sub(r"(?<![A-Za-z0-9_.-])%s(?![\d.])" % re.escape(a).replace("@", "@v?"), b, inp, count=1)
+        fm_up.append(("inputs", inp))
+    new_art = set_frontmatter(text, fm_up)
 
     dec_text = read(intent / "decisions.md") or "# Decisions: %s\n" % intent.name
     dec_id = next_dec(dec_text)
@@ -2219,6 +2226,8 @@ def approve(intent, slug, words, who=None, version=None, dry=False, accept_warni
 
     print(("Chạy thử, chưa ghi gì. Các thay đổi sẽ là:" if dry else "Đã duyệt %s %s: %s v%s." % (e["code"], st.name, path.name, newv)))
     print("- %s: version %s (trước là %s), status approved, approved_at %s" % (rel(path, intent), newv, cur or "chưa có", approved_at))
+    for a, b in bumps:
+        print("- %s: inputs: %s thành %s, vì %s duyệt sau lần sửa cuối của artifact này" % (rel(path, intent), a, b, b.split("@")[0]))
     print("- Chụp archive: %s" % rel(dst, intent))
     print("- decisions.md thêm %s:\n  %s" % (dec_id, dec_line))
     print("- state.md: %s [?] thành [x]; Versions %s %s v%s approved %s" % (e["code"], vchange, stem, newv, day))
@@ -2751,6 +2760,44 @@ def next_cmd(intent):
 
 
 # ================================================================ status
+INPUT_REF = r"([A-Za-z0-9_.-]+)@v?(\d+(?:\.\d+)*)"
+
+
+def input_kept(dec_text, stem, nm, cur_v):
+    """PO đã quyết giữ nguyên artifact <stem> dù đầu vào <nm> đã lên cur_v: một DEC có cụm
+    "giữ nguyên <stem> với <nm>@<cur_v>" ở cột Quyết định. Đầu vào lên bản sau nữa thì DEC không còn che."""
+    pat = re.compile(r"giữ nguyên\s+`?%s`?\s+với\s+`?%s@v?%s(?![\d.])" % (re.escape(stem), re.escape(nm), re.escape(cur_v)), re.I)
+    for t in parse_tables((dec_text or "").splitlines()):
+        qc = col(t["header"], "Quyết định")
+        if qc is None or clean(cell(t["header"], 0)).upper() != "DEC":
+            continue
+        if any(pat.search(cell(cells, qc)) for cells, _ in t["rows"]):
+            return True
+    return False
+
+
+def input_bumps(intent, text, since):
+    """Đầu vào ghi ở inputs: cũ hơn bản đã duyệt hiện tại, mà bản đó duyệt sau lần sửa cuối của artifact đang duyệt:
+    hai artifact sửa cùng lượt, như cùng một change request hay gate chung của profile M, nên lúc sửa chưa biết số bản.
+    Trả [(cũ, mới)]. Đầu vào duyệt trước lần sửa cuối thì giữ nguyên để status còn báo."""
+    amap = stages().artifact_map()
+    out = []
+    for nm, ver in re.findall(INPUT_REF, frontmatter(text).get("inputs", "")):
+        if nm not in amap:
+            continue
+        ifm = frontmatter(read(Path(intent) / amap[nm][1]) or "")
+        cur_v, at = ifm.get("version", ""), clean(ifm.get("approved_at", ""))
+        if clean(ifm.get("status", "")).lower() != "approved" or not (ver_tuple(cur_v) and ver_tuple(cur_v) > ver_tuple(ver)):
+            continue
+        try:
+            t_at = datetime.datetime.strptime(at[:16], "%Y-%m-%dT%H:%M")
+        except ValueError:
+            continue
+        if t_at >= since.replace(second=0, microsecond=0):
+            out.append(("%s@%s" % (nm, ver), "%s@%s" % (nm, cur_v)))
+    return out
+
+
 def status(root):
     root = Path(root)
     if not root.exists():
@@ -2844,16 +2891,16 @@ def status(root):
             f = it / relp
             if not f.exists():
                 continue
-            for nm, ver in re.findall(r"([A-Za-z0-9_.-]+)@v?(\d+(?:\.\d+)*)", frontmatter(read(f)).get("inputs", "")):
+            for nm, ver in re.findall(INPUT_REF, frontmatter(read(f)).get("inputs", "")):
                 if nm not in amap:
                     continue
                 cur_v = frontmatter(read(it / amap[nm][1])).get("version", "")
-                if ver_tuple(cur_v) and ver_tuple(cur_v) > ver_tuple(ver):
+                if ver_tuple(cur_v) and ver_tuple(cur_v) > ver_tuple(ver) and not input_kept(dec, stem, nm, cur_v):
                     pos = order.index(stg.slug) if stg.slug in order else 0
                     hit = [x for x in ents[pos:] if x["mark"] in "x?-R"] if stg.slug in order else []
                     names = ", ".join("%s %s" % (x["code"], x["slug"]) for x in hit) or "%s %s" % (stg.code, stg.slug)
                     findings.append((it.name, "9. %s dựng từ %s@%s, nay %s đã v%s. Stage bị ảnh hưởng: %s" % (f.name, nm, ver, nm, cur_v, names),
-                                     "Xem lại các stage này qua CR, hoặc ghi DEC giữ nguyên"))
+                                     "Xem lại các stage này qua CR; PO quyết giữ nguyên thì ghi DEC có cụm \"giữ nguyên %s với %s@%s\" ở cột Quyết định" % (stem, nm, cur_v)))
         im = read(it / "intent.md") or ""
         for c in table_rows(section(im, "Related intents")):
             ref = c[0].strip("`").strip()
@@ -4391,7 +4438,7 @@ def release_problems():
     parts = re.split(r"^## \[", cl, flags=re.M)[1:]
     for part in parts:
         v = part.split("]", 1)[0]
-        if ver_tuple(v) < (2, 1, 0):
+        if ver_tuple(v) is None or ver_tuple(v) < (2, 1, 0):
             continue
         if "### Nâng cấp" not in part:
             out.append("CHANGELOG %s thiếu mục ### Nâng cấp" % v)

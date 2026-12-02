@@ -22,7 +22,7 @@ Với mỗi intent, kiểm và liệt kê mọi phát hiện, không dừng ở 
 6. `[?]` hoặc `[-]` quá 7 ngày không thay đổi: nhắc.
 7. Bản đăng: repo sản phẩm có đăng bản đọc ra ngoài, và phiên bản đã đăng khác phiên bản hiện tại của artifact bàn giao.
 8. `intent.md` có Related intents trỏ tới intent hoặc dự án không tồn tại.
-9. Lệch: artifact ghi `inputs:` là bản cũ hơn bản hiện tại của đầu vào, nên các stage sau đang dựa trên bản cũ; hoặc artifact đã duyệt khác bản chụp trong `archive/` mà không có change request đang mở.
+9. Lệch: artifact ghi `inputs:` là bản cũ hơn bản hiện tại của đầu vào, nên các stage sau đang dựa trên bản cũ, trừ khi có DEC `giữ nguyên <artifact> với <đầu vào>@<bản mới>` theo `stage-protocol.md`; hoặc artifact đã duyệt khác bản chụp trong `archive/` mà không có change request đang mở.
 10. Một mã tính năng nằm ở hai intent trở lên.
 
 Kiểm môi trường làm việc, như tên git, file chưa commit, domain pack: `po-tools.py doctor`.

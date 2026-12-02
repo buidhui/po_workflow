@@ -49,7 +49,7 @@ Trình bằng hộp chọn: stage re-entry kèm lý do, artifact sẽ đổi, ga
 
 ## 5. Chạy lại xuôi, chế độ sửa
 - Mỗi stage mở lại: hỏi Giữ, Sửa, hay Làm lại từ đầu. Stage được lệnh `cr` đặt `[R]`; stage sau bị chạm mà đã duyệt thì liệt kê luôn trong `--reopen`.
-- Chỉ sửa phần bị chạm, không viết lại cả artifact. Thêm dòng ở bảng Lịch sử phiên bản ghi `CR<n>`; version chính thức tăng khi duyệt lại, theo quy tắc phiên bản ở `gate-protocol.md`: đã duyệt 1.0 thì bản duyệt sau CR là 1.1. Cập nhật `inputs:` ở frontmatter theo bản đầu vào mới. `stories.md` chỉ chạm story bị ảnh hưởng, frontmatter `status` về `draft` cho tới khi duyệt lại.
+- Chỉ sửa phần bị chạm, không viết lại cả artifact. Thêm dòng ở bảng Lịch sử phiên bản ghi `CR<n>`; version chính thức tăng khi duyệt lại, theo quy tắc phiên bản ở `gate-protocol.md`: đã duyệt 1.0 thì bản duyệt sau CR là 1.1. Cập nhật `inputs:` ở frontmatter theo bản đầu vào mới; đầu vào cũng đang chờ duyệt lại trong CR này thì để số bản cũ, `approve` tự nâng khi duyệt artifact sau. Artifact đầu vào đã đổi mà PO quyết không sửa thì ghi DEC `giữ nguyên <artifact> với <đầu vào>@<bản mới>` để `status` thôi báo. `stories.md` chỉ chạm story bị ảnh hưởng, frontmatter `status` về `draft` cho tới khi duyệt lại.
 - Reviewer theo profile ở stage bị chạm; finding đi vào gate, không tự sửa theo finding.
 - Trình lại gate theo `gate-protocol.md`. Nhiều stage nhỏ có thể gộp trong một thông điệp nhưng ghi rõ duyệt từng artifact.
 - Story đã có intent AWS mà brief đổi: báo phía phát triển một dòng, story nào, đổi gì. Repo sản phẩm có đăng bản đọc ra ngoài thì đăng lại.

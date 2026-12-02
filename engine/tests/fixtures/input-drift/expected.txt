@@ -1,0 +1,20 @@
+# Profile M, CR1 mở lại 1.4 và 1.7. Scope Document đã duyệt lại thành v1.1 sau lần sửa cuối của Initiative Brief, nên khi
+# duyệt brief, approve nâng inputs lên scope-document@1.1. Intent Statement v1.1 duyệt trước lần sửa brief: giữ @1.0 để
+# status còn báo. Impact Matrix có DEC giữ nguyên với scope-document@1.1 nên status không báo; Related Features Map không có DEC nên còn báo.
+[status {root}/intents]
+có: 9. related-features-map.md dựng từ scope-document@1.0, nay scope-document đã v1.1
+có: giữ nguyên related-features-map với scope-document@1.1
+không có: 9. impact-matrix.md dựng từ
+
+[@hook hooks/p-duyet.json]
+mã thoát: 0
+
+[approve approval-handoff --words "duyệt Initiative Brief bản sửa" --accept-warnings "duyệt Initiative Brief bản sửa" --who "Người thử"]
+mã thoát: 0
+có: inputs: scope-document@1.0 thành scope-document@1.1
+không có: intent-statement@1.0 thành
+tệp ideation/approval-handoff/initiative-brief.md có: inputs: scope-document@1.1, intent-statement@1.0
+
+[status {root}/intents]
+có: 9. initiative-brief.md dựng từ intent-statement@1.0, nay intent-statement đã v1.1
+không có: 9. initiative-brief.md dựng từ scope-document

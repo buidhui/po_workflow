@@ -95,7 +95,7 @@ python3 engine/scripts/po-tools.py approve intents/<slug> <slug-stage> --words "
 ```
 
 Script từ chối nếu stage không ở `[?]`, nếu lời duyệt không có trong lượt PO, nếu kiểm máy còn cảnh báo hoặc review không ứng với bản hiện tại mà PO chưa chấp nhận, xem mục Có người thật tại gate. Qua được thì làm theo thứ tự:
-1. Frontmatter artifact: `version` theo quy tắc phiên bản dưới đây, `status: approved`, `approved_at`.
+1. Frontmatter artifact: `version` theo quy tắc phiên bản dưới đây, `status: approved`, `approved_at`. Đầu vào ở `inputs:` đã duyệt sau lần sửa cuối của artifact thì nâng lên bản vừa duyệt, theo `stage-protocol.md`.
 2. Chụp bản duyệt vào `archive/<slug>/<artifact>-v<version>-<YYYYMMDD>.md`. Từ chối ghi đè. File trong archive không bao giờ sửa.
 3. `decisions.md`: một dòng DEC, cột *Nguyên văn* là lời PO không sửa chữ, cột *Người quyết* là tên trong `git config user.name`, kèm giờ.
 4. `state.md`: `[x]`, bảng Versions, dòng Log có giờ và tên, stage kế và việc kế tiếp.

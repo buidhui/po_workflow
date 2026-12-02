@@ -2,6 +2,21 @@
 
 Phiên bản của engine PO-Workflow. Số phiên bản ở file `VERSION`. Mỗi bản có dòng Tương thích với một trong ba giá trị: chỉ chép engine; chép engine và chạy migrate; phải sửa intent bằng tay. Mỗi bản có mục Nâng cấp nói rõ intent đang làm dở được xử lý như thế nào. VERSION chỉ tăng khi phát hành, kèm tag `engine-v<X.Y.Z>`; `po-tools.py selftest` kiểm VERSION khớp mục mới nhất ở đây. Repo của sản phẩm khác nhận bản mới theo 3 bước: chạy `python3 engine/scripts/po-tools.py engine-check` để biết file engine nào đã bị sửa tay; chép đè các file có trong `engine/MANIFEST.txt`; gộp `memory/team.md` theo dòng, giữ bài học của cả hai bên, không chép đè. `memory/project.md`, `domain/` và `intents/` giữ nguyên.
 
+## [3.0.2] - 2026-12-02
+
+Sửa kiểm lệch đầu vào của `status` và cách `approve` ghi `inputs:`, theo báo lỗi từ repo sản phẩm.
+
+Tương thích: chỉ chép engine.
+
+### Sửa lỗi script
+- Kiểm số 9 của `status` báo artifact dựng từ bản đầu vào cũ gợi ý "ghi DEC giữ nguyên" nhưng không đọc `decisions.md`, nên cảnh báo còn mãi sau khi PO đã quyết. Nay DEC có cụm `giữ nguyên <artifact> với <đầu vào>@<bản mới>` ở cột Quyết định làm `status` thôi báo, tới khi đầu vào lên bản sau nữa; gợi ý xử lý in sẵn cụm cần ghi.
+- Hai artifact sửa trong cùng một change request hay cùng gate chung: artifact sau vẫn ghi đầu vào bản cũ vì lúc sửa chưa biết số bản, nên `status` báo lệch dù nội dung đã khớp. Nay `approve` nâng `inputs:` lên bản đã duyệt của đầu vào khi đầu vào được duyệt sau lần sửa cuối của artifact đang duyệt. Đầu vào duyệt trước đó thì giữ nguyên để `status` còn báo.
+- Kiểm phát hành của `selftest` lỗi khi CHANGELOG có mục chưa phát hành.
+- Fixture mới `input-drift`.
+
+### Nâng cấp
+Intent đang có cảnh báo số 9 đã được PO quyết giữ nguyên: thêm một DEC mới theo cụm trên, vì DEC cũ viết tự do không được đọc. Artifact có `inputs:` cũ do duyệt cùng lượt với đầu vào: sửa `inputs:` qua change request, hoặc ghi DEC giữ nguyên.
+
 ## [3.0.1] - 2026-12-02
 
 Sửa lỗi sau rà soát độc lập engine 3.0.0: 13 lỗi script và các chỗ tài liệu mâu thuẫn hoặc còn sót luồng cũ.
